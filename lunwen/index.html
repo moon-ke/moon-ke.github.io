@@ -235,6 +235,12 @@
   .end h2{font-size:clamp(28px,6vw,50px);line-height:1.25}
   .end p{margin-top:14px;color:var(--ink-2);font-size:15.5px;max-width:30em}
   .colophon{border-top:1px solid var(--rule);padding:15px 0 26px;font-size:12px;line-height:1.7;letter-spacing:.05em;color:#8C887C}
+  .visits{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin-bottom:7px;font-size:12px;letter-spacing:.08em;color:#8C887C}
+  .visits[hidden]{display:none}
+  .visits .lb{color:#A6A192}
+  .visits .n{font-family:var(--num);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .visits .sep{color:var(--rule);margin:0 5px}
+  .visits .live{width:5px;height:5px;background:var(--seal);transform:translateY(-2px);margin-right:2px}
 
   @media (min-width:560px){
     .opts{grid-template-columns:1fr 1fr;column-gap:36px}
@@ -499,6 +505,12 @@
 
 <footer class="colophon">
   <div class="wrap">
+    <div class="visits" id="visits" hidden>
+      <span class="live"></span>
+      <span class="lb">累计访客</span><span class="n" id="v-total">0</span>
+      <span class="sep">|</span>
+      <span class="lb">今日</span><span class="n" id="v-today">0</span>
+    </div>
     链接含推广参数 · 效果数字为官网自述 · 2026 年 12 月 25 日整理
   </div>
 </footer>
@@ -589,6 +601,63 @@
   });
 
   render("A");
+})();
+</script>
+
+<script>
+/* 访客统计：累计 + 当日，同一浏览器只计一次（刷新不重复） */
+(function(){
+  "use strict";
+  var API = "https://abacus.jasoncameron.dev";
+  var NS  = "lunwen-page";
+  var box = document.getElementById("visits");
+  var elT = document.getElementById("v-total");
+  var elD = document.getElementById("v-today");
+  if(!box || !elT || !elD) return;
+
+  function get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
+
+  var now = new Date();
+  var dayKey = "d" + now.getFullYear()
+    + ("0" + (now.getMonth()+1)).slice(-2)
+    + ("0" + now.getDate()).slice(-2);
+
+  var TOTAL_LS = "lw_v_total";
+  var DAY_LS   = "lw_v_day";
+
+  var countedTotal = get(TOTAL_LS) === "1";
+  var countedDay   = get(DAY_LS) === dayKey;
+
+  function call(kind, key){
+    var url = API + "/" + kind + "/" + NS + "/" + key;
+    return fetch(url, { cache:"no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ return (j && typeof j.value === "number") ? j.value : null; })
+      .catch(function(){ return null; });
+  }
+
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  Promise.all([
+    call(countedTotal ? "get" : "hit", "views-total"),
+    call(countedDay   ? "get" : "hit", dayKey)
+  ]).then(function(res){
+    var total = res[0], today = res[1];
+    if(total !== null){
+      elT.textContent = fmt(total);
+      if(!countedTotal) set(TOTAL_LS, "1");
+    } else {
+      elT.textContent = "—";
+    }
+    if(today !== null){
+      elD.textContent = fmt(today);
+      if(!countedDay) set(DAY_LS, dayKey);
+    } else {
+      elD.textContent = "—";
+    }
+    box.hidden = false;
+  });
 })();
 </script>
 </body>
