@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>论文过检指南｜五个降 AI 站，各自解决什么</title>
+<meta name="description" content="面向 2027 届、按毕业季实际顺序整理的五个论文降 AI 站点：检测、改写、降重、排版各自归谁，四个容易白忙的坑。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231A1A17'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%23F3F1E9'/%3E%3Crect x='6' y='14' width='20' height='3' fill='%23F3F1E9'/%3E%3Crect x='6' y='21' width='12' height='3' fill='%23DCE84B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="preconnect" href="https://sf3-scmcdn-cn.feishucdn.com" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700&amp;display=swap">
+<style>
+  :root{
+    --paper:#F3F1E9;
+    --paper-2:#FAF9F3;
+    --ink:#1A1A17;
+    --ink-2:#57544C;
+    --ink-3:#8C887C;
+    --rule:#CFCABA;
+    --rule-2:#E2DECF;
+    --mark:#DCE84B;
+    --seal:#B5342A;
+    --serif:"Noto Serif SC","Songti SC","Source Han Serif SC","SimSun","STSong",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --num:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--mark);color:var(--ink)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  p{text-wrap:pretty;margin:0}
+  a{color:inherit}
+
+  /* ---------- 报头 ---------- */
+  .masthead{padding:18px 0 0}
+  .mast-top{
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:9px;
+  }
+  .mast-title{
+    font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.16em;
+  }
+  .mast-meta{font-size:12.5px;color:var(--ink-3);letter-spacing:.02em}
+  .mast-rule{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);height:4px}
+  .mast-nav{display:flex;gap:22px;font-size:13px;color:var(--ink-2);padding:11px 0 0;flex-wrap:wrap}
+  .mast-nav a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+  .mast-nav a:hover{border-bottom-color:var(--ink);color:var(--ink)}
+
+  /* ---------- 头版 ---------- */
+  .lead{padding:36px 0 4px}
+  .lead-grid{display:grid;grid-template-columns:1fr;gap:34px}
+  h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(40px,7vw,56px);line-height:1.16;letter-spacing:.02em;
+    margin:0;
+  }
+  h1 .mk{background:linear-gradient(transparent 62%,var(--mark) 62%);padding:0 .04em}
+  .dek{
+    margin-top:22px;font-size:16.5px;line-height:1.9;color:var(--ink-2);max-width:30em;
+  }
+  .dek b{color:var(--ink);font-weight:600}
+  .acts{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:26px}
+  .solid{
+    display:inline-block;background:var(--ink);color:var(--paper-2);text-decoration:none;
+    font-size:15px;font-weight:600;padding:13px 22px;border:1px solid var(--ink);
+    transition:background .15s,border-color .15s;
+  }
+  .solid:hover{background:var(--seal);border-color:var(--seal)}
+  .plain{
+    font-size:14.5px;color:var(--ink-2);text-decoration:none;
+    border-bottom:1px solid var(--rule);padding-bottom:2px;
+  }
+  .plain:hover{color:var(--ink);border-bottom-color:var(--ink)}
+
+  /* 打印稿 */
+  .sheet-wrap{margin-top:6px}
+  .sheet{
+    background:#FFFEFA;border:1px solid var(--rule-2);padding:20px 18px 17px;
+    box-shadow:0 20px 40px -26px rgba(26,26,23,.55),0 2px 6px -2px rgba(26,26,23,.08);
+    transform:rotate(-.7deg);
+  }
+  .sheet-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    border-bottom:1px solid var(--rule-2);padding-bottom:9px;
+  }
+  .sheet-head b{font-family:var(--serif);font-size:14.5px;letter-spacing:.02em}
+  .sheet-head i{font-style:normal;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+  .sheet-file{font-family:var(--num);font-size:11px;color:var(--ink-3);margin:9px 0 15px;word-break:break-all}
+  .sheet-score{display:flex;align-items:baseline;gap:16px}
+  .sc{display:flex;flex-direction:column;gap:1px}
+  .sc em{font-style:normal;font-size:11px;color:var(--ink-3)}
+  .sc b{font-family:var(--num);font-size:29px;line-height:1.05;font-weight:700;letter-spacing:-.04em}
+  .sc.before b{color:var(--seal)}
+  .sc.after b{color:#2C6B4A}
+  .sc-dash{color:var(--ink-3);font-family:var(--num);font-size:15px;margin-bottom:6px}
+  .rows{margin:15px 0 13px;display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;align-items:center;gap:8px}
+  .row i{font-style:normal;font-family:var(--num);font-size:9.5px;width:30px;flex:none;text-align:right;color:var(--ink-3)}
+  .track{flex:1;height:6px;background:#EDEAE0;min-width:0}
+  .fill{height:100%}
+  .row.a .fill{background:var(--seal)}
+  .row.h .fill{background:#2C6B4A;opacity:.75}
+  .sheet-note{border-top:1px solid var(--rule-2);padding-top:9px;font-size:11px;color:var(--ink-3);line-height:1.65}
+  .caption{font-size:11.5px;color:var(--ink-3);margin-top:11px;line-height:1.6;letter-spacing:.01em}
+
+  /* ---------- 通用区块头 ---------- */
+  section{scroll-margin-top:14px}
+  .band{padding:40px 0}
+  .band-rule{border-top:1px solid var(--rule)}
+  h2{
+    font-family:var(--serif);font-weight:700;font-size:clamp(25px,5vw,36px);
+    line-height:1.35;letter-spacing:.01em;margin:0;text-wrap:balance;
+  }
+  .sub{color:var(--ink-2);font-size:15px;line-height:1.85;margin-top:11px;max-width:32em}
+
+  /* ---------- 处境 ---------- */
+  .opts{display:grid;grid-template-columns:1fr;gap:0;margin-top:20px;border-top:1px solid var(--ink)}
+  .opt{
+    display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;
+    background:none;border:0;border-bottom:1px solid var(--rule-2);color:var(--ink-2);
+    font:inherit;font-size:15.5px;line-height:1.5;text-align:left;
+    padding:15px 4px;cursor:pointer;transition:color .12s;
+  }
+  .opt:hover{color:var(--ink)}
+  .opt:focus-visible{outline:2px solid var(--seal);outline-offset:-2px}
+  .opt .box{
+    width:13px;height:13px;border:1px solid var(--ink-3);margin-top:5px;flex:none;
+    position:relative;transition:background .12s,border-color .12s;
+  }
+  .opt[aria-pressed="true"]{color:var(--ink);font-weight:600}
+  .opt[aria-pressed="true"] .box{background:var(--seal);border-color:var(--seal)}
+  .opt.answered{border-bottom-color:var(--rule)}
+
+  .verdict{margin-top:0;padding:26px 0 0;border-top:2px solid var(--ink)}
+  .verdict h3{
+    font-family:var(--serif);font-size:clamp(20px,3.6vw,25px);font-weight:700;
+    margin:0;line-height:1.5;letter-spacing:.01em;text-wrap:balance;
+  }
+  .verdict p{margin-top:11px;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:34em}
+  .verdict p b{color:var(--ink);font-weight:600}
+  .v-links{display:flex;flex-direction:column;gap:0;margin-top:20px;max-width:32em}
+  .v-main{
+    display:flex;align-items:baseline;justify-content:space-between;gap:14px;text-decoration:none;
+    background:var(--ink);color:var(--paper-2);padding:15px 18px;
+  }
+  .v-main:hover{background:var(--seal)}
+  .v-main span{font-size:15.5px;font-weight:600}
+  .v-main small{display:block;font-weight:400;font-size:12.5px;opacity:.7;margin-top:3px;letter-spacing:.01em}
+  .v-main em{font-style:normal;font-family:var(--serif);font-size:16px;flex:none}
+  .v-alt{
+    display:flex;align-items:baseline;justify-content:space-between;gap:14px;text-decoration:none;
+    border:1px solid var(--ink);border-top:0;padding:13px 18px;color:var(--ink);
+  }
+  .v-alt:hover{background:var(--paper-2)}
+  .v-alt span{font-size:15px;font-weight:600}
+  .v-alt small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+  .v-alt em{font-style:normal;font-family:var(--serif);font-size:16px;flex:none;color:var(--ink-3)}
+
+  /* ---------- 清单 ---------- */
+  .list{padding-top:36px}
+  .item{
+    padding:26px 0 24px;border-top:1px solid var(--ink);
+    display:grid;grid-template-columns:1fr;gap:0;
+  }
+  .item-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .no{
+    font-family:var(--serif);font-size:15px;color:var(--seal);font-weight:700;
+    letter-spacing:.06em;
+  }
+  .nm{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.02em}
+  .claim{
+    font-family:var(--serif);font-size:clamp(21px,4.4vw,28px);font-weight:700;
+    line-height:1.45;margin:12px 0 0;letter-spacing:.01em;text-wrap:balance;max-width:26em;
+  }
+  .pts{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr;gap:8px;max-width:36em}
+  .pts li{position:relative;padding-left:15px;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+  .pts li::before{content:"·";position:absolute;left:2px;top:-.1em;font-size:20px;color:var(--ink-3);line-height:1.7}
+  .pts b{color:var(--ink);font-weight:600}
+  .memo{
+    margin-top:16px;padding-left:15px;border-left:2px solid var(--mark);
+    font-size:14px;line-height:1.8;color:var(--ink-2);max-width:36em;
+  }
+  .memo b{font-weight:600;color:var(--ink);font-style:normal}
+  .memo .who{font-family:var(--serif);color:var(--seal);font-weight:700;letter-spacing:.06em}
+  .item-foot{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .tags{font-size:12.5px;color:var(--ink-3);letter-spacing:.01em}
+  .item-side{margin-top:20px}
+  .go{
+    display:inline-block;text-decoration:none;font-size:14.5px;font-weight:600;
+    border-bottom:2px solid var(--ink);padding-bottom:2px;
+  }
+  .go:hover{color:var(--seal);border-bottom-color:var(--seal)}
+
+  /* ---------- 表 ---------- */
+  .t-wrap{margin-top:26px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:660px;table-layout:fixed;font-size:14px}
+  .cmp-note{font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.8;max-width:44em}
+  .scroll-hint{font-size:12.5px;color:var(--ink-3);margin-top:18px}
+  th,td{padding:12px 8px;text-align:center;border-bottom:1px solid var(--rule-2);vertical-align:middle}
+  thead th{
+    font-size:12.5px;font-weight:600;color:var(--ink-2);line-height:1.4;
+    border-bottom:1px solid var(--ink);padding-bottom:10px;
+  }
+  tbody th{
+    text-align:left;font-weight:600;font-size:14.5px;line-height:1.4;
+    position:sticky;left:0;background:var(--paper);z-index:1;
+    border-right:1px solid var(--rule-2);
+  }
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+  .dot-off{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid var(--rule)}
+  .plat{font-size:12px;color:var(--ink-2);line-height:1.5}
+
+  /* ---------- 坑 ---------- */
+  .dark{background:var(--ink);color:#EFEDE3;padding:42px 0}
+  .dark h2{color:#EFEDE3}
+  .dark .sub{color:#A7A296}
+  .pit{margin-top:22px;border-top:1px solid rgba(239,237,227,.3)}
+  .pit-row{
+    display:grid;grid-template-columns:34px 1fr;gap:14px;
+    padding:20px 0;border-bottom:1px solid rgba(239,237,227,.16);
+  }
+  .pit-row .k{
+    font-family:var(--serif);font-size:22px;font-weight:700;color:var(--mark);line-height:1.4;
+  }
+  .pit-row h3{margin:0;font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.5;letter-spacing:.01em}
+  .pit-row p{margin-top:6px;font-size:14.5px;line-height:1.85;color:#A7A296;max-width:33em}
+  .pit-row p b{color:#EFEDE3;font-weight:600}
+
+  /* ---------- 尾声 ---------- */
+  .end{padding:44px 0 30px}
+  .end h2{font-size:clamp(28px,6vw,50px);line-height:1.25}
+  .end p{margin-top:14px;color:var(--ink-2);font-size:15.5px;max-width:30em}
+  .colophon{border-top:1px solid var(--rule);padding:15px 0 26px;font-size:12px;line-height:1.7;letter-spacing:.05em;color:#8C887C}
+
+  @media (min-width:560px){
+    .opts{grid-template-columns:1fr 1fr;column-gap:36px}
+    .opts .opt:nth-child(1),.opts .opt:nth-child(2){border-bottom:1px solid var(--rule-2)}
+    .pts{gap:9px}
+  }
+  @media (min-width:820px){
+    .masthead{padding-top:22px}
+    .mast-title{font-size:21px}
+    .lead{padding:54px 0 6px}
+    .lead-grid{grid-template-columns:1.02fr .98fr;gap:64px;align-items:start}
+    .sheet-wrap{margin-top:14px}
+    .band{padding:60px 0}
+    .list{padding-top:44px}
+    .scroll-hint{display:none}
+    .item{grid-template-columns:minmax(0,1fr) 152px;column-gap:44px;padding:30px 0 26px}
+    .item-top,.claim,.pts,.memo,.item-foot{grid-column:1}
+    .item-side{grid-column:2;grid-row:1 / span 2;margin-top:0;text-align:right;align-self:start}
+    .item-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--rule-2);max-width:36em}
+    .item-side .go{font-size:14px}
+    .dark{padding:58px 0}
+    .end{padding:60px 0 44px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+  html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-top">
+      <div class="mast-title">论文过检指南</div>
+      <div class="mast-meta">2027 毕业季 · 五个站点 · 12 月 25 日更新</div>
+    </div>
+    <div class="mast-rule"></div>
+    <nav class="mast-nav" aria-label="页面导航">
+      <a href="#choose">我该用哪个</a>
+      <a href="#tools">五个站</a>
+      <a href="#compare">横向对比</a>
+      <a href="#pitfalls">四个坑</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== 头版 ===== -->
+  <div class="lead">
+    <div class="wrap lead-grid">
+      <div>
+        <h1>把 AI 率<br><span class="mk">降下来</span>，<br>再点提交。</h1>
+        <p class="dek">
+          AI 率从 82% 到 11%，常常只要一轮改写。五个站覆盖检测、改写、降重和排版，
+          按你卡住的那一步挑一个就行。
+        </p>
+        <div class="acts">
+          <a class="solid" href="#choose">按我的处境选</a>
+          <a class="plain" href="#tools">先看五个站</a>
+        </div>
+      </div>
+
+      <figure class="sheet-wrap" style="margin:0">
+        <div class="sheet">
+          <div class="sheet-head">
+            <b>AIGC 检测报告</b>
+            <i>示例</i>
+          </div>
+          <div class="sheet-file">毕业论文_终稿v3.docx · 16,638 字</div>
+          <div class="sheet-score">
+            <div class="sc before"><em>改写前</em><b>82%</b></div>
+            <div class="sc-dash">→</div>
+            <div class="sc after"><em>改写后</em><b>11%</b></div>
+          </div>
+          <div class="rows">
+            <div class="row a"><i>AI</i><span class="track"><span class="fill" style="width:82%;display:block"></span></span></div>
+            <div class="row a"><i>AI</i><span class="track"><span class="fill" style="width:71%;display:block"></span></span></div>
+            <div class="row h"><i>HUM</i><span class="track"><span class="fill" style="width:13%;display:block"></span></span></div>
+            <div class="row h"><i>HUM</i><span class="track"><span class="fill" style="width:9%;display:block"></span></span></div>
+          </div>
+          <div class="sheet-note">
+            报告按段标注，红为疑似 AI 写作片段，绿为人类写作特征。
+          </div>
+        </div>
+        <figcaption class="caption">示例报告，数据取自 XYZ SCIENCE 官网改写演示，非本人论文。</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- ===== 处境 ===== -->
+  <section class="band" id="choose">
+    <div class="wrap">
+      <h2>你现在卡在哪一步</h2>
+      <p class="sub">点一个你的处境，下面就换成对应的建议，并跳到那一站。这个问题问过太多遍，答案其实只有四种。</p>
+
+      <div class="opts" role="group" aria-label="选择你的处境">
+        <button class="opt" type="button" data-k="A" aria-pressed="true"><span class="box"></span><span>还没测过，不知道自己高不高</span></button>
+        <button class="opt" type="button" data-k="B" aria-pressed="false"><span class="box"></span><span>测了，报告红一片，得改到合格</span></button>
+        <button class="opt" type="button" data-k="C" aria-pressed="false"><span class="box"></span><span>稿子定了，只想过学校那个系统</span></button>
+        <button class="opt" type="button" data-k="D" aria-pressed="false"><span class="box"></span><span>还是一片空白，连大纲都没有</span></button>
+      </div>
+
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ===== 五个站 ===== -->
+  <section class="band list" id="tools" style="border-top:1px solid var(--rule)">
+    <div class="wrap">
+      <h2>五个站，各自解决什么</h2>
+      <p class="sub">按“什么时候会用到它”排。前两个什么都能干，中间两个只做一件事，最后一个从写稿就开始接手。每条右侧都有入口，点进去比自己搜省事。</p>
+
+      <article class="item" id="t-qingyan">
+        <div class="item-top"><span class="no">一</span><span class="nm">青研学术润色平台</span></div>
+        <p class="claim">检测、降重、降 AI、排版，四个动作在一个页面里做完。</p>
+        <ul class="pts">
+          <li><b>AI 率检测出报告单</b>，带分段分布，改前定位、改后复检。</li>
+          <li>五种模式：降重、降 AI、双降、检测、格式调整；能按学校模板自动排版出 DOCX。</li>
+          <li>DOCX 原位替换保排版，单次 10 万字，覆盖知网、维普等 18 家口径。</li>
+        </ul>
+        <p class="memo"><span class="who">手记</span>　把“格式调整”和“AIGC 检测”放进同一个工作台，五个站里只有它。</p>
+        <div class="item-foot"><span class="tags">五种模式 · 保原排版 · 自动排格式 · 10 万字每次</span></div>
+        <div class="item-side"><a class="go" href="https://a.drawdoc.cn/?ref=29GGGUM2" target="_blank" rel="noopener sponsored">打开站点</a></div>
+      </article>
+
+      <article class="item" id="t-youjiang">
+        <div class="item-top"><span class="no">二</span><span class="nm">优降AI</span></div>
+        <p class="claim">唯一敢把“不达标改到满意或退款”写在首页的一家。</p>
+        <ul class="pts">
+          <li>承诺知网、维普低于 10%，不达标免费重改，仍未达标按订单规则退款。</li>
+          <li>中文按知网、维普、万方等分别改写，英文走 Turnitin、iThenticate。</li>
+          <li>分学生版、教师版、出版社版、社媒版建模，术语公式锁定不动，可开票。</li>
+        </ul>
+        <p class="memo"><span class="who">手记</span>　退款规则写在功能前面，敢把话说死。</p>
+        <div class="item-foot"><span class="tags">退款承诺 · 中英双语 · 四种版本 · 可开票</span></div>
+        <div class="item-side"><a class="go" href="https://www.youjiangai.com/Ai-G9" target="_blank" rel="noopener sponsored">打开站点</a></div>
+      </article>
+
+      <article class="item" id="t-xyz">
+        <div class="item-top"><span class="no">三</span><span class="nm">XYZ SCIENCE</span></div>
+        <p class="claim">先花十分钟测一遍，你就知道自己到底要不要动它。</p>
+        <ul class="pts">
+          <li>检测不限次数，段落即时出结果，全文出逐段标注的 PDF 报告。</li>
+          <li>改写用自研模型，700 万篇论文训练；中英各一套，中文分标准、强力两档。</li>
+          <li>对标知网、维普口径，宁严勿松；内容不存储、不用于训练。</li>
+        </ul>
+        <p class="memo"><span class="who">手记</span>　不知道分数，改什么都是瞎改——它把“随便测”当主打是对的。</p>
+        <div class="item-foot"><span class="tags">检测不限次数 · PDF 报告 · 自研模型 · 中英双语</span></div>
+        <div class="item-side"><a class="go" href="https://zsxq.xyzscience.com" target="_blank" rel="noopener sponsored">打开站点</a></div>
+      </article>
+
+      <article class="item" id="t-reduce">
+        <div class="item-top"><span class="no">四</span><span class="nm">Reduce AIGC</span></div>
+        <p class="claim">学校用哪个系统，就按那个系统的版本号来改。</p>
+        <ul class="pts">
+          <li>口径细到版本：知网 V10.24、维普 V10.20、Turnitin V10.14、格子达、朱雀等。</li>
+          <li>手上有检测报告可直接上传，出的报告带逐句对比和同义词建议，能在线继续改。</li>
+          <li>短板它自己写着：不处理图片、表格、公式、代码。</li>
+        </ul>
+        <p class="memo"><span class="who">手记</span>　选错版本等于白改一遍，用之前先确认学校是哪家。</p>
+        <div class="item-foot"><span class="tags">版本级口径 · 报告直传 · 在线继续改 · 仅中英文</span></div>
+        <div class="item-side"><a class="go" href="http://new.reduceaigc.com" target="_blank" rel="noopener sponsored">打开站点</a></div>
+      </article>
+
+      <article class="item" id="t-changbi">
+        <div class="item-top"><span class="no">五</span><span class="nm">畅笔AI</span></div>
+        <p class="claim">从拟题开始的站，降 AI 只是它流程里的最后一环。</p>
+        <ul class="pts">
+          <li>拟题、免费大纲、初稿、降重降 AI、答辩 PPT 一条线走完。</li>
+          <li>参考文献取自知网、维普、PubMed，默认 40 条，可逐条去库里查。</li>
+          <li>理工科出源码图纸，文科出综述案例；协议里写明不能直接当成果提交。</li>
+        </ul>
+        <p class="memo"><span class="who">手记</span>　它自己说不能直接交，这句比什么宣传都实在。</p>
+        <div class="item-foot"><span class="tags">全流程 · 真实文献 · 理工科交付物 · 多语言</span></div>
+        <div class="item-side"><a class="go" href="https://www.changbiai.cn/Ai-H5" target="_blank" rel="noopener sponsored">打开站点</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 对比 ===== -->
+  <section class="band" id="compare" style="border-top:1px solid var(--rule)">
+    <div class="wrap">
+      <h2>横向对比</h2>
+      <p class="sub">依据各站页面说明整理。页面没提的能力，记作空圈，不替它补。</p>
+
+      <p class="scroll-hint">表格可左右滑动，右侧还有三列。</p>
+      <div class="t-wrap">
+        <table>
+          <colgroup>
+            <col style="width:21%"><col style="width:10%"><col style="width:10%"><col style="width:11%">
+            <col style="width:10%"><col style="width:11%"><col style="width:11%"><col style="width:16%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th style="text-align:left">站点</th>
+              <th>降 AIGC</th>
+              <th>降重</th>
+              <th>双降一次</th>
+              <th>保排版</th>
+              <th>出检测报告</th>
+              <th>模板排版</th>
+              <th>平台口径</th>
+            </tr>
+          </thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+      </div>
+      <p class="cmp-note">实心点表示页面明确提供该能力，空心圈表示未提及或不支持。口径按各站自己列出的清单统计。</p>
+    </div>
+  </section>
+
+  <!-- ===== 四个坑 ===== -->
+  <section class="dark" id="pitfalls">
+    <div class="wrap">
+      <h2>四个容易白忙一场的坑</h2>
+      <p class="sub">这几条不是我猜的，是各家页面自己写出来的。</p>
+      <div class="pit">
+        <div class="pit-row">
+          <span class="k">1</span>
+          <div>
+            <h3>不同系统的结果不通用</h3>
+            <p>知网测 8%，维普未必也是 8%。<b>学校用哪个，就在哪个口径下复检。</b></p>
+          </div>
+        </div>
+        <div class="pit-row">
+          <span class="k">2</span>
+          <div>
+            <h3>别连封面目录一起传</h3>
+            <p>封面、目录、参考文献会拉高疑似率。<b>只交正文</b>，改完再拼回去。</p>
+          </div>
+        </div>
+        <div class="pit-row">
+          <span class="k">3</span>
+          <div>
+            <h3>别一章一章地改</h3>
+            <p>官方原话是“改一处、红一片”。<b>整篇提交</b>，后面微调才不会反复变红。</p>
+          </div>
+        </div>
+        <div class="pit-row">
+          <span class="k">4</span>
+          <div>
+            <h3>手写的也会被判高</h3>
+            <p>系统本身有误判。<b>先测，再决定改不改</b>，别看到 40% 就大改一通。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 尾声 ===== -->
+  <section class="end">
+    <div class="wrap">
+      <h2>先测，再改，改完复检。</h2>
+      <p>五个站，四条路，其实就这一个顺序。定稿前一晚才想起来测，才是最贵的成本。</p>
+      <div class="acts"><a class="solid" href="#choose">回到上面选一个</a></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    链接含推广参数 · 效果数字为官网自述 · 2026 年 12 月 25 日整理
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var TOOLS = [
+    { name:"青研", m:{ ai:1, dup:1, both:1, keep:1, report:1, format:1, plat:"18 家" } },
+    { name:"优降AI", m:{ ai:1, dup:1, both:1, keep:1, report:0, format:0, plat:"中文 8 + 英文 2" } },
+    { name:"XYZ SCIENCE", m:{ ai:1, dup:0, both:0, keep:0, report:1, format:0, plat:"自研对标知网/维普" } },
+    { name:"Reduce AIGC", m:{ ai:1, dup:1, both:1, keep:0, report:0, format:0, plat:"10 类，细分版本" } },
+    { name:"畅笔AI", m:{ ai:1, dup:1, both:0, keep:0, report:0, format:1, plat:"多语言 + Turnitin" } }
+  ];
+  var COLS = ["ai","dup","both","keep","report","format"];
+
+  var body = document.getElementById("cmp-body");
+  if(body){
+    body.innerHTML = TOOLS.map(function(t){
+      return "<tr>"
+        + '<th scope="row">' + t.name + "</th>"
+        + COLS.map(function(c){
+            return '<td><span class="' + (t.m[c] === 1 ? "dot" : "dot-off") + '"></span></td>';
+          }).join("")
+        + '<td class="plat">' + t.m.plat + "</td>"
+        + "</tr>";
+    }).join("");
+  }
+
+  var CHOOSE = {
+    A:{
+      q:"先去测一遍，别凭感觉改",
+      a:"大部分人的焦虑来自不知道数字。先测出真实的分段报告，才谈得上判断要不要动手——顺便也验证一下，之前吓到你的那个百分比，是不是免费平台误判出来的。",
+      main:{ name:"XYZ SCIENCE", note:"检测不限次数，出带分段标注的 PDF 报告", url:"https://zsxq.xyzscience.com", anchor:"#t-xyz" },
+      alt:{ name:"青研 · AI 率检测", note:"同样出报告单，测完能直接接上改写", url:"https://a.drawdoc.cn/?ref=29GGGUM2", anchor:"#t-qingyan" }
+    },
+    B:{
+      q:"红一片，说明要动真格改",
+      a:"这时候要的是“改了还能看”的稿子：术语别被换掉、格式别散掉、改完能立刻复检。<b>双降、保排版、自带检测</b>这一套，一个页面就能闭环。",
+      main:{ name:"青研学术润色平台", note:"双降一次跑完，DOCX 保排版，改完复检", url:"https://a.drawdoc.cn/?ref=29GGGUM2", anchor:"#t-qingyan" },
+      alt:{ name:"优降AI", note:"有退款承诺，没达标能免费重改", url:"https://www.youjiangai.com/Ai-G9", anchor:"#t-youjiang" }
+    },
+    C:{
+      q:"定稿阶段，最怕改了还不过",
+      a:"这时候要的不是“效果最好”，是“按学校那个系统的口径改”。先确认学校用哪家，再选能指定口径、并且对结果有承诺的那一个，别拿通用模式赌。",
+      main:{ name:"优降AI", note:"按知网/维普等口径分别改写，承诺不达标重改", url:"https://www.youjiangai.com/Ai-G9", anchor:"#t-youjiang" },
+      alt:{ name:"Reduce AIGC", note:"口径细到版本号，能直接传你手上的报告", url:"http://new.reduceaigc.com", anchor:"#t-reduce" }
+    },
+    D:{
+      q:"从零开始，先有个能改的稿",
+      a:"空白阶段谈降 AI 没意义。先把选题、大纲、文献落地，出一版结构完整的初稿，再拿去测、拿去改——顺序反了，力气全白费。",
+      main:{ name:"畅笔AI", note:"拟题到答辩 PPT 一条线，参考文献可查", url:"https://www.changbiai.cn/Ai-H5", anchor:"#t-changbi" },
+      alt:{ name:"先看看改写效果", note:"拿 XYZ 官网的改写演示，感受改完是什么样", url:"https://zsxq.xyzscience.com", anchor:"#t-xyz" }
+    }
+  };
+
+  var box = document.getElementById("verdict");
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+
+  function render(k){
+    var d = CHOOSE[k];
+    if(!d || !box) return;
+    box.innerHTML =
+      "<h3>" + d.q + "</h3>"
+      + "<p>" + d.a + "</p>"
+      + '<div class="v-links">'
+      + '<a class="v-main" href="' + d.main.url + '" target="_blank" rel="noopener sponsored">'
+      + "<span>" + d.main.name + "<small>" + d.main.note + "</small></span><em>前往</em></a>"
+      + '<a class="v-alt" href="' + d.alt.url + '" target="_blank" rel="noopener sponsored">'
+      + "<span>" + d.alt.name + "<small>" + d.alt.note + "</small></span><em>或者</em></a>"
+      + "</div>";
+  }
+
+  function pick(k, jump){
+    opts.forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-k") === k ? "true" : "false");
+    });
+    render(k);
+    if(jump){
+      var el = document.querySelector(CHOOSE[k].main.anchor);
+      if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    }
+  }
+
+  opts.forEach(function(b){
+    b.addEventListener("click", function(){ pick(b.getAttribute("data-k"), true); });
+  });
+
+  render("A");
+})();
+</script>
+</body>
+</html>
