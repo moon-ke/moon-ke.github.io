@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 33 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 34 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -179,6 +179,18 @@
     background:rgba(255,255,255,.075);color:#dde9f6;border:1px solid rgba(255,255,255,.09);
     align-self:flex-start;word-break:break-word}
   .ch .ch-b.me{align-self:flex-end;background:var(--ac);color:#07121d;border-color:transparent;font-weight:600}
+
+  /* ========== 34 思维导图 / 树状图 ========== */
+  .mind{position:absolute;inset:0}
+  .mind .mind-w{position:absolute;transform:translate(-50%,-50%)}
+  .mind .mind-n{display:flex;align-items:center;gap:.45em;
+    padding:.30em .78em;border-radius:.85em;white-space:nowrap;
+    font-weight:700;line-height:1.22;background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.13);color:#dce9f7}
+  .mind .mind-root{font-weight:900;border:0;box-shadow:0 14px 38px rgba(0,0,0,.5)}
+  .mind .mind-l2{background:rgba(255,255,255,.032);border-color:rgba(255,255,255,.09);
+    color:#aebfd0;font-weight:600}
+  .mind .mind-d{width:.40em;height:.40em;border-radius:50%;flex:0 0 auto}
 
   /* ========== 31 前后对比 / 32 设备框 / 33 二维码 ========== */
   .cp{position:absolute;inset:0;display:block;overflow:hidden}
@@ -577,7 +589,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 33 镜头</h1>
+    <h1>科普动画生成器 · 34 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -4327,6 +4339,197 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   }
 
+  /* ---------- 34 思维导图 / 树状图 ---------- */
+  function buildMind(el, sc, L2){
+    var F=fsOf(sc), W=L2.W, H=L2.H;
+    var rows=String(sc.text||"").split(/\r?\n/);
+    function parseTree(rs){
+      var root=null, stack=[];
+      rs.forEach(function(raw){
+        var l=String(raw).replace(/\t/g,"  ");
+        if(!l.trim()) return;
+        var ind=l.length-l.replace(/^\s+/,"").length;
+        var txt=l.trim().replace(/^[-+*·•—>]+\s*/,"").trim();
+        if(!txt) return;
+        var node={t:txt, ch:[], ind:ind};
+        if(!root){ root=node; return; }
+        while(stack.length && stack[stack.length-1].ind>=ind) stack.pop();
+        if(!stack.length){ root.ch.push(node); stack.push({ind:ind,node:node}); return; }
+        stack[stack.length-1].node.ch.push(node);
+        stack.push({ind:ind,node:node});
+      });
+      return root;
+    }
+    var root=parseTree(rows) || {t:"中心主题", ch:[]};
+    /* 限制：3 层、12 个节点 */
+    var cnt=0;
+    (function cut(n,d){
+      if(d>=2){ n.ch=[]; return; }
+      var keep=[];
+      for(var i=0;i<n.ch.length;i++){ if(cnt>=12) break; cnt++; keep.push(n.ch[i]); }
+      n.ch=keep;
+      n.ch.forEach(function(c){ cut(c,d+1); });
+    })(root,0);
+
+    var leaves=[];
+    (function walk(n){ if(!n.ch.length){ leaves.push(n); return; } n.ch.forEach(walk); })(root);
+    var pad=0.10, span=0.80;
+    leaves.forEach(function(lf,i){
+      lf._y = leaves.length===1 ? 0.5 : pad + span*i/(leaves.length-1);
+    });
+    (function setY(n){
+      if(!n.ch.length) return n._y;
+      var s=0; n.ch.forEach(function(c){ s+=setY(c); }); n._y=s/n.ch.length; return n._y;
+    })(root);
+    var maxL=0;
+    (function dep(n,d){ maxL=Math.max(maxL,d); n._d=d; n.ch.forEach(function(c){ dep(c,d+1); }); })(root,0);
+
+    var ac=sc.ac||"#4d9fff", ac2=sc.ac2||"#ffd479";
+    var dir=sc.dir||"right";
+    var base=Math.round(W*F*0.034*(sc.ph||1));
+
+    var nodes=[];
+    function push(n,x,y,d,side,parent){
+      if (parent) n.__p=parent;
+      nodes.push({n:n, x:x*W, y:y*H, d:d, side:side});
+    }
+    if (dir==="sym"){
+      push(root, 0.5, 0.5, 0, 0, null);
+      var n1=root.ch.length;
+      root.ch.forEach(function(c,i){
+        c._a = -90 + (360/Math.max(1,n1))*i;
+        layRad(c, root);
+      });
+      function layRad(n, par){
+        var ang=n._a*Math.PI/180;
+        var rx = (n._d===1 ? 0.335 : 0.575);
+        var ry = (n._d===1 ? 0.315 : 0.475);
+        var x = 0.5 + Math.cos(ang)*rx;
+        var y = 0.5 + Math.sin(ang)*ry;
+        x = Math.max(0.135, Math.min(0.865, x));
+        y = Math.max(0.075, Math.min(0.925, y));
+        push(n, x, y, n._d, Math.cos(ang)>=0?1:-1, par);
+        var k=n.ch.length;
+        n.ch.forEach(function(g,j){
+          g._a = n._a + (k<=1 ? 0 : ((j/(k-1))-0.5)*42);
+          layRad(g, n);
+        });
+      }
+    } else if (dir==="down"){
+      push(root, 0.5, 0.15, 0, 0, null);
+      var k1=root.ch.length;
+      root.ch.forEach(function(c,i){
+        c._x = (k1===1) ? 0.5 : (0.13 + 0.74*(i/Math.max(1,k1-1)));
+        var k2=c.ch.length;
+        c.ch.forEach(function(g,j){
+          g._x = Math.max(0.10, Math.min(0.90, c._x + (k2<=1 ? 0 : ((j/(k2-1))-0.5)*0.30)));
+        });
+      });
+      (function layD(n, par){
+        var y = 0.15 + 0.68*(n._d/Math.max(1,maxL));
+        var x = n._d===0 ? 0.5 : (n._x==null ? (0.10 + 0.80*Math.max(0,Math.min(1,n._y))) : n._x);
+        push(n, x, y, n._d, 0, par);
+        n.ch.forEach(function(c){ layD(c, n); });
+      })(root, null);
+    } else {
+      (function layR(n, par){
+        var x = 0.17 + 0.62*(n._d/Math.max(1,maxL));
+        push(n, x, n._d===0?0.5:n._y, n._d, 0, par);
+        n.ch.forEach(function(c){ layR(c, n); });
+      })(root, null);
+    }
+
+    var wrap=document.createElement("div"); wrap.className="mind";
+    var svg=sv("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none"});
+    svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;overflow:visible";
+    wrap.appendChild(svg);
+
+    function estW(t,f){
+      var w=0;
+      for(var i=0;i<t.length;i++){ var c=t.charCodeAt(i); w += (c>255?1:0.56); }
+      return w*f + f*1.95;
+    }
+    nodes.forEach(function(o){
+      var f = o.d===0 ? base*1.14 : (o.d===2 ? base*0.86 : base);
+      var w=document.createElement("div"); w.className="mind-w";
+      w.style.left=o.x.toFixed(1)+"px"; w.style.top=o.y.toFixed(1)+"px";
+      var n=document.createElement("div");
+      n.className="mind-n"+(o.d===0?" mind-root":"")+(o.d===2?" mind-l2":"");
+      n.style.fontSize=Math.round(f)+"px";
+      if (o.d===0){
+        n.style.background="linear-gradient(135deg,"+ac+","+ac2+")";
+        n.style.color="#08131e";
+      } else if (o.d===1){
+        n.style.borderColor="rgba("+hex2rgb(ac)+",.45)";
+        n.style.background="rgba("+hex2rgb(ac)+",.12)";
+        n.style.color="#eaf3ff";
+        n.style.boxShadow="0 8px 26px rgba(0,0,0,.35)";
+      }
+      inner_dot(n, o.d===0?"#08131e":ac);
+      var tx=document.createElement("span"); tx.textContent=o.n.t;
+      n.appendChild(tx);
+      w.appendChild(n); wrap.appendChild(w);
+      o._el=n;
+      o._f=f;
+    });
+    el.appendChild(wrap);
+    nodes.forEach(function(o){
+      o._w = o._el.offsetWidth || estW(o.n.t, o._f);
+      o._h = o._el.offsetHeight || (o._f*1.95);
+    });
+    function inner_dot(n, color){
+      var d2=document.createElement("span"); d2.className="mind-d";
+      d2.style.background=color; n.appendChild(d2);
+    }
+
+    nodes.forEach(function(o){
+      if(!o.n.__p) return;
+      var p=nodes.filter(function(x){ return x.n===o.n.__p; })[0];
+      if(!p) return;
+      var x1,y1,x2,y2;
+      if (dir==="sym"){
+        x1=p.x; y1=p.y; x2=o.x; y2=o.y;
+      } else if (dir==="down"){
+        x1=p.x; y1=p.y+p._h/2; x2=o.x; y2=o.y-o._h/2;
+      } else if (o.side===-1){
+        x1=p.x-p._w/2; y1=p.y; x2=o.x+o._w/2; y2=o.y;
+      } else {
+        x1=p.x+p._w/2; y1=p.y; x2=o.x-o._w/2; y2=o.y;
+      }
+      var dstr;
+      if (sc.ortho){
+        if (dir==="down"){ var my=(y1+y2)/2; dstr="M"+x1+" "+y1+" L"+x1+" "+my+" L"+x2+" "+my+" L"+x2+" "+y2; }
+        else { var mx=(x1+x2)/2; dstr="M"+x1+" "+y1+" L"+mx+" "+y1+" L"+mx+" "+y2+" L"+x2+" "+y2; }
+      } else {
+        if (dir==="down"){ var dy=(y2-y1)*0.55; dstr="M"+x1+" "+y1+" C"+x1+" "+(y1+dy)+","+x2+" "+(y2-dy)+","+x2+" "+y2; }
+        else { var dx=(x2-x1)*0.55; dstr="M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+","+(x2-dx)+" "+y2+","+x2+" "+y2; }
+      }
+      var path=sv("path",{d:dstr,fill:"none",stroke:ac,"stroke-width":Math.max(2,Math.round(W*0.0022)),"stroke-linecap":"round"});
+      path.style.opacity=".5";
+      svg.appendChild(path);
+      var len=Math.hypot(x2-x1,y2-y1)*1.28+2;
+      path.style.strokeDasharray=len+" "+len;
+      path.style.strokeDashoffset=len;
+      var at=120+o.d*230+((o.n.__p&&o.n.__p._ix)||0)*40;
+      addAnim(path, at, 480, function(k){
+        path.style.strokeDashoffset=(len*(1-outCubic(k))).toFixed(1);
+      });
+    });
+
+    /* 节点入场：按层级 + 顺序错峰 */
+    var order={};
+    nodes.forEach(function(o,i){ o._at = 90 + o.d*260 + (order["d"+o.d]=(order["d"+o.d]||0)+1)*130; });
+    nodes.forEach(function(o){
+      var e0=o._el;
+      e0.style.opacity="0";
+      addAnim(e0, o._at, 420, function(k){
+        var e=outExpo(k);
+        e0.style.opacity=e;
+        e0.style.transform="translateY("+((1-e)*10).toFixed(1)+"px) scale("+(0.88+0.12*e).toFixed(3)+")";
+      });
+    });
+  }
+
   /* ---------- 31 前后对比滑屏 ---------- */
   function buildCompare(el, sc, L2){
     var F=fsOf(sc), rows=lines(sc);
@@ -5145,6 +5348,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     compare:{name:"前后对比滑屏", lines:["之前","之后"], build:buildCompare},
     mockup:{name:"设备窗口框", img:true, lines:[""], build:buildMockup},
     qr:{name:"二维码引流卡", img:true, lines:["扫码进群领资料","公众号回复「提取码」"], build:buildQr},
+    mind:{name:"思维导图", lines:["考公上岸\n  行测\n    言语理解\n    判断推理\n  申论\n    归纳概括\n    综合写作"], build:buildMind},
     quote:{name:"金句引用", lines:["真正拉开差距的\n不是刷了多少题","—— 某省考状元复盘"], build:buildQuote},
     stat:{name:"数据卡片组", lines:["三个月的复盘结果","86% 坚持复盘的人","62 平均提分","3 倍 上岸概率"], build:buildStat},
     cmp:{name:"左右对比", lines:["两种复习方式","只看视频教程 | 动手改一遍配置","记住结论 | 记住推理过程"], build:buildCmp},
@@ -5202,6 +5406,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     num:[
       "86%\n的人在第 2 步就放弃了",
       "3 倍\n复盘者的上岸概率"
+    ],
+    mind:[
+      "考公上岸\n  行测\n    言语理解\n    判断推理\n  申论\n    归纳概括\n    综合写作",
+      "剪辑新手别慌\n  素材\n    拍清楚\n    存好档\n  节奏\n    前 3 秒抓人\n    不要配长乐"
     ],
     stars:[
       "这个软件值得装吗\n界面 4.5\n稳定 4\n免费 5",
@@ -5290,7 +5498,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -5849,6 +6057,33 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if (sc.type==="qr"){
           addRng("二维码大小", 0.16, 0.6, 0.01, (sc.qs||0.34), function(v){ sc.qs=v; }, function(v){ return Math.round(v*100)+"%"; });
         }
+      }
+
+      if (sc.type==="mind"){
+        function mRow(){ var r=document.createElement("div"); r.className="row"; return r; }
+        function mLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
+        function mSel(opts, cur, onch){
+          var sl=document.createElement("select");
+          sl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+          opts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if (String(cur==null?"":cur)===o[0]) op.selected=true;
+            sl.appendChild(op);
+          });
+          sl.onchange=function(){ onch(this.value); };
+          return sl;
+        }
+        var md1=mRow(); md1.appendChild(mLab("方向"));
+        md1.appendChild(mSel([["right","向右长（根在左）"],["sym","放射状（根居中）"],["down","向下长（根在上）"]], sc.dir||"right", function(v){ sc.dir=v; build(); commit(); }));
+        c.appendChild(md1);
+        var md2=mRow(); md2.appendChild(mLab("连线"));
+        md2.appendChild(mSel([["","曲线"],["1","直角折线"]], sc.ortho?"1":"", function(v){ sc.ortho=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(md2);
+        addRng("节点大小", 0.7, 1.5, 0.05, (sc.ph||1), function(v){ sc.ph=v; }, function(v){ return Number(v).toFixed(2); });
+        var mdt=document.createElement("div");
+        mdt.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 6px 0;line-height:1.55";
+        mdt.textContent="用空格缩进表示层级，最多 3 层 12 个节点";
+        c.appendChild(mdt);
       }
 
       if (sc.type==="mark"){
@@ -7496,6 +7731,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     {k:"compare", n:"前后对比滑屏", g:"图片", u:"两张图叠在一起，中间一条滑杆从左扫到右揭开「之后」，改造前后、新旧界面、化妆前后都抓眼。", s:"之前\n之后"},
     {k:"mockup", n:"设备窗口框", g:"图片", u:"把截图套进浏览器窗口或手机外框，配圆点红绿灯和地址栏，软件演示立刻像真产品。", s:""},
     {k:"qr", n:"二维码引流卡", g:"图片", u:"白底圆角二维码 + 两行文案，片尾引流到公众号/群。", s:"扫码进群，领全套资料\n公众号「大学生情报局」回复「资料」"},
+    {k:"mind", n:"思维导图", g:"结构", u:"根节点向外分叉，连线依次长出来，讲知识体系、分类、思路拆解。可向右长、左右对称或向下长。", s:"考公上岸\n  行测\n    言语理解\n    判断推理\n  申论\n    归纳概括\n    综合写作"},
     {k:"quote", n:"金句引用", g:"开场", u:"借一句话立观点，带署名更可信。适合给整条片子定调。", s:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元"},
     {k:"icon", n:"图标网格", g:"开场", u:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。", s:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成"},
     {k:"bars", n:"数据对比", g:"数据", u:"两三个对象比高低。柱子带数字和标签，一眼看出差距。", s:"同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86"},
@@ -7648,7 +7884,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var base=/^(image|zoom|mark|split)$/.test(sc.type)?1700:700;
     var rows=txt.split("\n").filter(function(x){ return x.trim(); }).length||1;
     var d;
-    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars|stars|quiz|stepper)$/.test(sc.type)){
+    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars|stars|quiz|stepper|mind)$/.test(sc.type)){
       d=800+rows*850+n*25;
     } else {
       d=base+n*(1000/cps);
