@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 26 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 27 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -179,6 +179,23 @@
     background:rgba(255,255,255,.075);color:#dde9f6;border:1px solid rgba(255,255,255,.09);
     align-self:flex-start;word-break:break-word}
   .ch .ch-b.me{align-self:flex-end;background:var(--ac);color:#07121d;border-color:transparent;font-weight:600}
+
+  /* ========== 27 进度条 ========== */
+  .pgs{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7%;gap:2.2%}
+  .pgs .pgs-t{text-align:center;color:#e3eef9;font-weight:800;margin-bottom:1.6%}
+  .pgs .pgs-row{display:flex;align-items:center;gap:2.6%}
+  .pgs .pgs-lab{flex:0 0 auto;color:#a9bccf;text-align:right;line-height:1.2}
+  .pgs .pgs-track{flex:1;background:rgba(255,255,255,.10);position:relative;overflow:visible}
+  .pgs .pgs-fill{position:absolute;left:0;top:0;bottom:0;width:0;
+    background:linear-gradient(90deg,var(--ac,#4d9fff),var(--ac2,#ffd479))}
+  .pgs .pgs-head{position:absolute;top:50%;width:0.55em;height:0.55em;border-radius:50%;
+    background:#fff;box-shadow:0 0 0.5em rgba(255,255,255,.9);transform:translate(-50%,-50%);left:0}
+  .pgs .pgs-val{flex:0 0 auto;color:#eaf3ff;font-weight:800;line-height:1.1}
+  .pgs .pgs-grid{position:relative;margin-left:0;margin-top:.6%}
+  .pgs .pgs-grid i{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.16)}
+  .pgs .pgs-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+  .pgs .pgs-num{position:absolute;color:#f2f7ff;font-weight:900;text-align:center;line-height:1}
+  .pgs .pgs-sub{position:absolute;color:#9fb2c5;text-align:center}
 
   /* ========== 24 代码块 ========== */
   .cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 6%}
@@ -506,7 +523,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 26 镜头</h1>
+    <h1>科普动画生成器 · 27 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -4256,6 +4273,142 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   }
 
+  /* ---------- 27 进度条 ---------- */
+  function parsePgs(l){
+    var m=String(l).match(/^(.{1,18}?)[\s:：]+(-?\d+(?:\.\d+)?)\s*[%％]?$/);
+    if (!m) return null;
+    return {lab:m[1].trim(), v:Math.max(0,Math.min(100,parseFloat(m[2])))};
+  }
+  function buildProg(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var items=[], ttl="";
+    rows.forEach(function(l,i){
+      var kv=parsePgs(l);
+      if (kv) items.push(kv);
+      else if (i===0) ttl=l;
+    });
+    if (!items.length) items=[{lab:"完成度", v:62}];
+    var ac=sc.ac||"#4d9fff", ac2=sc.ac2||"#ffd479";
+
+    if (sc.shape==="ring"){
+      var box0=document.createElement("div"); box0.className="pgs";
+      box0.style.justifyContent="center";
+      var d=Math.round(Math.min(L2.W,L2.H)*F*0.62);
+      var wrap=document.createElement("div"); wrap.className="pgs-wrap";
+      wrap.style.width=d+"px"; wrap.style.height=d+"px"; wrap.style.margin="0 auto";
+      var svg=sv("svg",{viewBox:"0 0 100 100"});
+      svg.style.cssText="width:"+d+"px;height:"+d+"px;display:block;transform:rotate(-90deg)";
+      var R=43, C=2*Math.PI*R;
+      var bgC=sv("circle",{cx:50,cy:50,r:R,fill:"none",stroke:"rgba(255,255,255,.10)","stroke-width":(sc.ph?Number(sc.ph)*9:9)});
+      var fgC=sv("circle",{cx:50,cy:50,r:R,fill:"none",stroke:ac,"stroke-width":(sc.ph?Number(sc.ph)*9:9),
+        "stroke-linecap":"round","stroke-dasharray":C.toFixed(2),"stroke-dashoffset":C.toFixed(2)});
+      svg.appendChild(bgC); svg.appendChild(fgC); wrap.appendChild(svg);
+      var num=document.createElement("div"); num.className="pgs-num";
+      num.style.fontSize=Math.round(L2.W*F*0.115)+"px";
+      num.textContent="0"+(sc.pct===0?"":"%");
+      wrap.appendChild(num);
+      var sub=document.createElement("div"); sub.className="pgs-sub";
+      sub.style.cssText="position:relative;margin-top:3.2%;text-align:center;color:#9fb2c5;font-size:"+Math.round(L2.W*F*0.038)+"px";
+      sub.textContent=items[0].lab;
+      box0.appendChild(wrap); box0.appendChild(sub);
+      if (ttl){
+        var t0=document.createElement("div"); t0.className="pgs-t";
+        t0.style.cssText="order:-1;text-align:center;font-size:"+Math.round(L2.W*F*0.042)+"px;margin-bottom:2.4%";
+        t0.innerHTML=rich(ttl);
+        box0.insertBefore(t0, wrap);
+        addAnim(t0,80,420,function(p){ t0.style.opacity=outExpo(p); });
+      }
+      el.appendChild(box0);
+      var v0=items[0].v;
+      addAnim(fgC, 160, 900, function(p){
+        var e=outCubic(p), cur=v0*e;
+        fgC.setAttribute("stroke-dashoffset", (C*(1-cur/100)).toFixed(2));
+        if (sc.roll===0){ num.textContent=Math.round(v0)+(sc.pct===0?"":"%"); }
+        else num.textContent=Math.round(cur)+(sc.pct===0?"":"%");
+      });
+      return;
+    }
+
+    var box=document.createElement("div"); box.className="pgs";
+    if (ttl){
+      var t=document.createElement("div"); t.className="pgs-t";
+      t.style.fontSize=Math.round(L2.W*F*0.040)+"px";
+      t.innerHTML=rich(ttl);
+      box.appendChild(t);
+      addAnim(t, 80, 420, function(p){ t.style.opacity=outExpo(p); });
+    }
+    var barH=Math.round(L2.W*F*0.026*(sc.ph||1));
+    var rad=Math.round(barH/2*(sc.prad==null?1:Number(sc.prad)));
+    var labFs=Math.round(L2.W*F*0.031), valFs=Math.round(L2.W*F*0.032);
+    items.slice(0,6).forEach(function(it,i){
+      var row=document.createElement("div"); row.className="pgs-row";
+      var lab=document.createElement("div"); lab.className="pgs-lab";
+      lab.style.fontSize=labFs+"px";
+      lab.style.minWidth=Math.round(L2.W*F*0.16)+"px";
+      lab.textContent=it.lab;
+      var track=document.createElement("div"); track.className="pgs-track";
+      track.style.height=barH+"px";
+      track.style.borderRadius=rad+"px";
+      var fill=document.createElement("div"); fill.className="pgs-fill";
+      fill.style.borderRadius=rad+"px";
+      fill.style.background="linear-gradient(90deg,"+ac+","+ac2+")";
+      if (sc.glow===1) fill.style.boxShadow="0 0 "+Math.round(barH*0.8)+"px "+ac;
+      track.appendChild(fill);
+      var head=null;
+      if (sc.dot!==0){
+        head=document.createElement("div"); head.className="pgs-head";
+        head.style.fontSize=barH+"px";
+        head.style.background=ac2;
+        head.style.boxShadow="0 0 "+(barH*0.7).toFixed(0)+"px "+ac2;
+        track.appendChild(head);
+      }
+      var val=document.createElement("div"); val.className="pgs-val";
+      val.style.fontSize=valFs+"px";
+      val.style.minWidth=Math.round(L2.W*F*0.09)+"px"; val.style.paddingLeft="1.2%";
+      val.textContent=(sc.roll===0 ? Math.round(it.v) : 0)+(sc.pct===0?"":"%");
+      row.appendChild(lab); row.appendChild(track); row.appendChild(val);
+      box.appendChild(row);
+
+      var at=160+i*260, v=it.v;
+      addAnim(fill, at, 760, function(p){
+        var e=outCubic(p), cur=v*e;
+        fill.style.width=cur.toFixed(2)+"%";
+        if (head) head.style.left=cur.toFixed(2)+"%";
+        if (sc.roll!==0) val.textContent=(v%1? cur.toFixed(1): Math.round(cur))+(sc.pct===0?"":"%");
+      });
+      addAnim(row, at-60<0?0:at-60, 420, function(p){
+        var e=outExpo(p); row.style.opacity=e;
+        row.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+      });
+    });
+    if (sc.grid===1){
+      var grow=document.createElement("div"); grow.className="pgs-row";
+      grow.style.marginTop="1.4%";
+      var gl=document.createElement("div");
+      gl.style.cssText="flex:0 0 auto;min-width:"+Math.round(L2.W*F*0.16)+"px";
+      var gwrap=document.createElement("div");
+      gwrap.style.cssText="flex:1;position:relative;height:"+Math.round(barH*1.9)+"px";
+      var gline=document.createElement("div");
+      gline.style.cssText="position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.16)";
+      gwrap.appendChild(gline);
+      [0,25,50,75,100].forEach(function(pc){
+        var tk=document.createElement("i");
+        tk.style.cssText="position:absolute;top:0;left:"+pc+"%;width:1px;height:"+Math.round(barH*0.55)+"px;background:rgba(255,255,255,.20)";
+        gwrap.appendChild(tk);
+        var tn=document.createElement("b");
+        tn.style.cssText="position:absolute;top:"+Math.round(barH*0.72)+"px;left:"+pc+"%;transform:translateX("+(pc===0?"0":(pc===100?"-100%":"-50%"))+");font-size:"+Math.round(L2.W*F*0.021)+"px;color:#5f7083;font-weight:400;white-space:nowrap";
+        tn.textContent=pc+"%";
+        gwrap.appendChild(tn);
+      });
+      var gv=document.createElement("div");
+      gv.style.cssText="flex:0 0 auto;min-width:"+Math.round(L2.W*F*0.09)+"px"; gv.style.paddingLeft="1.2%";
+      grow.appendChild(gl); grow.appendChild(gwrap); grow.appendChild(gv);
+      box.appendChild(grow);
+      addAnim(grow, 900, 420, function(p){ grow.style.opacity=outCubic(p); });
+    }
+    el.appendChild(box);
+  }
+
   /* ---------- 24 代码块 ---------- */
   function buildCode(el, sc, L2){
     var F=fsOf(sc), rows=(sc.text||"").split("\n");
@@ -4554,6 +4707,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     timeline:{name:"时间线", lines:["2023 开始做这件事","2024 有了第一个结果","2025 扩展到全站"], build:buildTimeline},
     fml:{name:"逐行推导", lines:["第一行结论","第二行推导 【关键项】","第三行收口"], build:buildFml},
     num:{name:"大数字", lines:["86%","的人在第 2 步就放弃了"], build:buildNum},
+    prog:{name:"进度条", lines:["备考进度","行测 71","申论 66"], build:buildProg},
     quote:{name:"金句引用", lines:["真正拉开差距的\n不是刷了多少题","—— 某省考状元复盘"], build:buildQuote},
     stat:{name:"数据卡片组", lines:["三个月的复盘结果","86% 坚持复盘的人","62 平均提分","3 倍 上岸概率"], build:buildStat},
     cmp:{name:"左右对比", lines:["两种复习方式","只看视频教程 | 动手改一遍配置","记住结论 | 记住推理过程"], build:buildCmp},
@@ -4611,6 +4765,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     num:[
       "86%\n的人在第 2 步就放弃了",
       "3 倍\n复盘者的上岸概率"
+    ],
+    prog:[
+      "备考进度\n行测 71\n申论 66\n面试 0",
+      "这个月计划\n刷题 82\n复盘 45\n背书 30",
+      "软件安装进度\n下载 100\n解压 100\n配置 64"
     ],
     quote:[
       "真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元",
@@ -4678,7 +4837,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -4958,6 +5117,42 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         top.appendChild(b);
       });
       c.appendChild(top);
+
+      if (sc.type==="prog"){
+        function pRow(){ var r=document.createElement("div"); r.className="row"; return r; }
+        function pLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
+        function pSel(opts, cur, onch){
+          var sl=document.createElement("select");
+          sl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+          opts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if (String(cur==null?"":cur)===o[0]) op.selected=true;
+            sl.appendChild(op);
+          });
+          sl.onchange=function(){ onch(this.value); };
+          return sl;
+        }
+        var pr1=pRow(); pr1.appendChild(pLab("形状"));
+        pr1.appendChild(pSel([["","横条（多条）"],["ring","圆环（单条）"]], sc.shape||"", function(v){ sc.shape=v; build(); commit(); }));
+        c.appendChild(pr1);
+        addRng("条粗", 0.6, 2.4, 0.05, (sc.ph||1), function(v){ sc.ph=v; }, function(v){ return Number(v).toFixed(2); });
+        addRng("圆角", 0, 1, 0.05, (sc.prad==null?1:sc.prad), function(v){ sc.prad=v; }, function(v){ return Number(v).toFixed(2); });
+        var pr2=pRow(); pr2.appendChild(pLab("条头光点"));
+        pr2.appendChild(pSel([["1","显示"],["0","不显示"]], (sc.dot===0?"0":"1"), function(v){ sc.dot=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(pr2);
+        var pr3=pRow(); pr3.appendChild(pLab("数值滚动"));
+        pr3.appendChild(pSel([["1","从 0 涨上去"],["0","直接显示"]], (sc.roll===0?"0":"1"), function(v){ sc.roll=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(pr3);
+        var pr4=pRow(); pr4.appendChild(pLab("百分号"));
+        pr4.appendChild(pSel([["1","显示 %"],["0","不显示"]], (sc.pct===0?"0":"1"), function(v){ sc.pct=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(pr4);
+        var pr5=pRow(); pr5.appendChild(pLab("刻度 0/50/100"));
+        pr5.appendChild(pSel([["0","关"],["1","开"]], (sc.grid===1?"1":"0"), function(v){ sc.grid=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(pr5);
+        var pr6=pRow(); pr6.appendChild(pLab("发光"));
+        pr6.appendChild(pSel([["0","关"],["1","开"]], (sc.glow===1?"1":"0"), function(v){ sc.glow=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(pr6);
+      }
 
       if (sc.type==="free"){
         sc.items=sc.items||[];
@@ -6754,6 +6949,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var LIB = [
     {k:"claim", n:"断言标题", g:"开场", u:"破题用。一句话把结论砸出来，第二行小字补解释，最快让人愿意看下去。", s:"你以为它考算术\n其实考的是你敢不敢放弃"},
     {k:"num", n:"大数字", g:"开场", u:"用一个数字压住整个画面，冲击力最强。适合「86% 的人都卡在这」。", s:"86%\n的人在第 2 步就放弃了"},
+    {k:"prog", n:"进度条", g:"数据", u:"多条进度条或单个大圆环，数值从 0 涨上去，讲「到什么程度了」最直观。", s:"备考进度\n行测 71\n申论 66\n面试 0"},
     {k:"quote", n:"金句引用", g:"开场", u:"借一句话立观点，带署名更可信。适合给整条片子定调。", s:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元"},
     {k:"icon", n:"图标网格", g:"开场", u:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。", s:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成"},
     {k:"bars", n:"数据对比", g:"数据", u:"两三个对象比高低。柱子带数字和标签，一眼看出差距。", s:"同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86"},
