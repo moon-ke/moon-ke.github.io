@@ -426,7 +426,9 @@
   .pipbox.br{right:3.2%;bottom:6.5%;--po:100% 100%}
   .pipbox .pipin{position:absolute;left:0;top:0;transform-origin:top left}
   .svw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6.5%;gap:.55em;font-size:10px}
-  .svw .sv-q{border-left:.2em solid var(--ac);padding:.55em 0 .55em 1em;color:#dbe9f8;font-weight:800;line-height:1.6;background:linear-gradient(90deg,rgba(77,159,255,.10),rgba(77,159,255,0));margin-bottom:.35em}
+  .svw .sv-q{border-left:.2em solid var(--ac);padding:.55em 0 .55em 1em;color:#dbe9f8;font-weight:800;line-height:1.6;background:linear-gradient(90deg,rgba(77,159,255,.10),rgba(77,159,255,0));margin-bottom:.35em;transition:font-size .55s cubic-bezier(.2,.8,.2,1),margin-bottom .55s cubic-bezier(.2,.8,.2,1)}
+  .svw .sv-steps{display:none;flex-direction:column;gap:.55em;width:100%}
+  .svw .sv-steps.on{display:flex}
   .svw .sv-step{position:relative;display:flex;align-items:flex-start;gap:.8em;padding:.48em .8em;border-radius:.55em;color:#8496a8;line-height:1.68;font-weight:600;opacity:0}
   .svw .sv-step.show{opacity:.42}
   .svw .sv-step.on{opacity:1;color:#eef5fd;background:rgba(77,159,255,.13);box-shadow:inset 0 0 0 1px rgba(77,159,255,.34)}
@@ -6490,44 +6492,61 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
 
   /* ============ 57 解题板 ============ */
   function buildSolve(el, sc, L2){
-    var F=fsOf(sc), rows=lines(sc);
+    var F=fsOf(sc), rows=lines(sc), si=curSI, base=sceneStart(si);
     var q=rows[0]||"", steps=rows.slice(1);
     if (!steps.length && q){ steps=[q]; q=""; }
     var box=document.createElement("div"); box.className="svw";
     box.style.fontSize=Math.round(L2.W*0.037*F)+"px";
+
+    /* 题干先独占一屏 → 停留 → 收上去，解答再一行一行写 */
+    var qHold = q ? Math.round(Math.max(300, Math.min(sc.qHold==null?1200:sc.qHold, sc.dur*0.45))) : 0;
+    var qe=null;
     if (q){
-      var qe=document.createElement("div"); qe.className="sv-q";
-      qe.style.fontSize=Math.round(L2.W*0.033*F)+"px";
-      qe.innerHTML=rich(q); box.appendChild(qe);
-      qe.style.opacity="0";
-      addAnim(qe, 0, 440, function(p){
-        var e=outExpo(p); qe.style.opacity=e;
-        qe.style.transform="translateX("+((1-e)*-12).toFixed(1)+"px)";
-      });
+      qe=document.createElement("div"); qe.className="sv-q";
+      qe.innerHTML=rich(q); qe.style.opacity="0"; box.appendChild(qe);
     }
-    var avail=Math.max(900, sc.dur-800);
-    var step=Math.round(avail/Math.max(1,steps.length));
-    if (sc.stepMs) step=Math.min(step, sc.stepMs);
-    step=Math.max(360, step);
+    var stepsBox=document.createElement("div"); stepsBox.className="sv-steps";
+    box.appendChild(stepsBox);
+
+    var start = q ? qHold : 140;
+    var avail = Math.max(700, sc.dur-start-420);
+    var step = Math.round(avail/Math.max(1,steps.length));
+    if (sc.stepMs) step = Math.min(step, sc.stepMs);
+    step = Math.max(380, step);
+
+    var sArr=[];
     steps.forEach(function(st,i){
       var d=document.createElement("div"); d.className="sv-step";
       var no=document.createElement("div"); no.className="sv-no"; no.textContent=(i+1);
       var tx=document.createElement("div"); tx.style.flex="1 1 auto"; tx.innerHTML=rich(st);
-      d.appendChild(no); d.appendChild(tx); box.appendChild(d);
-      var at=160+i*step;
-      addAnim(d, at, 420, function(p){
-        var e=outExpo(p);
-        d.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)";
-        if (e>0.02) d.classList.add("show");
-      });
-      addAnim(d, at+70, 1, function(){
-        if (!d.classList.contains("done")) d.classList.add("on");
-      });
-      addAnim(d, at+step-90, 1, function(){
-        if (d.classList.contains("on")){
-          d.classList.remove("on"); d.classList.add("done"); no.textContent="✓";
-        }
-      });
+      d.appendChild(no); d.appendChild(tx); stepsBox.appendChild(d);
+      sArr.push({d:d, no:no, at:start+i*step, end:Math.min(start+i*step+step-110, sc.dur-140)});
+    });
+
+    /* 全部按当前播放时间每帧重算，拖时间轴也能正确回退 */
+    addAnim(box, 0, Math.max(1,sc.dur), function(){
+      var lt=T.t-base;
+      if (qe){
+        var eq=outExpo(clamp01(lt/520));
+        qe.style.opacity=eq.toFixed(3);
+        qe.style.transform="translateY("+((1-eq)*10).toFixed(1)+"px)";
+        var big=Math.round(L2.W*0.044*F), sml=Math.round(L2.W*0.031*F);
+        qe.style.fontSize=(lt>=qHold-40?sml:big)+"px";
+        var on=lt>=qHold-40;
+        if (on!==stepsBox.classList.contains("on")) stepsBox.classList.toggle("on",on);
+      } else if (!stepsBox.classList.contains("on")){
+        stepsBox.classList.add("on");
+      }
+      for (var i=0;i<sArr.length;i++){
+        var o=sArr[i], lt2=lt-o.at;
+        var p=clamp01(lt2/420), e=outExpo(p);
+        o.d.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+        var shown=lt2>=-10;
+        o.d.classList.toggle("show", shown);
+        o.d.classList.toggle("on", shown && lt<o.end);
+        o.d.classList.toggle("done", shown && lt>=o.end);
+        o.no.textContent=(shown && lt>=o.end)?"✓":String(i+1);
+      }
     });
     el.appendChild(box);
   }
@@ -8555,6 +8574,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           addRng("每行格数", 2, 5, 1, sc.cols||3, function(v){ sc.cols=v; }, function(v){ return v+" 格"; });
         }
         if (sc.type==="solve"){
+          addRng("题干停留", 0, 3000, 100, sc.qHold==null?1200:sc.qHold, function(v){ sc.qHold=v; }, function(v){ return v?v+"ms":"0（直接开讲）"; });
           addRng("每步时长", 400, 3000, 100, sc.stepMs||1200, function(v){ sc.stepMs=v; }, function(v){ return v+"ms"; });
         }
         if (sc.type==="param"){
