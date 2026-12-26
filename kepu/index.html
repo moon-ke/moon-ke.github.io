@@ -945,6 +945,30 @@
           lst.appendChild(row2);
         });
         if (sc.items.length) c.appendChild(lst);
+
+        if (sc.items.length>1){
+          var frow=document.createElement("div"); frow.className="row";
+          var fsp=document.createElement("span"); fsp.textContent="错峰";
+          var frg=document.createElement("input");
+          frg.type="range"; frg.min=0; frg.max=800; frg.step=20;
+          frg.value=(sc.stagger==null?200:sc.stagger);
+          var fsv=document.createElement("b"); fsv.style.color="#8fa6bd";
+          fsv.textContent=frg.value+"ms";
+          frg.oninput=function(){
+            var gap=Number(this.value);
+            sc.stagger=gap;
+            sc.items.forEach(function(it,ix){ it.t0=ix*gap; });
+            fsv.textContent=gap+"ms";
+            syncLayUI();
+          };
+          frg.onchange=commit;
+          frow.appendChild(fsp); frow.appendChild(frg); frow.appendChild(fsv);
+          c.appendChild(frow);
+          var ftip=document.createElement("div");
+          ftip.style.cssText="font-size:10.5px;color:#5b6673;margin:4px 0 8px 0;line-height:1.5";
+          ftip.textContent="拖动会覆盖各元素各自的「出现」时间";
+          c.appendChild(ftip);
+        }
       }
 
       if (TYPES[sc.type].img){
