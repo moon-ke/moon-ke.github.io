@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 50 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 59 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -443,10 +443,10 @@
   /* ========== 27 进度条 / 28 星级 / 29 选择 / 30 步骤条 ========== */
   .str{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:2.4%}
   .str .str-t{text-align:center;color:#e3eef9;font-weight:800;margin-bottom:1.4%}
-  .str .str-row{display:flex;align-items:center;gap:3%}
-  .str .str-lab{flex:0 0 auto;color:#b3c4d6;text-align:right;min-width:2.6em}
+  .str .str-row{display:flex;align-items:center;gap:2.6%;width:100%}
+  .str .str-lab{flex:0 0 22%;color:#b3c4d6;text-align:right;min-width:2.6em}
   .str .str-stars{display:flex;gap:0.9%;align-items:center}
-  .str .str-val{flex:0 0 auto;color:#eaf3ff;font-weight:900;margin-left:1%}
+  .str .str-val{flex:0 0 auto;color:#eaf3ff;font-weight:900;margin-left:auto;min-width:2.4em;text-align:right}
   .str .str-big{display:flex;flex-direction:column;align-items:center;gap:2.6%}
   .qz{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%;gap:3.2%}
   .qz .qz-q{color:#f1f7ff;font-weight:800;line-height:1.34}
@@ -808,7 +808,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 50 镜头</h1>
+    <h1>科普动画生成器 · 59 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -3623,6 +3623,12 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
   function buildFree(el, sc, L2){
     var box=document.createElement("div"); box.className="free";
     var items=sc.items||[];
+    if (!items.length){
+      var hint=document.createElement("div");
+      hint.style.cssText="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;color:#5f7183;font-size:"+Math.round(L2.W*0.026)+"px;font-weight:600;text-align:center;line-height:1.7";
+      hint.innerHTML='<div style="font-size:2.4em;line-height:1;opacity:.55">＋</div><div>点面板「+ 图片 / + 文字 / + 指示」<br>往画面里加东西，加完直接拖</div>';
+      box.appendChild(hint);
+    }
     items.forEach(function(it,i){
       var host=document.createElement("div"); host.className="fitem";
       host.dataset.i=i;
@@ -4663,21 +4669,23 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       inner=host;
     }
 
-    var v=document.createElement("video");
-    v.muted=true; v.defaultMuted=true; v.playsInline=true;
-    v.setAttribute("playsinline",""); v.setAttribute("muted","");
-    v.preload="auto";
-    v.style.objectFit=fit;
-    v.dataset.si=String(curSI);
-    if (VIDURL[sc.vid]) v.src=VIDURL[sc.vid];
-    else if (sc.vid) ensureVid(sc.vid, function(u){ if (u && !v.src){ v.src=u; } });
-    inner.appendChild(v);
-
-    var shot=document.createElement("img");
-    shot.className="vid-shot";
-    shot.style.objectFit="fill";
-    inner.appendChild(shot);
-    v.__img=shot;
+    /* 没有素材时不要插入 <video>：空 video 会让离线导出报错、整段失败 */
+    if (sc.vid || VIDURL[sc.vid]){
+      var v=document.createElement("video");
+      v.muted=true; v.defaultMuted=true; v.playsInline=true;
+      v.setAttribute("playsinline",""); v.setAttribute("muted","");
+      v.preload="auto";
+      v.style.objectFit=fit;
+      v.dataset.si=String(curSI);
+      if (VIDURL[sc.vid]) v.src=VIDURL[sc.vid];
+      else ensureVid(sc.vid, function(u){ if (u && !v.src){ v.src=u; } });
+      inner.appendChild(v);
+      var shot=document.createElement("img");
+      shot.className="vid-shot";
+      shot.style.objectFit="fill";
+      inner.appendChild(shot);
+      v.__img=shot;
+    }
 
     if (!sc.vid && !VIDURL[sc.vid]){
       var ph=document.createElement("div"); ph.className="vid-ph";
@@ -4964,20 +4972,27 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (sc.imgA) a.style.backgroundImage="url("+sc.imgA+")";
     if (sc.imgB) b.style.backgroundImage="url("+sc.imgB+")";
     if (!sc.imgA && !sc.imgB){
-      a.style.background="linear-gradient(140deg,#1e2c3e,#0e1620)";
-      b.style.background="linear-gradient(140deg,#3a2a18,#1d130a)";
+      a.style.background="linear-gradient(160deg,#243349,#0d141d)";
+      b.style.background="linear-gradient(160deg,#4a3620,#1a120a)";
     }
+    /* 占位文字只占自己那一半，否则会被滑动的分界线裁掉半句 */
     if (!sc.imgA){
       var pa=document.createElement("div");
-      pa.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5c7086;font-size:"+Math.round(L2.W*F*0.028)+"px";
+      pa.style.cssText="position:absolute;left:0;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center;color:#7e93a8;font-size:"+Math.round(L2.W*F*0.024)+"px;line-height:1.7;text-align:center";
       pa.textContent="点面板选「之前」的图";
       a.appendChild(pa);
     }
     if (!sc.imgB){
       var pb=document.createElement("div");
-      pb.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:5%;color:#a5814f;font-size:"+Math.round(L2.W*F*0.024)+"px;text-align:right";
+      pb.style.cssText="position:absolute;left:50%;top:0;bottom:0;width:50%;display:flex;align-items:center;justify-content:center;color:#dcb684;font-size:"+Math.round(L2.W*F*0.024)+"px;line-height:1.7;text-align:center";
       pb.textContent="点面板选「之后」的图";
       b.appendChild(pb);
+    }
+    /* 纯色占位时加一层细网格，避免看起来像没加载出来 */
+    if (!sc.imgA && !sc.imgB){
+      var pat="repeating-linear-gradient(45deg,rgba(255,255,255,.030) 0 2px,rgba(0,0,0,0) 2px 14px)";
+      a.style.backgroundImage=pat;
+      b.style.backgroundImage=pat;
     }
     var line=document.createElement("div"); line.className="cp-line";
     var knob=document.createElement("div"); knob.className="cp-knob";
@@ -5349,6 +5364,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var rows=lines(sc), ttl="";
     if (list.length) ttl=rows[0]||"";
     var n=Math.max(1, list.length);
+    if (!list.length) n=9;   /* 空态也显示 3×3，让人一眼知道这是九宫格 */
     var gr=g9Grid(n), cols=gr[0], rws=gr[1];
     if (n===5) cols=3, rws=2;
     var box=document.createElement("div"); box.className="g9";
@@ -5489,7 +5505,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       tt.style.fontSize=Math.round(L2.W*0.048*F)+"px";
       tt.innerHTML=rich(ttl); box.appendChild(tt);
     }
-    var mw=L2.W*1.0, mh=mw*CNGEO.H/CNGEO.W;
+    var mw=L2.W*0.90, mh=mw*CNGEO.H/CNGEO.W;   /* 留出侧栏给数值标签 */
     var maxH=L2.H*(ttl?0.64:0.70);
     if (mh>maxH){ mh=maxH; mw=mh*CNGEO.W/CNGEO.H; }
     var k2=mw/CNGEO.W;
@@ -5528,38 +5544,66 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       LAB.push({k:k, at:at+180});
     });
 
-    /* 标签 + 简单避让 */
-    var lbFs=Math.round(L2.W*0.0255*F);
-    var placed=[];
+    /* 标签：右侧竖列 + 引线指回省份，任何情况下都不会互压 */
+    var lbFs=Math.round(L2.W*0.0245*F);
+    var gLine=sv("g");
+    svg.appendChild(gLine);
+    var items=[];
     LAB.forEach(function(o){
-      var k=o.k, c=CNGEO.c[k];
+      var c=CNGEO.c[o.k];
       if (!c) return;
+      items.push({k:o.k, cx:c[0]*k2, cy:c[1]*k2, at:o.at});
+    });
+    items.sort(function(A,B){ return A.cy-B.cy; });
+    /* 先建出来量真实宽度 */
+    items.forEach(function(o){
       var lb=document.createElement("div"); lb.className="mp-lb";
       lb.style.fontSize=lbFs+"px";
-      var inner=k;
-      if (hasNum && map[k].raw) inner+=" <b>"+map[k].raw+"</b>";
+      var inner=o.k;
+      if (hasNum && map[o.k].raw) inner+=" <b>"+map[o.k].raw+"</b>";
       lb.innerHTML=inner;
-      var tw=Math.round(lbFs*(k.length*1.02 + (hasNum&&map[k].raw? String(map[k].raw).length*0.62+0.6:0)));
-      var th=Math.round(lbFs*1.5);
-      var cx=c[0]*k2, cy=c[1]*k2;
-      var lx=cx-tw/2, ly=cy-th*1.55;
-      var tries=0;
-      while (tries<8){
-        var hit=false;
-        for (var q=0;q<placed.length;q++){
-          var r=placed[q];
-          if (Math.abs(r[0]-lx)<(r[2]+tw)/2+3 && Math.abs(r[1]-ly)<(r[3]+th)/2+2){ hit=true; break; }
-        }
-        if (!hit) break;
-        ly += th*0.95; tries++;
-      }
-      placed.push([lx,ly,tw,th]);
-      lb.style.left=Math.round(lx)+"px";
-      lb.style.top=Math.round(ly)+"px";
-      lb.style.transform="none";
-      lb.style.opacity="0";
+      lb.style.transform="none"; lb.style.opacity="0"; lb.style.left="0px"; lb.style.top="0px";
       wrap.appendChild(lb);
-      addAnim(lb, o.at, 420, function(pp){ lb.style.opacity=String(outExpo(pp)); });
+      o.el=lb; o.tw=lb.offsetWidth||Math.round(lbFs*(o.k.length*1.02+2)); o.th=lb.offsetHeight||Math.round(lbFs*1.6);
+    });
+    var rightW=0;
+    items.forEach(function(o){ if (o.tw>rightW) rightW=o.tw; });
+    var leftW=0;
+    var cxAll=0; items.forEach(function(o){ cxAll+=o.cx; });
+    var avgCx=items.length? cxAll/items.length : mw/2;
+    var putRight = true;   /* 标签统一排右侧竖列，引线指回省份，永不互压 */
+    var colX = Math.max(4, mw-rightW-2);
+    var gapY=Math.max(4, Math.round(lbFs*0.32));
+    var totalH=0;
+    items.forEach(function(o,i){ totalH+=o.th+(i?gapY:0); });
+    var startY=Math.max(4, Math.min(mh-totalH-4, items.length? items[0].cy-items[0].th/2 : 0));
+    if (startY<4) startY=4;
+    var accY=startY, prevBottom=-1e9;
+    items.forEach(function(o,i){
+      var ly=Math.max(accY, prevBottom+gapY);
+      /* 尽量贴近自己省份的高度，但不压住上一个 */
+      var want=Math.round(o.cy-o.th/2);
+      if (want>ly) ly=Math.min(want, mh-o.th-4);
+      if (ly<prevBottom+gapY) ly=prevBottom+gapY;
+      if (ly+o.th>mh-4) ly=Math.max(4, mh-4-o.th);
+      var lx=colX;
+      o.el.style.left=Math.round(lx)+"px";
+      o.el.style.top=Math.round(ly)+"px";
+      prevBottom=ly+o.th; accY=ly+o.th;
+      /* 引线：标签内侧 -> 省份中心 */
+      var sx=(putRight? lx : lx+o.tw)/k2, sy=(ly+o.th/2)/k2;
+      var ln=sv("line",{x1:sx.toFixed(1), y1:sy.toFixed(1), x2:(o.cx/k2).toFixed(1), y2:(o.cy/k2).toFixed(1)});
+      ln.style.stroke="rgba(150,190,235,.42)";
+      ln.style.strokeWidth="1.1";
+      ln.style.strokeDasharray="0";
+      ln.style.opacity="0";
+      gLine.appendChild(ln);
+      var dot=sv("circle",{cx:(o.cx/k2).toFixed(1), cy:(o.cy/k2).toFixed(1), r:2.2, fill:"#eaf4ff"});
+      dot.style.opacity="0";
+      gLine.appendChild(dot);
+      addAnim(o.el, o.at, 420, function(pp){ o.el.style.opacity=String(outExpo(pp)); });
+      addAnim(ln, o.at+120, 380, function(pp){ ln.style.opacity=String(outCubic(pp)); });
+      addAnim(dot, o.at+120, 380, function(pp){ dot.style.opacity=String(outCubic(pp)); });
     });
 
     box.appendChild(wrap);
