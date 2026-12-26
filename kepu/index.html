@@ -54,7 +54,7 @@
   body.editing .stage{cursor:grab}
   body.editing .stage:active{cursor:grabbing}
   .layrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-bottom:7px}
-  .layrow span{flex:0 0 28px}
+  .layrow span{flex:0 0 48px;white-space:nowrap}
   .layrow input{flex:1;accent-color:#4d9fff}
   .layrow b{flex:0 0 44px;text-align:right;color:#8fa6bd;font-weight:500}
   .hudtip{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#3c4653;z-index:7}
@@ -149,17 +149,6 @@
   </div>
 
   <div class="sec">
-    <h2>镜头</h2>
-    <div id="cards"></div>
-    <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
-  </div>
-
-  <div class="sec">
-    <h2>时间轴 <b id="vT" style="color:#8fa6bd;font-weight:500">0 / 0 ms</b></h2>
-    <input type="range" id="sT" min="0" max="1000" step="10" value="0" style="width:100%">
-  </div>
-
-  <div class="sec">
     <h2>当前镜头布局 <b id="vCur" style="color:#8fa6bd;font-weight:500"></b></h2>
     <div class="layrow"><span>左右</span><input type="range" id="lx" min="-60" max="60" step="0.5" value="0"><b id="vx">0%</b></div>
     <div class="layrow"><span>上下</span><input type="range" id="ly" min="-60" max="60" step="0.5" value="0"><b id="vy">0%</b></div>
@@ -172,6 +161,17 @@
       <button id="btnLayReset">重置布局</button>
     </div>
     <p style="margin-top:9px;font-size:11px;color:#5b6673;line-height:1.6">开「拖动」后直接在画面里拖当前镜头，滚轮缩放。滑杆调左右、上下、整体大小、字号。</p>
+  </div>
+
+  <div class="sec">
+    <h2>镜头</h2>
+    <div id="cards"></div>
+    <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
+  </div>
+
+  <div class="sec">
+    <h2>时间轴 <b id="vT" style="color:#8fa6bd;font-weight:500">0 / 0 ms</b></h2>
+    <input type="range" id="sT" min="0" max="1000" step="10" value="0" style="width:100%">
   </div>
 
   <div class="sec">
