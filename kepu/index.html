@@ -329,6 +329,7 @@
       <button id="btnFull">全屏 (F)</button>
       <button id="btnReset">回到开头</button>
     </div>
+    <button id="btnNewWin" style="width:100%;margin-top:6px;padding:8px 0;font-size:11.5px;font-family:var(--font);color:#9fc4e8;background:#12171d;border:1px solid var(--line2);border-radius:5px;cursor:pointer">在新窗口打开（录制要用）</button>
     <button id="btnShow" style="width:100%;margin-top:6px;padding:9px 0;font-size:12px;font-family:var(--font);color:#cfe0f2;background:#12171d;border:1px solid var(--line2);border-radius:5px;cursor:pointer">纯净放映（手机录屏用）</button>
     <button id="btnRec" style="width:100%;margin-top:6px;padding:10px 0;font-size:12.5px;font-family:var(--font);color:#04222b;background:linear-gradient(180deg,#6fd3a0,#3fae7b);border:none;border-radius:5px;cursor:pointer;font-weight:700">录制导出视频</button>
     <p style="margin-top:7px;font-size:10.5px;color:#5b6673;line-height:1.6">弹窗里选「此标签页」并勾选「分享标签页音频」，画面干净、不带面板，录完直接下载。</p>
@@ -1886,12 +1887,37 @@
 
   /* ---------- 录制导出 ---------- */
   var recBtn=$("btnRec"), recorder=null, recChunks=[], recTimer=0, recStream=null;
+  var inFrame=(function(){ try{ return window.top!==window.self; }catch(e){ return true; } })();
+  function recDiag(){
+    return [
+      (inFrame?"页面嵌在框架/预览窗里（这就是主因）":"独立标签页"),
+      "mediaDevices："+(navigator.mediaDevices?"有":"没有"),
+      "getDisplayMedia："+((navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)?"有":"没有"),
+      "MediaRecorder："+(window.MediaRecorder?"有":"没有"),
+      "浏览器："+String(navigator.userAgent).replace(/^Mozilla\/5\.0 /,"").slice(0,82)
+    ].join("\n");
+  }
+  function openNewWin(){
+    var w=null;
+    try{ w=window.open(location.href,"_blank"); }catch(e){}
+    if (!w) alert("弹窗被拦住了。\n请手动复制地址栏里的链接，粘到 Chrome / Edge 的新标签页里打开。");
+  }
+  $("btnNewWin").onclick=openNewWin;
   recBtn.onclick=function(){
     if (recorder){ try{ recorder.stop(); }catch(e){} return; }
     var canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder);
     if (!canRec){
-      if (confirm("这个浏览器不支持页面内录制。\n（手机浏览器、App 内置浏览器基本都不开放这个能力）\n\n要进入「纯净放映」吗？\n面板会隐藏、从第一帧开始播放，你用手机自带的屏幕录制录下来即可，画面是干净的。")){
-        enterShow();
+      var d=recDiag();
+      if (inFrame){
+        if (confirm("页面内录制用不了。\n\n"+d+"\n\n原因：这个页面是嵌在预览窗口里的，浏览器在这种环境里一律禁止屏幕捕获——换成电脑上用也一样。\n\n现在给你开一个独立标签页，在那里再点「录制导出视频」就能正常录。\n\n（确定＝打开独立标签页 / 取消＝改用纯净放映 + 系统录屏）")){
+          openNewWin();
+        } else if (confirm("进入「纯净放映」？面板会隐藏、从第一帧开始播，你用电脑自带录屏录这一段。\n\nWindows：Win+G 或 Win+Alt+R\nmacOS：Cmd+Shift+5")){
+          enterShow();
+        }
+      } else {
+        if (confirm("页面内录制用不了。\n\n"+d+"\n\n请改用「纯净放映」+ 系统录屏，画面一样干净。\nWindows：Win+G 或 Win+Alt+R\nmacOS：Cmd+Shift+5\n\n现在进入纯净放映吗？")){
+          enterShow();
+        }
       }
       return;
     }
