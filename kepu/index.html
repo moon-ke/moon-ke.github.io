@@ -2631,7 +2631,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   };
 
   var T = {t:0, playing:false, last:0, raf:0, k:1, edit:true, sel:null};
-  var anims = [], curSI = 0, sceneEls = [], sceneLays = [], sceneEdges = [];
+  var anims = [], curSI = 0, sceneEls = [], sceneLays = [], sceneEdges = [], sceneMvs = [];
   function ensureLay(sc){ if(!sc.lay) sc.lay={ox:0,oy:0,s:1,fs:1,cx:0,cy:0}; return sc.lay; }
   function fsOf(sc){ return (sc.lay && sc.lay.fs) || 1; }
   function cl(x,a,b){ return x<a?a:(x>b?b:x); }
@@ -2721,7 +2721,85 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   /* ---------- 镜头 2 柱状 ---------- */
+  function buildBarsH(el, sc, L2){
+    var F=fsOf(sc);
+    var rows=lines(sc), title=rows.length?rows.shift():"";
+    var items=[];
+    rows.forEach(function(l){
+      var t0=toneOf(l), kv=parseKV(t0.s);
+      if (kv) items.push({label:kv.label, value:kv.value, unit:kv.unit, k:t0.k});
+      else items.push({label:t0.s, value:0, unit:"", k:t0.k});
+    });
+    if (!items.length) items=[{label:"A",value:60,k:""},{label:"B",value:80,k:""}];
+    if (items.length>8) items=items.slice(0,8);
+
+    var maxV=0; items.forEach(function(i){ maxV=Math.max(maxV, Math.abs(i.value||0)); });
+    if (!maxV) maxV=1;
+
+    var box=document.createElement("div");
+    box.style.cssText="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%";
+
+    if (title){
+      var t=document.createElement("div");
+      t.style.cssText="text-align:center;color:#a9bbcd;letter-spacing:.04em;line-height:1.32;font-weight:700;margin-bottom:"+Math.round(L2.W*F*0.038)+"px";
+      t.style.fontSize=Math.round(L2.W*F*0.043)+"px";
+      t.innerHTML=rich(title); box.appendChild(t);
+      addAnim(t, 40, 420, function(p){
+        var e=outCubic(p); t.style.opacity=e; t.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+      });
+    }
+
+    var lw=(sc.lw==null?26:sc.lw);
+    var rowFs=Math.round(L2.W*F*0.037), valFs=Math.round(L2.W*F*0.040);
+    var bh=Math.round(L2.W*F*0.030);
+    var gap=Math.round(L2.W*F*0.032), innerGap=Math.round(L2.W*F*0.016);
+
+    var list=document.createElement("div");
+    list.style.cssText="display:flex;flex-direction:column;gap:"+gap+"px";
+    box.appendChild(list);
+
+    var bars=[], nums=[];
+    items.forEach(function(it,i){
+      var row=document.createElement("div");
+      row.style.cssText="display:flex;align-items:center;gap:"+innerGap+"px;opacity:0;transform:translateX(-18px)";
+      var lb=document.createElement("div");
+      lb.style.cssText="flex:0 0 "+lw+"%;text-align:right;font-size:"+rowFs+"px;line-height:1.22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:"
+        +(it.k?toneColor(it.k,"#c2d2e2"):"#c2d2e2");
+      lb.innerHTML=rich(it.label||"");
+      var track=document.createElement("div");
+      track.style.cssText="flex:1;height:"+bh+"px;border-radius:"+Math.round(bh/2)+"px;background:rgba(255,255,255,.07);position:relative;overflow:hidden";
+      var fill=document.createElement("div");
+      var col2=toneColor(it.k, (i%2? "#ffd479" : (sc.ac||"#4d9fff")));
+      fill.style.cssText="position:absolute;left:0;top:0;bottom:0;width:0;border-radius:"+Math.round(bh/2)+"px;background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(0,0,0,.16)),"+col2;
+      track.appendChild(fill);
+      var num=document.createElement("div");
+      num.style.cssText="flex:0 0 16%;font-size:"+valFs+"px;font-weight:800;color:#eaf3ff;line-height:1";
+      num.textContent="0"+(it.unit||sc.unit||"");
+      if (sc.val===0) num.style.display="none";
+      row.appendChild(lb); row.appendChild(track); row.appendChild(num);
+      list.appendChild(row);
+      bars.push({fill:fill, pct:Math.abs(it.value||0)/maxV*100});
+      nums.push({el:num, v:it.value||0, unit:(it.unit||sc.unit||"")});
+      addAnim(row, 160+i*(sc.gap==null?200:sc.gap), 420, function(p){
+        var e=outExpo(p); row.style.opacity=e; row.style.transform="translateX("+((1-e)*-18).toFixed(1)+"px)";
+      });
+    });
+    el.appendChild(box);
+
+    bars.forEach(function(o,i){
+      var at=300+i*(sc.gap==null?200:sc.gap);
+      addAnim(o.fill, at, 720, function(p){
+        o.fill.style.width=(o.pct*outExpo(p)).toFixed(2)+"%";
+      });
+      var nn=nums[i];
+      addAnim(nn.el, at, 720, function(p){
+        nn.el.textContent=(Math.round(nn.v*outCubic(clamp01(p))*10)/10)+nn.unit;
+      });
+    });
+  }
+
   function buildBars(el, sc, L2){
+    if (sc.hbar){ return buildBarsH(el, sc, L2); }
     var F=fsOf(sc);
     var rows=lines(sc), title=rows.length?rows.shift():"";
     var items=[];
@@ -2895,6 +2973,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var bw=maxW, bh=bw/ar;
       if (bh>maxH){ bh=maxH; bw=bh*ar; }
       frame.style.width=Math.round(bw)+"px"; frame.style.height=Math.round(bh)+"px";
+      frame.style.borderRadius=(sc.rad==null?10:sc.rad)+"px";
       if (n===1){
         var im=document.createElement("img"); im.src=list[0].src; im.style.objectFit="contain";
         frame.appendChild(im);
@@ -2906,7 +2985,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       }
     } else {
       frame.classList.add("grid");
-      var gap=Math.round(L2.W*F*0.014);
+      var gap=Math.round(L2.W*F*(sc.igap==null?0.014:sc.igap));
       var arSum=0; list.slice(0,4).forEach(function(it){ arSum+=(it.ar||1.4); });
       var avgAr=Math.max(0.5, arSum/Math.min(4,n));
       var cellW=(maxW-gap)/2, rowH=cellW/avgAr, totalH, r1, r2;
@@ -2921,6 +3000,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       frame.style.gridTemplateRows=(n===2)?"1fr":(Math.round(r1*sh2)+"px "+Math.round(r2*sh2)+"px");
       list.slice(0,4).forEach(function(it,i){
         var cell=document.createElement("div"); cell.className="cell";
+        cell.style.borderRadius=(sc.rad==null?9:sc.rad)+"px";
         if (n===3 && i===0) cell.style.gridColumn="span 2";
         var im2=document.createElement("img"); im2.src=it.src;
         cell.appendChild(im2); frame.appendChild(cell);
@@ -3039,9 +3119,56 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   /* ---------- 镜头 7 时间线 ---------- */
+  function buildTimelineH(el, sc, L2, rows){
+    var F=fsOf(sc);
+    var box=document.createElement("div");
+    box.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 5%";
+    var inner=document.createElement("div");
+    inner.style.cssText="display:flex;align-items:flex-start;justify-content:center;width:100%";
+    var n=Math.min(5, rows.length);
+    var rowFs=Math.round(L2.W*F*0.034), evFs=Math.round(L2.W*F*0.028);
+    var dotSz=Math.round(L2.W*F*0.019);
+    var yrH=Math.round(rowFs*1.3);
+    var lineW=Math.round(L2.W*F*0.030);
+    var ac=sc.ac||"#4d9fff";
+    var cells=[], lns=[];
+    for (var i=0;i<n;i++){
+      var m=rows[i].match(/^([^\s]+)[\s:：]+(.*)$/);
+      var yr=m?m[1]:String(2020+i), ev=m?m[2]:rows[i];
+      var cell=document.createElement("div");
+      cell.style.cssText="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:translateY(16px)";
+      var ye=document.createElement("div");
+      ye.style.cssText="height:"+yrH+"px;line-height:"+yrH+"px;font-size:"+rowFs+"px;font-weight:800;color:#eaf3ff;white-space:nowrap";
+      ye.textContent=yr;
+      var dot=document.createElement("div");
+      dot.style.cssText="width:"+dotSz+"px;height:"+dotSz+"px;border-radius:50%;flex:0 0 auto;background:"+ac+";box-shadow:0 0 0 6px rgba(77,159,255,.14)";
+      var ee=document.createElement("div");
+      ee.style.cssText="font-size:"+evFs+"px;color:#c2d2e2;line-height:1.36;margin-top:"+Math.round(L2.W*F*0.020)+"px;padding:0 3px";
+      ee.innerHTML=rich(ev);
+      cell.appendChild(ye); cell.appendChild(dot); cell.appendChild(ee);
+      inner.appendChild(cell); cells.push(cell);
+      if (i<n-1){
+        var ln=document.createElement("div");
+        ln.style.cssText="flex:0 0 auto;width:"+lineW+"px;height:2px;background:rgba(255,255,255,.20);margin-top:"+(yrH+Math.round(dotSz/2)-1)+"px;transform:scaleX(0);transform-origin:0 50%";
+        inner.appendChild(ln); lns.push(ln);
+      }
+    }
+    box.appendChild(inner); el.appendChild(box);
+    var step=Math.max(150,(sc.gap==null?240:sc.gap));
+    cells.forEach(function(c,i){
+      addAnim(c, 120+i*step, 460, function(p){
+        var e=outExpo(p); c.style.opacity=e; c.style.transform="translateY("+((1-e)*16).toFixed(1)+"px)";
+      });
+    });
+    lns.forEach(function(l,i){
+      addAnim(l, 120+i*step+200, 320, function(p){ l.style.transform="scaleX("+outCubic(p).toFixed(3)+")"; });
+    });
+  }
+
   function buildTimeline(el, sc, L2){
     var F=fsOf(sc);
     var rows=lines(sc); if(!rows.length) rows=["2024 开始"];
+    if (sc.dir==="h") return buildTimelineH(el, sc, L2, rows);
     var box=document.createElement("div"); box.className="tl";
     var yrFs=Math.round(L2.W*F*0.04), evFs=Math.round(L2.W*F*0.038);
     rows.slice(0,5).forEach(function(l,i){
@@ -4026,13 +4153,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if (!rows.length) rows=["在吗","在"];
     var box=document.createElement("div"); box.className="ch";
     var ls=[];
-    rows.slice(0,6).forEach(function(l){
+    rows.slice(0,6).forEach(function(l,ix){
       var me=false, txt=l;
       var m=l.match(/^(?:>|》|我[：:]|我:)\s*(.+)$/);
       if (m){ me=true; txt=m[1]; }
       else {
         var m2=l.match(/^(?:他[：:]|他:|对方[：:]|对方:|网友[：:]|网友:)\s*(.+)$/);
         if (m2) txt=m2[1];
+        else if (sc.alt!==0) me=(ix%2===1);
       }
       var b=document.createElement("div"); b.className="ch-b"+(me?" me":"");
       b.style.fontSize=Math.round(L2.W*F*0.040)+"px";
@@ -4122,10 +4250,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var cards=[];
     var dfs=Math.round(L2.W*F*(cols>=3?0.056:0.070));
     var efs=Math.round(L2.W*F*(cols>=3?0.028:0.033));
-    items.forEach(function(it){
+    items.forEach(function(it,ix){
       var c=document.createElement("div"); c.className="ca-c";
+      var hi=(sc.hi && Number(sc.hi)===ix+1);
+      if (hi){
+        c.style.borderColor="rgba(77,159,255,.9)";
+        c.style.background="linear-gradient(180deg,rgba(77,159,255,.18),rgba(77,159,255,.05))";
+      }
       var d=document.createElement("div"); d.className="ca-d";
       d.style.fontSize=dfs+"px"; d.textContent=it.d;
+      if (hi) d.style.color="#8fd0ff";
       var ee=document.createElement("div"); ee.className="ca-e";
       ee.style.fontSize=efs+"px"; ee.innerHTML=rich(it.e);
       c.appendChild(d); c.appendChild(ee);
@@ -4394,7 +4528,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
   /* ---------- 构建 ---------- */
   function build(){
-    anims=[]; sceneEls=[]; sceneLays=[]; sceneEdges=[]; scenesBox.innerHTML="";
+    anims=[]; sceneEls=[]; sceneLays=[]; sceneEdges=[]; sceneMvs=[]; scenesBox.innerHTML="";
     var l2=L[S.aspect]; W=l2.W; H=l2.H;
     stage.style.width=W+"px"; stage.style.height=H+"px";
 
@@ -4403,8 +4537,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var el=document.createElement("div"); el.className="sc";
       el.style.setProperty("--ac", sc.ac||"#4d9fff");
       if (sc.bg){ var bgx=document.createElement("div"); bgx.className="bgx "+sc.bg; el.appendChild(bgx); }
+      var mov=document.createElement("div"); mov.className="mov";
+      mov.style.cssText="position:absolute;inset:0;transform-origin:50% 50%;will-change:transform";
+      el.appendChild(mov);
       var lay=document.createElement("div"); lay.className="lay";
-      el.appendChild(lay);
+      mov.appendChild(lay);
       var tk=TYPES[sc.type]||TYPES.claim;
       tk.build(lay, sc, l2);
       var edg=null;
@@ -4413,7 +4550,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         el.appendChild(edg);
       }
       sceneEdges.push(edg);
-      sceneLays.push(lay);
+      sceneLays.push(lay); sceneMvs.push(mov);
       scenesBox.appendChild(el); sceneEls.push(el);
     });
     sT.max=totalDur();
@@ -4454,6 +4591,41 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       el.style.filter=fl||"none";
       el.style.clipPath=cp||"none";
       el.style.display=(local<-360||local>sc.dur+360)?"none":"block";
+
+      var mvE=sceneMvs[i];
+      if (mvE){
+        var mox=0, moy=0, msz=1, mrot=0, has=false;
+        if (sc.in && sc.in!=="none" && local>=0){
+          var pI=clamp01(local/Math.max(120,(sc.inD==null?480:sc.inD)));
+          var rI=1-outExpo(pI);
+          if (rI>0.0005){
+            has=true;
+            if (sc.in==="up") moy=H*0.06*rI;
+            else if (sc.in==="down") moy=-H*0.06*rI;
+            else if (sc.in==="left") mox=W*0.11*rI;
+            else if (sc.in==="right") mox=-W*0.11*rI;
+            else if (sc.in==="zoomin"){ msz=1+0.11*rI; }
+            else if (sc.in==="zoomout"){ msz=1-0.10*rI; }
+            else if (sc.in==="rot"){ mrot=-2.4*rI; msz=1+0.04*rI; }
+          }
+        }
+        if (sc.mov && local>=0){
+          var eM=inOutCubic(clamp01(local/Math.max(400,sc.dur)));
+          has=true;
+          if (sc.mov==="in") msz*=1+0.07*eM;
+          else if (sc.mov==="out") msz*=1.07-0.07*eM;
+          else if (sc.mov==="up") moy-=H*0.038*eM;
+          else if (sc.mov==="down") moy+=H*0.038*eM;
+          else if (sc.mov==="left") mox-=W*0.038*eM;
+          else if (sc.mov==="right") mox+=W*0.038*eM;
+          else if (sc.mov==="rot") mrot+=1.6*eM;
+        }
+        var mT="";
+        if (mox||moy) mT+="translate("+mox.toFixed(1)+"px,"+moy.toFixed(1)+"px) ";
+        if (Math.abs(msz-1)>0.0005) mT+="scale("+msz.toFixed(4)+") ";
+        if (mrot) mT+="rotate("+mrot.toFixed(2)+"deg) ";
+        mvE.style.transform=mT||"none";
+      }
       for (var k=0;k<anims.length;k++){
         var a=anims[k];
         if (a.si!==i) continue;
@@ -4954,6 +5126,43 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           f1.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.rate===0?"0":"1"), function(v){ if (Number(v)===0) sc.rate=0; else delete sc.rate; build(); commit(); }));
           c.appendChild(f1);
         }
+        if (sc.type==="bars"){
+          var bd=rowOf(); bd.appendChild(lab("方向"));
+          bd.appendChild(selBox([["","竖柱"],["1","横条（标签长时用）"]], (sc.hbar?"1":""), function(v){ if (v) sc.hbar=1; else delete sc.hbar; build(); commit(); }));
+          c.appendChild(bd);
+        }
+        if (sc.type==="chat"){
+          var ch1=rowOf(); ch1.appendChild(lab("分栏"));
+          ch1.appendChild(selBox([["1","自动一问一答"],["0","只按 > 标记"]], (sc.alt===0?"0":"1"), function(v){ if (Number(v)===0) sc.alt=0; else delete sc.alt; build(); commit(); }));
+          c.appendChild(ch1);
+        }
+        if (sc.type==="timeline"){
+          var tl1=rowOf(); tl1.appendChild(lab("方向"));
+          tl1.appendChild(selBox([["","竖排"],["h","横排"]], (sc.dir==="h"?"h":""), function(v){ if (v==="h") sc.dir="h"; else delete sc.dir; build(); commit(); }));
+          c.appendChild(tl1);
+        }
+        if (sc.type==="cal"){
+          var cl1=rowOf(); cl1.appendChild(lab("高亮"));
+          cl1.appendChild(numIn(sc.hi, "第几个（1 起，留空不高亮）", function(v){ if (v) sc.hi=v; else delete sc.hi; build(); commit(); }));
+          c.appendChild(cl1);
+        }
+        if (sc.type==="image"){
+          var i1=rowOf(); i1.appendChild(lab("圆角"));
+          i1.appendChild(selBox([["0","直角"],["4","4px"],["10","10px"],["18","18px"],["26","26px"]], String(sc.rad==null?10:sc.rad), function(v){ if (Number(v)===10) delete sc.rad; else sc.rad=Number(v); build(); commit(); }));
+          c.appendChild(i1);
+          var i2=rowOf(); i2.appendChild(lab("图间距"));
+          i2.appendChild(selBox([["0.006","紧"],["0.014","标准"],["0.026","宽"]], String(sc.igap==null?0.014:sc.igap), function(v){ if (Number(v)===0.014) delete sc.igap; else sc.igap=Number(v); build(); commit(); }));
+          c.appendChild(i2);
+        }
+
+        /* ---- 通用：入场 + 整帧缓动（每个镜头独立） ---- */
+        var g1=rowOf(); g1.appendChild(lab("入场"));
+        g1.appendChild(selBox([["","无"],["up","从下上移"],["down","从上下落"],["left","从右滑入"],["right","从左滑入"],["zoomin","由大收小"],["zoomout","由小放大"],["rot","轻转进入"]], sc.in||"", function(v){ if (v) sc.in=v; else delete sc.in; build(); commit(); }));
+        c.appendChild(g1);
+        if (sc.in) addRng("入场时长",120,900,20,(sc.inD==null?480:sc.inD),function(v){sc.inD=v;},function(v){return v+"ms";});
+        var g2=rowOf(); g2.appendChild(lab("整帧缓动"));
+        g2.appendChild(selBox([["","无"],["in","缓慢推近"],["out","缓慢拉远"],["up","向上漂移"],["down","向下漂移"],["left","向左漂移"],["right","向右漂移"],["rot","轻微旋转"]], sc.mov||"", function(v){ if (v) sc.mov=v; else delete sc.mov; build(); commit(); }));
+        c.appendChild(g2);
 
         var LIM={list:5,timeline:5,chat:6,cal:6,funnel:6,fml:6,stat:6};
         var n2=lines(sc).length;
@@ -6099,7 +6308,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     a.download="科普动画_"+new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")+".mp4";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
-    window.__lastMp4={size:blob.size, frames:frames};
+    window.__lastMp4={size:blob.size, frames:frames, blob:blob};
     toast("已导出 "+(blob.size/1048576).toFixed(1)+" MB · "+frames+" 帧");
   }
 
