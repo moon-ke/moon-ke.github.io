@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 34 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 35 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -179,6 +179,24 @@
     background:rgba(255,255,255,.075);color:#dde9f6;border:1px solid rgba(255,255,255,.09);
     align-self:flex-start;word-break:break-word}
   .ch .ch-b.me{align-self:flex-end;background:var(--ac);color:#07121d;border-color:transparent;font-weight:600}
+
+  /* ========== 35 视频镜头 ========== */
+  .vid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .vid .vid-stage{position:relative;overflow:hidden}
+  .vid video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+  .vid .vid-shot{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+  .vid .vid-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(150deg,#1b2532,#0f1620);color:#8299ae;text-align:center;padding:0 8%}
+  .vid .vid-shell{position:relative;overflow:hidden;background:#151d27;
+    border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px rgba(0,0,0,.62)}
+  .vid .vid-bar{display:flex;align-items:center;gap:.5em;background:#1d2733;border-bottom:1px solid rgba(255,255,255,.08)}
+  .vid .vid-dot{width:.52em;height:.52em;border-radius:50%;flex:0 0 auto}
+  .vid .vid-url{flex:1;background:rgba(255,255,255,.07);border-radius:6px;color:#93a6b9;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.16em .7em}
+  .vid .vid-phone{border-radius:2.9em;padding:.62em;
+    background:linear-gradient(165deg,#39424f,#141a22 42%,#0c1116);
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 0 0 3px rgba(0,0,0,.72),0 46px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16)}
 
   /* ========== 34 思维导图 / 树状图 ========== */
   .mind{position:absolute;inset:0}
@@ -593,7 +611,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 34 镜头</h1>
+    <h1>科普动画生成器 · 35 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -4343,6 +4361,206 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   }
 
+  /* ---------- 35 视频镜头 ---------- */
+  var VIDURL={}, VIDLOAD={}, IDBD=null;
+  function idbOpen(){
+    return new Promise(function(res,rej){
+      if (IDBD) return res(IDBD);
+      try{
+        var r=indexedDB.open("kepu_media", 1);
+        r.onupgradeneeded=function(){ try{ r.result.createObjectStore("blobs"); }catch(e){} };
+        r.onsuccess=function(){ IDBD=r.result; res(IDBD); };
+        r.onerror=function(){ rej(r.error); };
+      }catch(e){ rej(e); }
+    });
+  }
+  function idbPut(k,v){
+    return idbOpen().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction("blobs","readwrite");
+        tx.objectStore("blobs").put(v,k);
+        tx.oncomplete=function(){ res(1); };
+        tx.onerror=function(){ rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(k){
+    return idbOpen().then(function(db){
+      return new Promise(function(res,rej){
+        var tx=db.transaction("blobs","readonly");
+        var q=tx.objectStore("blobs").get(k);
+        q.onsuccess=function(){ res(q.result); };
+        q.onerror=function(){ rej(q.error); };
+      });
+    });
+  }
+  function ensureVid(id, cb){
+    if (!id) return;
+    if (VIDURL[id]){ cb(VIDURL[id]); return; }
+    if (VIDLOAD[id]){ VIDLOAD[id].push(cb); return; }
+    VIDLOAD[id]=[cb];
+    idbGet(id).then(function(blob){
+      if (blob) VIDURL[id]=URL.createObjectURL(blob);
+      var q=VIDLOAD[id]||[]; VIDLOAD[id]=null;
+      q.forEach(function(f){ try{ f(VIDURL[id]); }catch(e){} });
+    }).catch(function(){ VIDLOAD[id]=null; });
+  }
+  function pickVideo(cb){
+    var inp=document.createElement("input");
+    inp.type="file"; inp.accept="video/mp4,video/webm,video/quicktime,video/*";
+    inp.onchange=function(){
+      var f=inp.files && inp.files[0];
+      if (f) cb(f);
+    };
+    inp.click();
+  }
+
+  function buildVideo(el, sc, L2){
+    var F=fsOf(sc);
+    var box=document.createElement("div"); box.className="vid";
+    var mode=sc.mode||"none";
+    var fit=sc.fit||"cover";
+    var host, inner;
+    if (mode==="browser"){
+      host=document.createElement("div"); host.className="vid-shell";
+      host.style.width=Math.round(L2.W*(sc.mw||0.84))+"px";
+      host.style.fontSize=Math.round(L2.W*0.012)+"px";
+      host.style.borderRadius=Math.round(L2.W*0.012)+"px";
+      var bar=document.createElement("div"); bar.className="vid-bar";
+      bar.style.fontSize=Math.round(L2.W*F*0.019)+"px";
+      bar.style.padding="0.55em 0.9em";
+      ["#ff6b6b","#ffd479","#4ade80"].forEach(function(c){
+        var d=document.createElement("div"); d.className="vid-dot"; d.style.background=c;
+        bar.appendChild(d);
+      });
+      var url=document.createElement("div"); url.className="vid-url";
+      url.style.fontSize="0.92em"; url.textContent=sc.url||"演示录屏";
+      bar.appendChild(url);
+      host.appendChild(bar);
+      inner=document.createElement("div"); inner.className="vid-stage";
+      inner.style.cssText="position:relative;width:100%;background:#000";
+      host.appendChild(inner);
+    } else if (mode==="phone"){
+      host=document.createElement("div"); host.className="vid-shell vid-phone";
+      host.style.width=Math.round(L2.W*(sc.mw||0.84)*0.52)+"px";
+      host.style.fontSize=Math.round(L2.W*0.026)+"px";
+      inner=document.createElement("div"); inner.className="vid-stage";
+      inner.style.cssText="position:relative;width:100%;aspect-ratio:9/19.5;border-radius:2.1em;overflow:hidden;background:#04070a";
+      host.appendChild(inner);
+    } else {
+      host=document.createElement("div"); host.className="vid-stage";
+      var mw=sc.mw||0.84;
+      host.style.width=Math.round(L2.W*mw)+"px";
+      if (sc.vw && sc.vh){
+        host.style.aspectRatio=sc.vw+"/"+sc.vh;
+        host.style.maxHeight=Math.round(L2.H*0.82)+"px";
+      } else {
+        host.style.height=Math.round(L2.H*0.5)+"px";
+      }
+      inner=host;
+    }
+
+    var v=document.createElement("video");
+    v.muted=true; v.defaultMuted=true; v.playsInline=true;
+    v.setAttribute("playsinline",""); v.setAttribute("muted","");
+    v.preload="auto";
+    v.style.objectFit=fit;
+    v.dataset.si=String(curSI);
+    if (VIDURL[sc.vid]) v.src=VIDURL[sc.vid];
+    else if (sc.vid) ensureVid(sc.vid, function(u){ if (u && !v.src){ v.src=u; } });
+    inner.appendChild(v);
+
+    var shot=document.createElement("img");
+    shot.className="vid-shot";
+    shot.style.objectFit="fill";
+    inner.appendChild(shot);
+    v.__img=shot;
+
+    if (!sc.vid && !VIDURL[sc.vid]){
+      var ph=document.createElement("div"); ph.className="vid-ph";
+      ph.style.fontSize=Math.round(L2.W*F*0.028)+"px";
+      ph.textContent="点面板「选择视频」，挑一段录屏或片段";
+      inner.appendChild(ph);
+    }
+    box.appendChild(host);
+    el.appendChild(box);
+
+    addAnim(host, 120, 600, function(p){
+      var e=outExpo(p);
+      host.style.opacity=e;
+      host.style.transform="translateY("+((1-e)*Math.round(L2.H*0.025)).toFixed(1)+"px) scale("+(0.96+0.04*e).toFixed(3)+")";
+    });
+  }
+
+  /* 预览：让视频跟着时间轴走 */
+  function syncVideos(){
+    var vs=stage.querySelectorAll("video[data-si]");
+    if (!vs.length) return;
+    Array.prototype.forEach.call(vs, function(v){
+      var si=Number(v.dataset.si)||0, sc=S.scenes[si];
+      if (!sc) return;
+      var st=sceneStart(si), local=(T.t-st)/1000;
+      if (local<-0.05 || local> sc.dur/1000+0.05){ try{ v.pause(); }catch(e){} return; }
+      var dur=v.duration||0;
+      var tgt=(sc.start||0)+Math.max(0,local);
+      if (sc.loop && dur>0) tgt=tgt%dur;
+      if (dur>0 && tgt>dur-0.06) tgt=Math.max(0,dur-0.06);
+      if (T.playing){
+        if (Math.abs((v.currentTime||0)-tgt)>0.30){ try{ v.currentTime=tgt; }catch(e){} }
+        if (v.paused){ var pr=v.play(); if (pr&&pr.catch) pr.catch(function(){}); }
+      } else {
+        if (!v.paused){ try{ v.pause(); }catch(e){} }
+        if (Math.abs((v.currentTime||0)-tgt)>0.05){ try{ v.currentTime=tgt; }catch(e){} }
+      }
+    });
+  }
+
+  /* 导出：把当前帧画进覆盖图，html-to-image 才能截到画面 */
+  function primeVideos(){
+    var vs=stage.querySelectorAll("video[data-si]");
+    if (!vs.length) return Promise.resolve();
+    var jobs=[];
+    Array.prototype.forEach.call(vs, function(v){
+      var si=Number(v.dataset.si)||0, sc=S.scenes[si];
+      if (!sc) return;
+      var dur=v.duration||sc.vdur||0;
+      var tgt=(sc.start||0)+Math.max(0,(T.t-sceneStart(si))/1000);
+      if (sc.loop && dur>0) tgt=tgt%dur;
+      if (dur>0) tgt=Math.max(0, Math.min(dur-0.05, tgt));
+      jobs.push(new Promise(function(res){
+        var need=Math.abs((v.currentTime||0)-tgt)>0.015;
+        if (!need){ paintVid(v,sc); return res(); }
+        var done=false;
+        function fin(){ if(done) return; done=true; v.removeEventListener("seeked",fin); paintVid(v,sc); res(); }
+        v.addEventListener("seeked",fin);
+        try{ v.currentTime=tgt; }catch(e){ fin(); }
+        setTimeout(fin, 500);
+      }));
+    });
+    return Promise.all(jobs);
+  }
+  function paintVid(v, sc){
+    var bw=Math.max(2, Math.round(v.offsetWidth||v.clientWidth||2));
+    var bh=Math.max(2, Math.round(v.offsetHeight||v.clientHeight||2));
+    var cv=v.__cv;
+    if (!cv){ cv=document.createElement("canvas"); v.__cv=cv; }
+    if (cv.width!==bw || cv.height!==bh){ cv.width=bw; cv.height=bh; }
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#000"; ctx.fillRect(0,0,bw,bh);
+    var sw=v.videoWidth, sh=v.videoHeight;
+    if (sw && sh){
+      var sca=(sc.fit==="contain") ? Math.min(bw/sw, bh/sh) : Math.max(bw/sw, bh/sh);
+      var dw=sw*sca, dh=sh*sca;
+      try{ ctx.drawImage(v, (bw-dw)/2, (bh-dh)/2, dw, dh); }catch(e){}
+    }
+    if (v.__img){
+      try{
+        v.__img.src=cv.toDataURL("image/jpeg", 0.92);
+        v.__img.style.display="block";
+      }catch(e){}
+    }
+  }
+
   /* ---------- 34 思维导图 / 树状图 ---------- */
   function buildMind(el, sc, L2){
     var F=fsOf(sc), W=L2.W, H=L2.H;
@@ -5375,6 +5593,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     mockup:{name:"设备窗口框", img:true, lines:[""], build:buildMockup},
     qr:{name:"二维码引流卡", img:true, lines:["扫码进群领资料","公众号回复「提取码」"], build:buildQr},
     mind:{name:"思维导图", lines:["考公上岸\n  行测\n    言语理解\n    判断推理\n  申论\n    归纳概括\n    综合写作"], build:buildMind},
+    video:{name:"视频", lines:[""], build:buildVideo},
     quote:{name:"金句引用", lines:["真正拉开差距的\n不是刷了多少题","—— 某省考状元复盘"], build:buildQuote},
     stat:{name:"数据卡片组", lines:["三个月的复盘结果","86% 坚持复盘的人","62 平均提分","3 倍 上岸概率"], build:buildStat},
     cmp:{name:"左右对比", lines:["两种复习方式","只看视频教程 | 动手改一遍配置","记住结论 | 记住推理过程"], build:buildCmp},
@@ -5524,7 +5743,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -5605,6 +5824,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
   function render(){
     var t=T.t, acc=0;
+    try{ syncVideos(); }catch(e){}
     for (var i=0;i<S.scenes.length;i++){
       var sc=S.scenes[i], local=t-acc, el=sceneEls[i];
       var tr=sc.tr||"fade";
@@ -6088,6 +6308,89 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if (sc.type==="qr"){
           addRng("二维码大小", 0.16, 0.6, 0.01, (sc.qs||0.34), function(v){ sc.qs=v; }, function(v){ return Math.round(v*100)+"%"; });
         }
+      }
+
+      if (sc.type==="video"){
+        function vRow(){ var r=document.createElement("div"); r.className="row"; return r; }
+        function vLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
+        function vSel(opts, cur, onch){
+          var sl=document.createElement("select");
+          sl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+          opts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if (String(cur==null?"":cur)===o[0]) op.selected=true;
+            sl.appendChild(op);
+          });
+          sl.onchange=function(){ onch(this.value); };
+          return sl;
+        }
+        var vp=document.createElement("div"); vp.className="pick";
+        var vb=document.createElement("button");
+        vb.textContent=sc.vid ? "换一段视频" : "选择视频";
+        vb.onclick=function(){
+          pickVideo(function(f){
+            var id="v"+Date.now().toString(36)+Math.floor(Math.random()*999);
+            idbPut(id,f).then(function(){
+              VIDURL[id]=URL.createObjectURL(f);
+              sc.vid=id; sc.vname=f.name;
+              var probe=document.createElement("video");
+              probe.preload="metadata"; probe.src=VIDURL[id];
+              probe.onloadedmetadata=function(){
+                sc.vdur=Math.round(probe.duration*10)/10;
+                sc.vw=probe.videoWidth; sc.vh=probe.videoHeight;
+                if (!sc.dur || sc.dur<600){
+                  sc.dur=Math.max(800, Math.min(8000, Math.round(probe.duration*1000)));
+                }
+                renderCards(); build(); commit();
+                toast("视频已加入 · "+sc.vdur+" 秒");
+              };
+              probe.onerror=function(){ renderCards(); build(); commit(); };
+            }).catch(function(){
+              /* IDB 不可用时退回内存 */
+              VIDURL[sc.vid]="";
+              sc.vid="tmp"+Date.now();
+              VIDURL[sc.vid]=URL.createObjectURL(f);
+              sc.vname=f.name;
+              renderCards(); build(); commit();
+            });
+          });
+        };
+        vp.appendChild(vb);
+        if (sc.vname){
+          var vn=document.createElement("div");
+          vn.style.cssText="font-size:10.5px;color:#5b6673;margin-top:4px;line-height:1.5;word-break:break-all";
+          vn.textContent=sc.vname+(sc.vdur?(" · "+sc.vdur+" 秒"):"");
+          vp.appendChild(vn);
+        }
+        c.appendChild(vp);
+
+        var v1=vRow(); v1.appendChild(vLab("套壳"));
+        v1.appendChild(vSel([["none","不套壳（原片铺满）"],["browser","浏览器窗口"],["phone","手机外框"]], sc.mode||"none", function(v){ sc.mode=v; build(); commit(); }));
+        c.appendChild(v1);
+        var v2=vRow(); v2.appendChild(vLab("画面适配"));
+        v2.appendChild(vSel([["cover","铺满（裁切）"],["contain","完整显示（留黑边）"]], sc.fit||"cover", function(v){ sc.fit=v; build(); commit(); }));
+        c.appendChild(v2);
+        if ((sc.mode||"none")==="browser"){
+          var v3=vRow(); v3.appendChild(vLab("地址栏"));
+          var vu=document.createElement("input"); vu.type="text";
+          vu.value=sc.url||"演示录屏"; vu.placeholder="演示录屏";
+          vu.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+          vu.onchange=function(){ sc.url=this.value; build(); commit(); };
+          v3.appendChild(vu);
+          c.appendChild(v3);
+        }
+        var vdur=Number(sc.vdur)||0;
+        if (vdur>1){
+          addRng("从第几秒开始", 0, Math.max(1,Math.floor(vdur)-1), 0.5, (sc.start||0), function(v){ sc.start=v; }, function(v){ return Number(v).toFixed(1)+"s"; });
+        }
+        var v4=vRow(); v4.appendChild(vLab("循环"));
+        v4.appendChild(vSel([["0","不循环"],["1","循环播放"]], sc.loop?"1":"0", function(v){ sc.loop=(v==="1"?1:0); build(); commit(); }));
+        c.appendChild(v4);
+        addRng("画面宽度", 0.4, 1.0, 0.02, (sc.mw||0.84), function(v){ sc.mw=v; }, function(v){ return Math.round(v*100)+"%"; });
+        var vt=document.createElement("div");
+        vt.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 6px 0;line-height:1.55";
+        vt.textContent="视频存在本机浏览器里；导出 MP4 时逐帧抽帧，成片里会有画面";
+        c.appendChild(vt);
       }
 
       if (sc.type==="mind"){
@@ -7562,6 +7865,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if (cancelled) break;
         T.t=Math.min(total-1, i*dt);
         render();
+        try{ await primeVideos(); }catch(e){}
         var cv=await htmlToImage.toCanvas(stage,{
           width:W, height:H, pixelRatio:1, backgroundColor:"#05070a",
           style:{transform:"none", position:"static", left:"auto", top:"auto", margin:"0"},
@@ -7587,7 +7891,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }catch(e2){ fail=e2.message; }
     try{ enc.close(); }catch(e3){}
     stage.style.transform=oldTf;
-    T.t=keepT; render();
+    T.t=keepT;
+    try{
+      Array.prototype.forEach.call(stage.querySelectorAll("video[data-si]"), function(v){
+        if (v.__img) v.__img.style.display="none";
+      });
+    }catch(e){}
+    render();
     if (ov.parentNode) ov.parentNode.removeChild(ov);
     if (cancelled){ toast("已取消导出"); return; }
     if (fail){ toast("导出失败："+fail); return; }
@@ -7762,6 +8072,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     {k:"compare", n:"前后对比滑屏", g:"图片", u:"两张图叠在一起，中间一条滑杆从左扫到右揭开「之后」，改造前后、新旧界面、化妆前后都抓眼。", s:"之前\n之后"},
     {k:"mockup", n:"设备窗口框", g:"图片", u:"把截图套进浏览器窗口或手机外框，配圆点红绿灯和地址栏，软件演示立刻像真产品。", s:""},
     {k:"qr", n:"二维码引流卡", g:"图片", u:"白底圆角二维码 + 两行文案，片尾引流到公众号/群。", s:"扫码进群，领全套资料\n公众号「大学生情报局」回复「资料」"},
+    {k:"video", n:"视频", g:"演示", u:"把一段录屏或片段直接放进画面，可套浏览器窗口/手机外框。支持从第几秒开始、循环，导出 MP4 时逐帧抽帧。", s:""},
     {k:"mind", n:"思维导图", g:"结构", u:"根节点向外分叉，连线依次长出来，讲知识体系、分类、思路拆解。可向右长、左右对称或向下长。", s:"考公上岸\n  行测\n    言语理解\n    判断推理\n  申论\n    归纳概括\n    综合写作"},
     {k:"quote", n:"金句引用", g:"开场", u:"借一句话立观点，带署名更可信。适合给整条片子定调。", s:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元"},
     {k:"icon", n:"图标网格", g:"开场", u:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。", s:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成"},
@@ -7916,7 +8227,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var base=/^(image|zoom|mark|split)$/.test(sc.type)?1700:700;
     var rows=txt.split("\n").filter(function(x){ return x.trim(); }).length||1;
     var d;
-    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars|stars|quiz|stepper|mind)$/.test(sc.type)){
+    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars|stars|quiz|stepper|mind|video)$/.test(sc.type)){
       d=800+rows*850+n*25;
     } else {
       d=base+n*(1000/cps);
@@ -8408,7 +8719,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   });
   window.addEventListener("resize", resize);
 
-  window.__kepu={applyStyle:applyStyle, openSty:openSty, STYLES:STYLES, get S(){return S;}, renderCards:function(){ renderCards(); }, analyze:analyzeBuf, splitLines:splitLines, build:build, render:render, save:commit, commit:commit, undo:undo, redo:redo, histLen:function(){return hidx;}, peek:function(i){return hist[i]?JSON.parse(hist[i]).scenes[0].dur:null;}, hsize:function(){return hist.length;}, T:T, exportMp4:exportMp4, mp4ok:MP4_OK};
+  window.__kepu={applyStyle:applyStyle, openSty:openSty, STYLES:STYLES, get S(){return S;}, renderCards:function(){ renderCards(); }, analyze:analyzeBuf, splitLines:splitLines, build:build, render:render, save:commit, commit:commit, undo:undo, redo:redo, histLen:function(){return hidx;}, peek:function(i){return hist[i]?JSON.parse(hist[i]).scenes[0].dur:null;}, hsize:function(){return hist.length;}, T:T, exportMp4:exportMp4, mp4ok:MP4_OK, __vid:function(id,u){ VIDURL[id]=u; }, __prime:primeVideos, __pt:function(){ return stage.querySelectorAll("video[data-si]"); }};
 
   (function(){
     var m=location.hash.match(/^#d=(.+)$/);
