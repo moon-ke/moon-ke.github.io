@@ -87,12 +87,13 @@
   /* 2 柱状 */
   .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%}
   .bars .bt{text-align:center;color:#a9bbcd;letter-spacing:.04em}
-  .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:34px}
+  .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:96px}
   .bars .col{position:relative;flex:1;max-width:230px;height:100%}
-  .bars .num{position:absolute;left:-40%;right:-40%;bottom:0;text-align:center;font-weight:800;color:#eaf3ff}
+  .bars .bnum{position:absolute;left:-40%;right:-40%;bottom:0;top:auto;height:auto;text-align:center;
+    font-weight:800;color:#eaf3ff;line-height:1;white-space:nowrap}
   .bars .bar{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:4px 4px 0 0;transform-origin:bottom center;transform:scaleY(0);background:linear-gradient(180deg,#5aa6ff,#2f6fd0)}
   .bars .col.alt .bar{background:linear-gradient(180deg,#ffd479,#e0a028)}
-  .bars .lb{position:absolute;left:-25%;right:-25%;bottom:-48px;color:#8fa1b4;text-align:center;line-height:1.4}
+  .bars .lb{position:absolute;left:-25%;right:-25%;bottom:-52px;color:#a9bccd;text-align:center;line-height:1.4}
 
   /* 3 流程 */
   .flow{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:0 8%}
@@ -493,12 +494,13 @@
 
     var A=Math.round(S.aspect==="v"?H*0.34:H*0.46);
     var area=document.createElement("div"); area.className="area"; area.style.height=A+"px";
+    area.style.marginTop=Math.round(L2.W*F*0.068*1.55)+"px";
     var max=1; items.forEach(function(it){ max=Math.max(max, it.value||0); });
 
     items.forEach(function(it,i){
       var col=document.createElement("div"); col.className="col"+(i%2?" alt":"");
       var bar=document.createElement("div"); bar.className="bar";
-      var nm=document.createElement("div"); nm.className="num";
+      var nm=document.createElement("div"); nm.className="bnum";
       nm.style.fontSize=Math.round(L2.W*F*0.068)+"px"; nm.textContent="0";
       var lb=document.createElement("div"); lb.className="lb";
       lb.style.fontSize=Math.round(L2.W*F*0.028)+"px"; lb.innerHTML=rich(it.label);
