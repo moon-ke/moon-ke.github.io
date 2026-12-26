@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>科普动画 · 26 种镜头速查</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#141b24; --card2:#101720; --line:rgba(255,255,255,.08);
+    --tx:#e6eef8; --tx2:#9fb0c3; --tx3:#6b7c8f; --ac:#4d9fff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(900px 500px at 15% -10%, rgba(77,159,255,.14), transparent 60%),
+      radial-gradient(700px 400px at 90% 0%, rgba(120,220,180,.08), transparent 60%),
+      var(--bg);
+    color:var(--tx);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{padding:44px 28px 18px;max-width:1280px;margin:0 auto}
+  h1{margin:0 0 8px;font-size:26px;letter-spacing:-.4px;font-weight:700}
+  h1 span{color:var(--ac)}
+  .sub{margin:0 0 22px;color:var(--tx2);font-size:14px;max-width:760px}
+  .sub b{color:var(--tx);font-weight:600}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  #q{flex:1 1 280px;min-width:220px;background:#0e151d;border:1px solid var(--line);border-radius:10px;
+    color:var(--tx);padding:10px 14px;font-size:14px;outline:none}
+  #q:focus{border-color:rgba(77,159,255,.55);box-shadow:0 0 0 3px rgba(77,159,255,.12)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#0e151d;color:var(--tx2);border-radius:999px;
+    padding:6px 13px;font-size:13px;cursor:pointer;transition:.16s;user-select:none}
+  .chip:hover{color:var(--tx);border-color:rgba(255,255,255,.18)}
+  .chip.on{background:rgba(77,159,255,.16);border-color:rgba(77,159,255,.55);color:#cfe4ff}
+  main{max-width:1280px;margin:0 auto;padding:22px 28px 70px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:14px;padding:16px 16px 13px;display:flex;flex-direction:column;
+    transition:.18s;position:relative;overflow:hidden}
+  .card:hover{border-color:rgba(255,255,255,.16);transform:translateY(-2px)}
+  .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .hd{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .no{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--tx3);letter-spacing:.06em}
+  .hd h2{margin:0;font-size:16px;font-weight:650;flex:1}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;color:var(--c);
+    background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+  .use{margin:0 0 10px;color:var(--tx2);font-size:13px;line-height:1.55;min-height:40px}
+  pre.samp{margin:0;background:#080c11;border:1px solid rgba(255,255,255,.06);border-radius:9px;
+    padding:11px 12px;font:12.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#cddceb;white-space:pre-wrap;word-break:break-word;flex:1;min-height:86px}
+  pre.samp em{color:var(--ac);font-style:normal}
+  .ft{display:flex;align-items:center;gap:10px;margin-top:11px}
+  .p{flex:1;font-size:11.5px;color:var(--tx3);line-height:1.5}
+  .p code{background:rgba(255,255,255,.06);border-radius:4px;padding:1px 5px;color:#a8bccf;font-size:11px}
+  button.cp{background:rgba(77,159,255,.14);border:1px solid rgba(77,159,255,.4);color:#bcd8ff;
+    border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap;transition:.15s}
+  button.cp:hover{background:rgba(77,159,255,.24)}
+  button.cp.ok{background:rgba(80,210,150,.2);border-color:rgba(80,210,150,.5);color:#a9f0cb}
+  .empty{grid-column:1/-1;text-align:center;color:var(--tx3);padding:60px 0;font-size:14px}
+  footer{max-width:1280px;margin:0 auto;padding:0 28px 60px;color:var(--tx3);font-size:12.5px;line-height:1.8}
+  footer code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;color:#a8bccf}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>科普动画 · <span>26 种镜头</span> 速查</h1>
+  <p class="sub">
+    按选题挑镜头 → 点「复制」→ 粘进生成器的文字框。想先看长什么样，就在生成器里选这个镜头点 <b>填入示例</b> 循环看。
+  </p>
+  <div class="tools">
+    <input id="q" placeholder="搜：镜头名 / 使用场景 / 文案关键词，比如「对比」「报名」「emoji」">
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  通用参数（每个镜头都有）：<code>主色</code> 整套配色跟着变 · <code>背景</code> 网格/光晕/暗角 · <code>时长</code> 单独设 ·
+  <code>转场</code> 18 种 + 转场时长 · <code>节奏</code> 多元素错峰间隔。
+  全局还有：画幅 · 布局六参数（左右/上下/大小/字号/文字左右/文字上下）· 安全区 · 时间轴点击跳转。
+</footer>
+
+<script>
+const C = {
+  "开场": "#ff8a5c",
+  "数据": "#4d9fff",
+  "过程": "#5ad1a0",
+  "图文": "#b58cff",
+  "演示": "#43c7d6",
+  "收尾": "#f0c45c"
+};
+
+const D = [
+  {
+    no:"01", n:"断言标题", k:"claim", g:"开场", c:"开场",
+    use:"破题用。一句话把结论砸出来，第二行小字补解释，最快让人愿意看下去。",
+    samp:"你以为它考算术\n其实考的是你敢不敢放弃",
+    p:"每行一句，<code>第一行</code>主标题、<code>第二行</code>自动变小"
+  },
+  {
+    no:"02", n:"大数字", k:"num", g:"开场", c:"开场",
+    use:"用一个数字压住整个画面，冲击力最强。适合「86% 的人都卡在这」。",
+    samp:"86%\n的人在第 2 步就放弃了",
+    p:"首行数字（可带 % 倍 个 万 亿），第二行说明"
+  },
+  {
+    no:"03", n:"金句引用", k:"quote", g:"开场", c:"开场",
+    use:"借一句话立观点，带署名更可信。适合给整条片子定调。",
+    samp:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元",
+    p:"前几行正文，最后一行 <code>—— 出处</code>；引号开关可关"
+  },
+  {
+    no:"04", n:"图标网格", k:"icon", g:"开场", c:"开场",
+    use:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。",
+    samp:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成",
+    p:"每行「emoji 文字」，列数可选 自动/2/3/4"
+  },
+  {
+    no:"05", n:"数据对比", k:"bars", g:"数据", c:"数据",
+    use:"两三个对象比高低。柱子带数字和标签，一眼看出差距。",
+    samp:"同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86",
+    p:"首行标题，之后每行「名称 数值」"
+  },
+  {
+    no:"06", n:"左右对比", k:"cmp", g:"数据", c:"数据",
+    use:"A 和 B 两列对撞，最常用的一屏。正版 vs 破解、听课 vs 动手。",
+    samp:"两种复习方式\n只看视频教程 | 动手改一遍配置\n记住结论 | 记住推理过程\n三天就忘 | 三年不忘",
+    p:"首行标题，之后每行「左 | 右」"
+  },
+  {
+    no:"07", n:"折线趋势", k:"line", g:"数据", c:"数据",
+    use:"看涨跌。分数一周周往上爬，比报数字有说服力。",
+    samp:"每周模考分数\n第1周 58\n第2周 63\n第3周 71\n第4周 78\n第5周 86",
+    p:"每行「标签 数值」，数值显示可关"
+  },
+  {
+    no:"08", n:"环形占比", k:"pie", g:"数据", c:"数据",
+    use:"看构成。「时间都花在哪了」，一圈分完，焦虑占 15% 那种最好用。",
+    samp:"时间都花在哪了\n刷题 42\n看课 23\n复盘 20\n焦虑 15",
+    p:"每行「标签 数值」，环宽可调，中心字可改"
+  },
+  {
+    no:"09", n:"表格", k:"tbl", g:"数据", c:"数据",
+    use:"多列多行精确对照。上次 vs 这次、三款软件参数。",
+    samp:"科目 | 上次 | 这次\n行测 | 62 | 71\n申论 | 58 | 66",
+    p:"首行是表头，用 <code>|</code> 分列；表标题可开关"
+  },
+  {
+    no:"10", n:"数据卡片组", k:"stat", g:"数据", c:"数据",
+    use:"2-4 个指标并排，每个大数字配一个标签。比柱状图更「报告感」。",
+    samp:"三个月的复盘结果\n86% 坚持复盘的人\n62 平均提分\n3倍 上岸概率",
+    p:"首行标题，之后每行「数值 标签」，量词自动识别"
+  },
+  {
+    no:"11", n:"横向排行", k:"rank", g:"数据", c:"数据",
+    use:"排名靠条长比大小，名称在左、条在右，比柱状图更适合长名字。",
+    samp:"常用软件体积排行\nPhotoshop 3.2\nPremiere 2.8\nIllustrator 1.9\nAudition 1.1",
+    p:"每行「名称 数值」，条宽按最大值归一，<code>no:0</code> 关序号"
+  },
+  {
+    no:"12", n:"漏斗图", k:"funnel", g:"数据", c:"数据",
+    use:"从多少到多少，流失看得见。报名 3000 最后上岸 30。",
+    samp:"从报名到上岸\n报名 3000\n过笔试 300\n进面试 90\n最终上岸 30",
+    p:"每行「层级 数值」，层宽按比例收窄，自动算 ↓ 转化率"
+  },
+  {
+    no:"13", n:"流程图", k:"flow", g:"过程", c:"过程",
+    use:"三步走完的操作，竖向箭头串起来。教程里的标准配图。",
+    samp:"打开官网\n下载安装包\n替换配置",
+    p:"每行一步，最多 5 步"
+  },
+  {
+    no:"14", n:"要点清单", k:"list", g:"过程", c:"过程",
+    use:"并列的注意事项。没有先后顺序、只是想强调几条时用它。",
+    samp:"先看官方文档\n再动手改配置\n最后留一份备份",
+    p:"每行一条，圆点自动加"
+  },
+  {
+    no:"15", n:"时间线", k:"timeline", g:"过程", c:"过程",
+    use:"按时间推进的节点，比纯列表更有「进度感」。",
+    samp:"2023 开始做这件事\n2024 有了第一个结果\n2025 扩展到全站",
+    p:"每行「时间 事件」"
+  },
+  {
+    no:"16", n:"逐行推导", k:"fml", g:"过程", c:"过程",
+    use:"公式或推理一行行出，关键项用方括号标成主色。讲「怎么算出来的」必备。",
+    samp:"总分 = 行测 × 0.55 + 申论 × 0.45\n行测 71 → 【39.05】\n申论 66 → 【29.7】\n合计 68.75 分",
+    p:"每行一行，<code>【】</code> 内自动主色高亮"
+  },
+  {
+    no:"17", n:"日期卡", k:"cal", g:"过程", c:"过程",
+    use:"时间节点排成卡片墙。报名、截止、笔试、出分，一张屏看完。",
+    samp:"3/15 报名开始\n3/28 报名截止\n4/20 笔试\n5/18 出成绩\n6/10 面试",
+    p:"每行「日期 事件」，≤2 张一列 / ≤4 张两列 / 再多三列"
+  },
+  {
+    no:"18", n:"图片+说明", k:"image", g:"图文", c:"图文",
+    use:"最基础的配图镜头。1 张也行，4 张拼也行，下面压一行说明。",
+    samp:"同一道题，两种写法",
+    p:"点「选择图片」可加到 4 张，自动横排"
+  },
+  {
+    no:"19", n:"放大图示", k:"zoom", g:"图文", c:"图文",
+    use:"截图上某一块要突出，直接把那一块放大怼到眼前。",
+    samp:"注意这个参数有没有勾上",
+    p:"选一张图 + 一行说明"
+  },
+  {
+    no:"20", n:"图文分栏", k:"split", g:"图文", c:"图文",
+    use:"左图右字（或反过来），讲界面、讲对比截图时最平衡。没图时自动居中排字。",
+    samp:"改配置最容易跳过\n先找到 config 文件\n把 port 改成 8080\n保存后重启",
+    p:"首行标题 + 要点；<code>side</code> 换边、<code>iw</code> 调图宽"
+  },
+  {
+    no:"21", n:"截图标注", k:"mark", g:"图文", c:"图文",
+    use:"在截图上标 1 / 2 / 3，讲「按钮在哪、先点哪个」。软件教程的命门。",
+    samp:"先点这里，再点这里",
+    p:"选图 → 点「+ 编号点」→ 在画面里<code>直接拖动</code>编号，点大小可调"
+  },
+  {
+    no:"22", n:"对话气泡", k:"chat", g:"演示", c:"演示",
+    use:"问答或吐槽。评论区常见问题直接演出来，比旁白抓人。",
+    samp:"网友：这个软件要钱吗\n> 免费版够用，Pro 才收费\n网友：那装完打不开怎么办\n> 大概率是杀软拦了，先关掉再装",
+    p:"<code>&gt;</code> 或 <code>我：</code> 开头靠右、主色底；其余靠左灰底"
+  },
+  {
+    no:"23", n:"代码块", k:"code", g:"演示", c:"演示",
+    use:"命令行操作摆出来，看着就专业。装环境、跑脚本必用。",
+    samp:"# 设置端口\nnpm config set port 8080\n# 重启生效\nnpm run dev",
+    p:"<code># 标题</code> 变窗口标题栏，行内 <code>#</code> 之后是灰色注释，行号可关"
+  },
+  {
+    no:"24", n:"词条卡", k:"term", g:"演示", c:"演示",
+    use:"解释一个名词：术语 + 人话 + 例子。科普视频讲概念的标准结构。",
+    samp:"最近发展区\n指介于「已经会」和「怎么教都不会」之间那一段\n在这段里，有人搭把手就能学会\n例：孩子踮脚够不到，你递个凳子",
+    p:"首行术语（主色），<code>例：</code> 开头自动变左侧竖线样式"
+  },
+  {
+    no:"25", n:"结尾引导", k:"cta", g:"收尾", c:"收尾",
+    use:"收关注、要评论、指路下载。每条片子最后一镜用它收口。",
+    samp:"三步装好，今天就能用\n完整安装包放在评论区\n回复「安装包」自动发",
+    p:"最多 3 行：主标题 + 两行小字"
+  },
+  {
+    no:"26", n:"自由图层", k:"free", g:"图文", c:"图文",
+    use:"以上都不够用时的兜底。图片和文字随便摆，每个元素独立设出现/消失时间和动画。",
+    samp:"左边这张放慢一点进来\n右边这张错开 0.4 秒",
+    p:"加图片/文字 → 拖位置 → 滚轮缩放 → 四角旋转，<code>Shift</code> 多选批量对齐"
+  }
+];
+
+const grid = document.getElementById("grid");
+const chipsEl = document.getElementById("chips");
+const qEl = document.getElementById("q");
+let g = "全部";
+
+const groups = ["全部", ...Object.keys(C)];
+chipsEl.innerHTML = groups.map(x =>
+  `<div class="chip${x==="全部"?" on":""}" data-g="${x}">${x}</div>`).join("");
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function render(){
+  const kw = qEl.value.trim().toLowerCase();
+  const list = D.filter(d => (g==="全部" || d.g===g) &&
+    (!kw || (d.n + d.use + d.samp + d.k).toLowerCase().includes(kw)));
+  if (!list.length){ grid.innerHTML = '<div class="empty">没有匹配的镜头，换个词试试</div>'; return; }
+  grid.innerHTML = list.map(d => `
+    <article class="card" style="--c:${C[d.c]}">
+      <div class="hd">
+        <span class="no">${d.no}</span>
+        <h2>${d.n}</h2>
+        <span class="tag">${d.g}</span>
+      </div>
+      <p class="use">${d.use}</p>
+      <pre class="samp">${esc(d.samp)}</pre>
+      <div class="ft">
+        <div class="p">${d.p}</div>
+        <button class="cp" data-k="${d.k}">复制</button>
+      </div>
+    </article>`).join("");
+  grid.querySelectorAll(".cp").forEach(b => {
+    b.onclick = () => {
+      const item = D.find(x => x.k === b.dataset.k);
+      navigator.clipboard.writeText(item.samp).then(() => {
+        b.textContent = "已复制"; b.classList.add("ok");
+        setTimeout(() => { b.textContent = "复制"; b.classList.remove("ok"); }, 1400);
+      }).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = item.samp; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); ta.remove();
+        b.textContent = "已复制"; b.classList.add("ok");
+        setTimeout(() => { b.textContent = "复制"; b.classList.remove("ok"); }, 1400);
+      });
+    };
+  });
+}
+
+chipsEl.addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  g = c.dataset.g;
+  chipsEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+  render();
+});
+qEl.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
