@@ -403,6 +403,44 @@
     .panel{width:100%;flex:0 0 54vh;border-right:none;border-bottom:1px solid var(--line)}
     .viewport{flex:1;min-height:0}
   }
+
+  /* ========== 镜头库浮层 ========== */
+  .lib{position:fixed;inset:0;z-index:9000;display:none;background:rgba(5,8,12,.74);backdrop-filter:blur(6px)}
+  .lib.on{display:block}
+  .lib-box{position:absolute;inset:3vh 3vw;background:linear-gradient(180deg,#111821,#0b1118);
+    border:1px solid rgba(255,255,255,.1);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 40px 100px rgba(0,0,0,.65)}
+  .lib-hd{padding:15px 18px 12px;border-bottom:1px solid rgba(255,255,255,.08);position:relative}
+  .lib-hd h3{margin:0 0 3px;font-size:15.5px;font-weight:700;color:#e6eef8}
+  .lib-hd p{margin:0 0 11px;font-size:11.5px;color:#6b7c8f}
+  .lib-hd input{width:100%;background:#0a1017;border:1px solid rgba(255,255,255,.09);border-radius:9px;
+    color:#e6eef8;padding:8px 12px;font-size:13px;outline:none}
+  .lib-hd input:focus{border-color:rgba(77,159,255,.5)}
+  .lib-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .lib-chips i{font-style:normal;font-size:11.5px;padding:3px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.09);color:#8ba0b5;user-select:none}
+  .lib-chips i.on{background:rgba(77,159,255,.16);border-color:rgba(77,159,255,.5);color:#cfe4ff}
+  .lib-x{position:absolute;right:14px;top:13px;width:28px;height:28px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#9fb0c3;font-size:15px;cursor:pointer}
+  .lib-x:hover{background:rgba(255,255,255,.1);color:#fff}
+  .lib-grid{flex:1;overflow:auto;padding:14px 18px 22px;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:10px;align-content:start}
+  .lc{background:#0f161e;border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--lc,#4d9fff);
+    border-radius:10px;padding:10px 11px 9px;display:flex;flex-direction:column}
+  .lc h4{margin:0 0 4px;font-size:13px;color:#e6eef8;display:flex;align-items:center;gap:6px;font-weight:650}
+  .lc h4 span{font-size:10px;color:var(--lc);background:rgba(255,255,255,.06);border-radius:999px;
+    padding:1px 7px;font-weight:400}
+  .lc .u{margin:0 0 7px;font-size:11px;color:#8ea2b6;line-height:1.5;min-height:32px}
+  .lc pre{margin:0 0 8px;background:#080c11;border-radius:6px;padding:7px 9px;
+    font:10.5px/1.6 ui-monospace,Menlo,monospace;color:#c3d4e4;white-space:pre-wrap;max-height:66px;overflow:auto}
+  .lc .b{display:flex;gap:6px;margin-top:auto}
+  .lc .b button{flex:1;font-size:11px;padding:5px 0;border-radius:6px;cursor:pointer;
+    border:1px solid rgba(77,159,255,.38);background:rgba(77,159,255,.14);color:#bcd8ff}
+  .lc .b button:hover{background:rgba(77,159,255,.28)}
+  .lc .b button.add{flex:0 0 40px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#a9bccd}
+  .libbtn{float:right;font-size:10.5px;padding:2px 9px;border-radius:999px;cursor:pointer;font-weight:400;
+    border:1px solid rgba(77,159,255,.45);background:rgba(77,159,255,.14);color:#bcd8ff}
+  .libbtn:hover{background:rgba(77,159,255,.26)}
 </style>
 </head>
 <body>
@@ -494,7 +532,7 @@
   </div>
 
   <div class="sec">
-    <h2>镜头</h2>
+    <h2>镜头 <button class="libbtn" id="btnLib">镜头库 26 · 按场景挑 ▸</button></h2>
     <div id="cards"></div>
     <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
   </div>
@@ -3696,6 +3734,105 @@
   }
 
   /* ---------- 事件 ---------- */
+  /* ---------- 镜头库（26 种，按场景挑，一键换掉当前镜头） ---------- */
+  var LIBC={"开场":"#ff8a5c","数据":"#4d9fff","过程":"#5ad1a0","图文":"#b58cff","演示":"#43c7d6","收尾":"#f0c45c"};
+  var LIB = [
+    {k:"claim", n:"断言标题", g:"开场", u:"破题用。一句话把结论砸出来，第二行小字补解释，最快让人愿意看下去。", s:"你以为它考算术\n其实考的是你敢不敢放弃"},
+    {k:"num", n:"大数字", g:"开场", u:"用一个数字压住整个画面，冲击力最强。适合「86% 的人都卡在这」。", s:"86%\n的人在第 2 步就放弃了"},
+    {k:"quote", n:"金句引用", g:"开场", u:"借一句话立观点，带署名更可信。适合给整条片子定调。", s:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元"},
+    {k:"icon", n:"图标网格", g:"开场", u:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。", s:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成"},
+    {k:"bars", n:"数据对比", g:"数据", u:"两三个对象比高低。柱子带数字和标签，一眼看出差距。", s:"同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86"},
+    {k:"cmp", n:"左右对比", g:"数据", u:"A 和 B 两列对撞，最常用的一屏。正版 vs 破解、听课 vs 动手。", s:"两种复习方式\n只看视频教程 | 动手改一遍配置\n记住结论 | 记住推理过程\n三天就忘 | 三年不忘"},
+    {k:"line", n:"折线趋势", g:"数据", u:"看涨跌。分数一周周往上爬，比报数字有说服力。", s:"每周模考分数\n第1周 58\n第2周 63\n第3周 71\n第4周 78\n第5周 86"},
+    {k:"pie", n:"环形占比", g:"数据", u:"看构成。「时间都花在哪了」，一圈分完，焦虑占 15% 那种最好用。", s:"时间都花在哪了\n刷题 42\n看课 23\n复盘 20\n焦虑 15"},
+    {k:"tbl", n:"表格", g:"数据", u:"多列多行精确对照。上次 vs 这次、三款软件参数。", s:"科目 | 上次 | 这次\n行测 | 62 | 71\n申论 | 58 | 66"},
+    {k:"stat", n:"数据卡片组", g:"数据", u:"2-4 个指标并排，每个大数字配一个标签。比柱状图更「报告感」。", s:"三个月的复盘结果\n86% 坚持复盘的人\n62 平均提分\n3倍 上岸概率"},
+    {k:"rank", n:"横向排行", g:"数据", u:"排名靠条长比大小，名称在左、条在右，比柱状图更适合长名字。", s:"常用软件体积排行\nPhotoshop 3.2\nPremiere 2.8\nIllustrator 1.9\nAudition 1.1"},
+    {k:"funnel", n:"漏斗图", g:"数据", u:"从多少到多少，流失看得见。报名 3000 最后上岸 30。", s:"从报名到上岸\n报名 3000\n过笔试 300\n进面试 90\n最终上岸 30"},
+    {k:"flow", n:"流程图", g:"过程", u:"三步走完的操作，竖向箭头串起来。教程里的标准配图。", s:"打开官网\n下载安装包\n替换配置"},
+    {k:"list", n:"要点清单", g:"过程", u:"并列的注意事项。没有先后顺序、只是想强调几条时用它。", s:"先看官方文档\n再动手改配置\n最后留一份备份"},
+    {k:"timeline", n:"时间线", g:"过程", u:"按时间推进的节点，比纯列表更有「进度感」。", s:"2023 开始做这件事\n2024 有了第一个结果\n2025 扩展到全站"},
+    {k:"fml", n:"逐行推导", g:"过程", u:"公式或推理一行行出，关键项用方括号标成主色。讲「怎么算出来的」必备。", s:"总分 = 行测 × 0.55 + 申论 × 0.45\n行测 71 → 【39.05】\n申论 66 → 【29.7】\n合计 68.75 分"},
+    {k:"cal", n:"日期卡", g:"过程", u:"时间节点排成卡片墙。报名、截止、笔试、出分，一张屏看完。", s:"3/15 报名开始\n3/28 报名截止\n4/20 笔试\n5/18 出成绩\n6/10 面试"},
+    {k:"image", n:"图片+说明", g:"图文", u:"最基础的配图镜头。1 张也行，4 张拼也行，下面压一行说明。", s:"同一道题，两种写法"},
+    {k:"zoom", n:"放大图示", g:"图文", u:"截图上某一块要突出，直接把那一块放大怼到眼前。", s:"注意这个参数有没有勾上"},
+    {k:"split", n:"图文分栏", g:"图文", u:"左图右字（或反过来），讲界面、讲对比截图时最平衡。没图时自动居中排字。", s:"改配置最容易跳过\n先找到 config 文件\n把 port 改成 8080\n保存后重启"},
+    {k:"mark", n:"截图标注", g:"图文", u:"在截图上标 1 / 2 / 3，讲「按钮在哪、先点哪个」。软件教程的命门。", s:"先点这里，再点这里"},
+    {k:"chat", n:"对话气泡", g:"演示", u:"问答或吐槽。评论区常见问题直接演出来，比旁白抓人。", s:"网友：这个软件要钱吗\n> 免费版够用，Pro 才收费\n网友：那装完打不开怎么办\n> 大概率是杀软拦了，先关掉再装"},
+    {k:"code", n:"代码块", g:"演示", u:"命令行操作摆出来，看着就专业。装环境、跑脚本必用。", s:"# 设置端口\nnpm config set port 8080\n# 重启生效\nnpm run dev"},
+    {k:"term", n:"词条卡", g:"演示", u:"解释一个名词：术语 + 人话 + 例子。科普视频讲概念的标准结构。", s:"最近发展区\n指介于「已经会」和「怎么教都不会」之间那一段\n在这段里，有人搭把手就能学会\n例：孩子踮脚够不到，你递个凳子"},
+    {k:"cta", n:"结尾引导", g:"收尾", u:"收关注、要评论、指路下载。每条片子最后一镜用它收口。", s:"三步装好，今天就能用\n完整安装包放在评论区\n回复「安装包」自动发"},
+    {k:"free", n:"自由图层", g:"图文", u:"以上都不够用时的兜底。图片和文字随便摆，每个元素独立设出现/消失时间和动画。", s:"左边这张放慢一点进来\n右边这张错开 0.4 秒"}
+  ];
+
+  var libG="全部";
+  function libEsc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  var libEl=document.createElement("div");
+  libEl.className="lib"; libEl.id="lib";
+  libEl.innerHTML='<div class="lib-box">'
+    +'<div class="lib-hd"><h3>镜头库 · 26 种</h3>'
+    +'<p>点「换成当前镜头」= 把正在编辑的这一镜换类型并填好示例；点「＋」= 追加一个新镜头到末尾。Ctrl+Z 可撤销。</p>'
+    +'<button class="lib-x" id="libX">×</button>'
+    +'<input id="libQ" placeholder="搜：镜头名 / 场景 / 文案关键词，比如「对比」「报名」「emoji」">'
+    +'<div class="lib-chips" id="libChips"></div></div>'
+    +'<div class="lib-grid" id="libGrid"></div></div>';
+  document.body.appendChild(libEl);
+  var LIBGS=["全部","开场","数据","过程","图文","演示","收尾"];
+  $("libChips").innerHTML=LIBGS.map(function(g2){
+    return '<i data-g="'+g2+'" class="'+(g2===libG?"on":"")+'">'+g2+'</i>';
+  }).join("");
+  function renderLib(){
+    var q=($("libQ").value||"").trim().toLowerCase();
+    var arr=LIB.filter(function(d){
+      if (libG!=="全部" && d.g!==libG) return false;
+      return !q || (d.n+d.u+d.s+d.g).toLowerCase().indexOf(q)>=0;
+    });
+    if (!arr.length){ $("libGrid").innerHTML='<div style="grid-column:1/-1;text-align:center;color:#5b6673;padding:50px 0;font-size:13px">没有匹配的镜头</div>'; return; }
+    $("libGrid").innerHTML=arr.map(function(d){
+      return '<div class="lc" style="--lc:'+LIBC[d.g]+'">'
+        +'<h4>'+d.n+'<span>'+d.g+'</span></h4>'
+        +'<p class="u">'+libEsc(d.u)+'</p>'
+        +'<pre>'+libEsc(d.s)+'</pre>'
+        +'<div class="b"><button data-k="'+d.k+'">换成当前镜头</button>'
+        +'<button class="add" data-k="'+d.k+'" title="追加到末尾">＋</button></div></div>';
+    }).join("");
+  }
+  function openLib(){ libEl.classList.add("on"); renderLib(); setTimeout(function(){ try{$("libQ").focus();}catch(e){} },60); }
+  function closeLib(){ libEl.classList.remove("on"); }
+  function libUse(k, append, lb){
+    var it=null;
+    for (var i=0;i<LIB.length;i++) if (LIB[i].k===k){ it=LIB[i]; break; }
+    if (!it) return;
+    if (append){
+      S.scenes.push({type:k, dur:3200, text:it.s});
+      T.t=sceneStart(S.scenes.length-1); T.playing=false;
+      renderCards(); build(); commit();
+      if (lb) { lb.textContent="已加"; lb.style.color="#a9f0cb"; setTimeout(function(){ lb.textContent="＋"; lb.style.color=""; },900); }
+      return;
+    } else {
+      var i2=curIdx(), sc=S.scenes[i2];
+      if (!sc) return;
+      sc.type=k; sc.text=it.s;
+      if (k==="free" && !(sc.items&&sc.items.length)) delete sc.items;
+      T.t=sceneStart(i2); T.playing=false;
+    }
+    renderCards(); build(); commit(); closeLib();
+  }
+  $("btnLib").onclick=openLib;
+  $("libX").onclick=closeLib;
+  libEl.addEventListener("click", function(e){ if (e.target===libEl) closeLib(); });
+  $("libQ").addEventListener("input", renderLib);
+  $("libChips").addEventListener("click", function(e){
+    var t=e.target.closest("i[data-g]"); if (!t) return;
+    libG=t.getAttribute("data-g");
+    Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle("on",x===t); });
+    renderLib();
+  });
+  $("libGrid").addEventListener("click", function(e){
+    var b=e.target.closest("button[data-k]"); if (!b) return;
+    libUse(b.getAttribute("data-k"), b.className==="add", b);
+  });
+
   $("btnAdd").onclick=function(){
     var k=TYPE_KEYS[S.scenes.length % TYPE_KEYS.length];
     S.scenes.push({type:k, dur:3200, text:TYPES[k].lines.join("\n")});
@@ -3728,6 +3865,7 @@
     if ((e.ctrlKey||e.metaKey) && (e.key==="z"||e.key==="Z")){ e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if ((e.ctrlKey||e.metaKey) && (e.key==="y"||e.key==="Y")){ e.preventDefault(); redo(); return; }
     if ((e.ctrlKey||e.metaKey) && (e.key==="d"||e.key==="D")){ e.preventDefault(); dupSel(); return; }
+    if (e.key==="k"||e.key==="K"){ e.preventDefault(); if (libEl.classList.contains("on")) closeLib(); else openLib(); return; }
     if (e.code==="Space"){
       e.preventDefault();
       if (T.t>=totalDur()) play();
