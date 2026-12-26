@@ -50,6 +50,13 @@
   .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.18) 11%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 76%,rgba(0,0,0,.18) 89%,rgba(0,0,0,.94) 100%)}
   #scenes{position:absolute;inset:0}
   .sc{position:absolute;inset:0;opacity:0}
+  .lay{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+  body.editing .stage{cursor:grab}
+  body.editing .stage:active{cursor:grabbing}
+  .layrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-bottom:7px}
+  .layrow span{flex:0 0 28px}
+  .layrow input{flex:1;accent-color:#4d9fff}
+  .layrow b{flex:0 0 44px;text-align:right;color:#8fa6bd;font-weight:500}
   .hudtip{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#3c4653;z-index:7}
   body.pure .hudtip{display:none}
 
@@ -86,6 +93,9 @@
   .pic .box{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px rgba(0,0,0,.55);background:#0d1218}
   .pic .box img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:center center}
   .pic .cap{color:#c3d2e2;text-align:center;line-height:1.5;margin-top:44px;max-width:88%}
+  .picbox{display:flex;justify-content:center}
+  .capwrap{display:flex;justify-content:center;width:100%;will-change:transform}
+  .capwrap.zw{position:absolute;left:0;right:0;bottom:9%;display:block}
 
   /* 5 放大图示 */
   .zoom{position:absolute;inset:0;overflow:hidden}
@@ -150,6 +160,21 @@
   </div>
 
   <div class="sec">
+    <h2>当前镜头布局 <b id="vCur" style="color:#8fa6bd;font-weight:500"></b></h2>
+    <div class="layrow"><span>左右</span><input type="range" id="lx" min="-60" max="60" step="0.5" value="0"><b id="vx">0%</b></div>
+    <div class="layrow"><span>上下</span><input type="range" id="ly" min="-60" max="60" step="0.5" value="0"><b id="vy">0%</b></div>
+    <div class="layrow"><span>大小</span><input type="range" id="ls" min="0.3" max="2.4" step="0.02" value="1"><b id="vs">1.00</b></div>
+    <div class="layrow"><span>字号</span><input type="range" id="lf" min="0.6" max="2" step="0.02" value="1"><b id="vf">1.00</b></div>
+    <div class="layrow"><span>文字左右</span><input type="range" id="lcx" min="-40" max="40" step="0.5" value="0"><b id="vcx">0%</b></div>
+    <div class="layrow"><span>文字上下</span><input type="range" id="lcy" min="-40" max="40" step="0.5" value="0"><b id="vcy">0%</b></div>
+    <div class="btns" style="margin-top:9px">
+      <button id="btnEdit" class="pri">拖动：开</button>
+      <button id="btnLayReset">重置布局</button>
+    </div>
+    <p style="margin-top:9px;font-size:11px;color:#5b6673;line-height:1.6">开「拖动」后直接在画面里拖当前镜头，滚轮缩放。滑杆调左右、上下、整体大小、字号。</p>
+  </div>
+
+  <div class="sec">
     <h2>操作</h2>
     <div class="btns">
       <button class="pri" id="btnPlay">播放 / 重播</button>
@@ -195,8 +220,11 @@
     ]
   };
 
-  var T = {t:0, playing:false, last:0, raf:0};
-  var anims = [], curSI = 0, sceneEls = [];
+  var T = {t:0, playing:false, last:0, raf:0, k:1, edit:true};
+  var anims = [], curSI = 0, sceneEls = [], sceneLays = [];
+  function ensureLay(sc){ if(!sc.lay) sc.lay={ox:0,oy:0,s:1,fs:1,cx:0,cy:0}; return sc.lay; }
+  function fsOf(sc){ return (sc.lay && sc.lay.fs) || 1; }
+  function cl(x,a,b){ return x<a?a:(x>b?b:x); }
 
   function totalDur(){ var t=0; S.scenes.forEach(function(s){ t+=s.dur; }); return t; }
   function addAnim(el, at, dur, fn){ anims.push({el:el, at:at, dur:dur, fn:fn, si:curSI}); }
@@ -204,10 +232,11 @@
 
   /* ---------- 镜头 1 断言 ---------- */
   function buildClaim(el, sc, L2){
+    var F=fsOf(sc);
     var rows=(sc.text||"").split("\n").map(function(s){return s.trim();});
     var main=rows[0]||"", sub=rows[1]||"";
     var chars=Array.prototype.slice.call(main), len=chars.length||1;
-    var avail=L2.W*0.80, base=L2.W*0.13;
+    var avail=L2.W*0.80, base=L2.W*0.13*F;
     var fs=Math.min(base, avail/Math.max(5,len)/1.06);
     var lineArr=[main];
     if (fs<base*0.58){
@@ -227,9 +256,9 @@
       big.appendChild(d);
     });
     var ul=document.createElement("div"); ul.className="ul";
-    ul.style.width=Math.round(Math.min(L2.W*0.5, Math.max(L2.W*0.26, fs*2.2)))+"px";
+    ul.style.width=Math.round(Math.min(L2.W*F*0.44, Math.max(L2.W*F*0.2, fs*3.4)))+"px";
     var sb=document.createElement("div"); sb.className="sub";
-    sb.style.fontSize=Math.round(L2.W*0.042)+"px"; sb.textContent=sub;
+    sb.style.fontSize=Math.round(L2.W*F*0.042)+"px"; sb.textContent=sub;
     box.appendChild(big); box.appendChild(ul); box.appendChild(sb); el.appendChild(box);
 
     spans.forEach(function(sp,i){
@@ -246,6 +275,7 @@
 
   /* ---------- 镜头 2 柱状 ---------- */
   function buildBars(el, sc, L2){
+    var F=fsOf(sc);
     var rows=lines(sc), title=rows.length?rows.shift():"";
     var items=rows.map(function(l){
       var m=l.match(/^(.*?)[\s:：]+(-?\d+(\.\d+)?)\s*$/);
@@ -255,7 +285,7 @@
 
     var box=document.createElement("div"); box.className="bars";
     var t=document.createElement("div"); t.className="bt";
-    t.style.fontSize=Math.round(L2.W*0.043)+"px"; t.textContent=title;
+    t.style.fontSize=Math.round(L2.W*F*0.043)+"px"; t.textContent=title;
     box.appendChild(t);
 
     var A=Math.round(S.aspect==="v"?H*0.34:H*0.46);
@@ -266,9 +296,9 @@
       var col=document.createElement("div"); col.className="col"+(i%2?" alt":"");
       var bar=document.createElement("div"); bar.className="bar";
       var nm=document.createElement("div"); nm.className="num";
-      nm.style.fontSize=Math.round(L2.W*0.068)+"px"; nm.textContent="0";
+      nm.style.fontSize=Math.round(L2.W*F*0.068)+"px"; nm.textContent="0";
       var lb=document.createElement("div"); lb.className="lb";
-      lb.style.fontSize=Math.round(L2.W*0.028)+"px"; lb.textContent=it.label;
+      lb.style.fontSize=Math.round(L2.W*F*0.028)+"px"; lb.textContent=it.label;
       col.appendChild(bar); col.appendChild(nm); col.appendChild(lb); area.appendChild(col);
 
       var ratio=Math.max(0.02,(it.value||0)/max*0.9), at=280+i*200;
@@ -289,11 +319,12 @@
 
   /* ---------- 镜头 3 流程 ---------- */
   function buildFlow(el, sc, L2){
+    var F=fsOf(sc);
     var steps=lines(sc); if(!steps.length) steps=["第一步","第二步"];
     var isRow=(S.aspect==="h");
     var box=document.createElement("div"); box.className="flow"+(isRow?" row":"");
     var wrap=document.createElement("div"); wrap.className="wrap";
-    var dot=Math.round(L2.W*0.088), txt=Math.round(L2.W*0.038);
+    var dot=Math.round(L2.W*F*0.088), txt=Math.round(L2.W*F*0.038);
 
     steps.forEach(function(txtS,i){
       var st=document.createElement("div"); st.className="step";
@@ -313,7 +344,7 @@
       if (i<steps.length-1){
         var lk=document.createElement("div"); lk.className="link";
         if (isRow){ lk.style.width="90px"; lk.style.height="4px"; lk.style.margin="0 8px"; }
-        else { lk.style.width="4px"; lk.style.height=Math.round(L2.H*0.028)+"px"; lk.style.marginLeft=(Math.round(dot/2)-2)+"px"; }
+        else { lk.style.width="4px"; lk.style.height=Math.round(L2.H*0.028*F)+"px"; lk.style.marginLeft=(Math.round(dot/2)-2)+"px"; }
         wrap.appendChild(lk);
         addAnim(lk, at+240, 300, function(p){
           var e=outCubic(p);
@@ -326,28 +357,34 @@
 
   /* ---------- 镜头 4 图片 + 说明 ---------- */
   function buildImage(el, sc, L2){
+    var F=fsOf(sc);
     var rows=(sc.text||"").split("\n").map(function(s){return s.trim();});
     var cap=rows[0]||"";
     var box=document.createElement("div"); box.className="pic";
+    var picbox=document.createElement("div"); picbox.className="picbox";
     var frame=document.createElement("div"); frame.className="box";
-    var maxH=Math.round(L2.H*(S.aspect==="v"?0.52:0.58)), maxW=Math.round(L2.W*0.86);
-    frame.style.width=maxW+"px"; frame.style.height=maxH+"px";
+    var maxH=Math.round(L2.H*(S.aspect==="v"?0.52:0.58)*F), maxW=Math.round(L2.W*F*0.86);
+    var ar=sc.ar||1.4;
+    var bw=maxW, bh=bw/ar;
+    if (bh>maxH){ bh=maxH; bw=bh*ar; }
+    frame.style.width=Math.round(bw)+"px"; frame.style.height=Math.round(bh)+"px";
 
     if (sc.src){
       var im=document.createElement("img"); im.src=sc.src;
       frame.appendChild(im);
     } else {
       var ph=document.createElement("div");
-      ph.style.cssText="width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:2px dashed #2a3542;color:#5b6673;font-size:"+Math.round(L2.W*0.03)+"px";
+      ph.style.cssText="width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:2px dashed #2a3542;color:#5b6673;font-size:"+Math.round(L2.W*F*0.03)+"px";
       ph.textContent="选一张图片";
       frame.appendChild(ph);
     }
-    box.appendChild(frame);
+    picbox.appendChild(frame); box.appendChild(picbox);
 
     if (cap){
+      var cw=document.createElement("div"); cw.className="capwrap";
       var c=document.createElement("div"); c.className="cap";
-      c.style.fontSize=Math.round(L2.W*0.04)+"px"; c.textContent=cap;
-      box.appendChild(c);
+      c.style.fontSize=Math.round(L2.W*F*0.04)+"px"; c.textContent=cap;
+      cw.appendChild(c); box.appendChild(cw);
       addAnim(c, 420, 460, function(p){
         var e=outCubic(p); c.style.opacity=e; c.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
       });
@@ -367,6 +404,7 @@
 
   /* ---------- 镜头 5 放大图示 ---------- */
   function buildZoom(el, sc, L2){
+    var F=fsOf(sc);
     var cap=lines(sc)[0]||"";
     var box=document.createElement("div"); box.className="zoom";
     if (sc.src){
@@ -381,7 +419,7 @@
       });
     } else {
       var ph=document.createElement("div"); ph.className="phz";
-      ph.style.fontSize=Math.round(L2.W*0.03)+"px"; ph.textContent="选一张截图";
+      ph.style.fontSize=Math.round(L2.W*F*0.03)+"px"; ph.textContent="选一张截图";
       box.appendChild(ph);
     }
     var ring=document.createElement("div"); ring.className="ring";
@@ -392,9 +430,10 @@
       ring.style.transform="translate(-50%,-50%) scale("+(0.35+0.65*e).toFixed(3)+")";
     });
     if (cap){
+      var cw=document.createElement("div"); cw.className="capwrap zw";
       var c=document.createElement("div"); c.className="cap";
-      c.style.fontSize=Math.round(L2.W*0.038)+"px"; c.textContent=cap;
-      box.appendChild(c);
+      c.style.fontSize=Math.round(L2.W*F*0.038)+"px"; c.textContent=cap;
+      cw.appendChild(c); box.appendChild(cw);
       addAnim(c, 1150, 440, function(p){
         var e=outCubic(p); c.style.opacity=e; c.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
       });
@@ -404,9 +443,10 @@
 
   /* ---------- 镜头 6 要点清单 ---------- */
   function buildList(el, sc, L2){
+    var F=fsOf(sc);
     var its=lines(sc); if(!its.length) its=["第一条要点"];
     var box=document.createElement("div"); box.className="list";
-    var fs=Math.round(L2.W*0.046);
+    var fs=Math.round(L2.W*F*0.046);
     its.slice(0,5).forEach(function(txt,i){
       var row=document.createElement("div"); row.className="it";
       var bx=document.createElement("div"); bx.className="box";
@@ -432,9 +472,10 @@
 
   /* ---------- 镜头 7 时间线 ---------- */
   function buildTimeline(el, sc, L2){
+    var F=fsOf(sc);
     var rows=lines(sc); if(!rows.length) rows=["2024 开始"];
     var box=document.createElement("div"); box.className="tl";
-    var yrFs=Math.round(L2.W*0.04), evFs=Math.round(L2.W*0.038);
+    var yrFs=Math.round(L2.W*F*0.04), evFs=Math.round(L2.W*F*0.038);
     rows.slice(0,5).forEach(function(l,i){
       var m=l.match(/^([^\s]+)[\s:：]+(.*)$/);
       var yr=m?m[1]:String(2020+i), ev=m?m[2]:l;
@@ -463,9 +504,10 @@
 
   /* ---------- 镜头 8 逐行推导 ---------- */
   function buildFml(el, sc, L2){
+    var F=fsOf(sc);
     var rows=lines(sc); if(!rows.length) rows=["第一行"];
     var box=document.createElement("div"); box.className="fml";
-    var fs=Math.round(L2.W*0.044);
+    var fs=Math.round(L2.W*F*0.044);
     rows.slice(0,6).forEach(function(txt,i){
       var d=document.createElement("div"); d.className="ln"; d.style.fontSize=fs+"px";
       var m=txt.match(/^(.*?)【(.*?)】(.*)$/);
@@ -491,6 +533,7 @@
 
   /* ---------- 镜头 9 大数字 ---------- */
   function buildNum(el, sc, L2){
+    var F=fsOf(sc);
     var rows=(sc.text||"").split("\n").map(function(s){return s.trim();});
     var v=rows[0]||"0", d=rows[1]||"";
     var box=document.createElement("div"); box.className="num";
@@ -498,7 +541,7 @@
     var vlen=Array.prototype.slice.call(v).length||1;
     vEl.style.fontSize=Math.round(Math.min(L2.W*0.19, L2.W*0.86/Math.max(2,vlen)))+"px";
     var dEl=document.createElement("div"); dEl.className="d";
-    dEl.style.fontSize=Math.round(L2.W*0.042)+"px"; dEl.textContent=d;
+    dEl.style.fontSize=Math.round(L2.W*F*0.042)+"px"; dEl.textContent=d;
     box.appendChild(vEl); box.appendChild(dEl); el.appendChild(box);
 
     var m=v.match(/^([^\d\-]*)(-?\d+(\.\d+)?)(.*)$/);
@@ -536,20 +579,24 @@
 
   /* ---------- 构建 ---------- */
   function build(){
-    anims=[]; sceneEls=[]; scenesBox.innerHTML="";
+    anims=[]; sceneEls=[]; sceneLays=[]; scenesBox.innerHTML="";
     var l2=L[S.aspect]; W=l2.W; H=l2.H;
     stage.style.width=W+"px"; stage.style.height=H+"px";
 
     S.scenes.forEach(function(sc,i){
       curSI=i;
       var el=document.createElement("div"); el.className="sc";
+      var lay=document.createElement("div"); lay.className="lay";
+      el.appendChild(lay);
       var tk=TYPES[sc.type]||TYPES.claim;
-      tk.build(el, sc, l2);
+      tk.build(lay, sc, l2);
+      sceneLays.push(lay);
       scenesBox.appendChild(el); sceneEls.push(el);
     });
     sT.max=totalDur();
     if (T.t>totalDur()) T.t=0;
-    render(); resize();
+    for (var q=0;q<S.scenes.length;q++) applyLay(q);
+    render(); resize(); syncLayUI();
   }
 
   function render(){
@@ -571,6 +618,7 @@
       acc+=sc.dur;
     }
     vT.textContent=Math.round(t)+" / "+totalDur()+" ms";
+    syncLayUI();
     if (document.activeElement!==sT) sT.value=Math.min(totalDur(), Math.round(t));
   }
 
@@ -593,6 +641,7 @@
     var k=Math.max(0.05, Math.min((pw-pad)/W, (ph-pad)/H));
     stage.style.position="absolute"; stage.style.left="50%"; stage.style.top="50%";
     stage.style.marginLeft=(-W/2)+"px"; stage.style.marginTop=(-H/2)+"px";
+    T.k=k;
     stage.style.transform="scale("+k+")"; stage.style.transformOrigin="center center";
     stageWrap.style.position="relative";
     stageWrap.style.width=(W*k)+"px"; stageWrap.style.height=(H*k)+"px";
@@ -617,7 +666,7 @@
         var data=c.toDataURL("image/jpeg",0.86);
         URL.revokeObjectURL(url);
         if (inp.parentNode) document.body.removeChild(inp);
-        cb(data);
+        cb(data, img.width/img.height);
       };
       img.onerror=function(){
         URL.revokeObjectURL(url);
@@ -666,14 +715,14 @@
         var btn=document.createElement("button");
         btn.textContent=sc.src?"换一张图片":"选择图片";
         btn.onclick=function(){
-          pickImage(function(data){ sc.src=data; renderCards(); build(); save(); });
+          pickImage(function(data, ar){ sc.src=data; sc.ar=ar; renderCards(); build(); save(); });
         };
         pk.appendChild(btn);
         if (sc.src){
           var th=document.createElement("img"); th.className="thumb"; th.src=sc.src;
           pk.appendChild(th);
           var rm=document.createElement("div"); rm.className="mini"; rm.textContent="×";
-          rm.onclick=function(){ delete sc.src; renderCards(); build(); save(); };
+          rm.onclick=function(){ delete sc.src; delete sc.ar; renderCards(); build(); save(); };
           pk.appendChild(rm);
         }
         c.appendChild(pk);
@@ -717,6 +766,106 @@
       }
     }catch(e){}
   }
+
+  /* ---------- 布局：拖动 / 滚轮 / 滑杆 ---------- */
+  var lx=$("lx"), ly=$("ly"), ls=$("ls"), lf=$("lf"), lcx=$("lcx"), lcy=$("lcy"),
+      vx=$("vx"), vy=$("vy"), vs=$("vs"), vf=$("vf"), vcx=$("vcx"), vcy=$("vcy"), vCur=$("vCur");
+
+  function curIdx(){
+    var acc=0;
+    for (var i=0;i<S.scenes.length;i++){
+      if (T.t < acc + S.scenes[i].dur) return i;
+      acc += S.scenes[i].dur;
+    }
+    return S.scenes.length-1;
+  }
+  function applyLay(i){
+    var lay=sceneLays[i]; if(!lay) return;
+    var l=ensureLay(S.scenes[i]);
+    lay.style.transform="translate("+(l.ox/100*W).toFixed(1)+"px,"+(l.oy/100*H).toFixed(1)+"px) scale("+l.s+")";
+    var cws=lay.querySelectorAll(".capwrap");
+    for (var j=0;j<cws.length;j++){
+      cws[j].style.transform="translate("+((l.cx||0)/100*W).toFixed(1)+"px,"+((l.cy||0)/100*H).toFixed(1)+"px)";
+    }
+  }
+  function syncLayUI(){
+    var i=curIdx(), sc=S.scenes[i]; if(!sc) return;
+    var l=ensureLay(sc), ae=document.activeElement;
+    vCur.textContent="第 "+(i+1)+" / "+S.scenes.length+" 个 · "+TYPES[sc.type].name;
+    if (ae!==lx){ lx.value=l.ox; vx.textContent=(Math.round(l.ox*10)/10)+"%"; }
+    if (ae!==ly){ ly.value=l.oy; vy.textContent=(Math.round(l.oy*10)/10)+"%"; }
+    if (ae!==ls){ ls.value=l.s; vs.textContent=Number(l.s).toFixed(2); }
+    if (ae!==lf){ lf.value=l.fs; vf.textContent=Number(l.fs).toFixed(2); }
+    if (ae!==lcx){ lcx.value=l.cx||0; vcx.textContent=(Math.round((l.cx||0)*10)/10)+"%"; }
+    if (ae!==lcy){ lcy.value=l.cy||0; vcy.textContent=(Math.round((l.cy||0)*10)/10)+"%"; }
+    var noCap=(sc.type!=="image"&&sc.type!=="zoom");
+    lcx.disabled=noCap; lcy.disabled=noCap;
+    lcx.style.opacity=noCap?0.35:1; lcy.style.opacity=noCap?0.35:1;
+    document.body.classList.toggle("editing", !!T.edit);
+  }
+
+  lx.oninput=ly.oninput=ls.oninput=function(){
+    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    l.ox=Number(lx.value); l.oy=Number(ly.value); l.s=Number(ls.value);
+    vx.textContent=(Math.round(l.ox*10)/10)+"%";
+    vy.textContent=(Math.round(l.oy*10)/10)+"%";
+    vs.textContent=l.s.toFixed(2);
+    applyLay(i);
+  };
+  [lx,ly,ls].forEach(function(el){ el.onchange=save; });
+  lcx.oninput=lcy.oninput=function(){
+    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    l.cx=Number(lcx.value); l.cy=Number(lcy.value);
+    vcx.textContent=(Math.round(l.cx*10)/10)+"%";
+    vcy.textContent=(Math.round(l.cy*10)/10)+"%";
+    applyLay(i);
+  };
+  [lcx,lcy].forEach(function(el){ el.onchange=save; });
+  lf.oninput=function(){
+    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    l.fs=Number(lf.value); vf.textContent=l.fs.toFixed(2);
+    build();
+  };
+  lf.onchange=save;
+
+  var drag=null;
+  stage.addEventListener("pointerdown", function(e){
+    if (!T.edit || e.button!==0) return;
+    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    drag={i:i, x:e.clientX, y:e.clientY, ox:l.ox, oy:l.oy, l:l};
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  stage.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    var dx=(e.clientX-drag.x)/(T.k||1), dy=(e.clientY-drag.y)/(T.k||1);
+    drag.l.ox=cl(drag.ox+dx/W*100,-60,60);
+    drag.l.oy=cl(drag.oy+dy/H*100,-60,60);
+    applyLay(drag.i); syncLayUI();
+  });
+  function endDrag(){ if(drag){ drag=null; save(); } }
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("wheel", function(e){
+    if (!T.edit) return;
+    e.preventDefault();
+    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    l.s=cl(Number((l.s*(1-e.deltaY*0.0012)).toFixed(3)),0.3,2.4);
+    applyLay(i); syncLayUI();
+    if (T.wt) clearTimeout(T.wt);
+    T.wt=setTimeout(save,300);
+  }, {passive:false});
+
+  $("btnEdit").onclick=function(){
+    T.edit=!T.edit;
+    this.textContent="拖动："+(T.edit?"开":"关");
+    this.classList.toggle("pri", T.edit);
+    syncLayUI();
+  };
+  $("btnLayReset").onclick=function(){
+    S.scenes[curIdx()].lay={ox:0,oy:0,s:1,fs:1,cx:0,cy:0};
+    build(); save();
+  };
 
   /* ---------- 事件 ---------- */
   $("btnAdd").onclick=function(){
@@ -764,6 +913,8 @@
   load();
   renderCards();
   build();
+  T.t=Math.round((S.scenes[0].dur||3000)*0.72);
+  render();
   if (!T.raf) T.raf=requestAnimationFrame(loopFn);
 })();
 </script>
