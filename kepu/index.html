@@ -123,6 +123,16 @@
 
   /* 5 放大图示 */
 
+
+  /* ---------- 转场边缘 ---------- */
+  .tr-edge{position:absolute;inset:0;pointer-events:none;z-index:6}
+  .tr-edge.wipe::before{content:"";position:absolute;top:-6%;bottom:-6%;left:var(--x,0%);width:14px;margin-left:-7px;
+    background:linear-gradient(90deg,rgba(120,180,255,0),rgba(160,205,255,.85),rgba(120,180,255,0));
+    filter:blur(3px)}
+  .tr-edge.iris::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:var(--d,0px);height:var(--d,0px);border-radius:50%;
+    border:3px solid rgba(165,210,255,.75);box-shadow:0 0 34px 10px rgba(110,170,255,.30),inset 0 0 34px 6px rgba(110,170,255,.22)}
+
   /* ========== 通用背景层 ========== */
   .bgx{position:absolute;inset:0;pointer-events:none}
   .bgx.grid{background-image:linear-gradient(var(--ac) 1px,transparent 1px),linear-gradient(90deg,var(--ac) 1px,transparent 1px);background-size:72px 72px;opacity:.075}
@@ -504,7 +514,7 @@
   };
 
   var T = {t:0, playing:false, last:0, raf:0, k:1, edit:true, sel:null};
-  var anims = [], curSI = 0, sceneEls = [], sceneLays = [];
+  var anims = [], curSI = 0, sceneEls = [], sceneLays = [], sceneEdges = [];
   function ensureLay(sc){ if(!sc.lay) sc.lay={ox:0,oy:0,s:1,fs:1,cx:0,cy:0}; return sc.lay; }
   function fsOf(sc){ return (sc.lay && sc.lay.fs) || 1; }
   function cl(x,a,b){ return x<a?a:(x>b?b:x); }
@@ -1573,9 +1583,50 @@
 
   var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","quote","stat","cmp","line","pie","tbl","icon","cta","free"];
 
+
+  /* ---------- 转场样式引擎 ---------- */
+  var TR_LIST=[
+    ["fade","淡入淡出"],["cut","硬切"],
+    ["up","上浮"],["down","下沉"],["left","右移"],["right","左移"],
+    ["pushup","整屏上推"],["pushdown","整屏下推"],["pushleft","整屏左推"],["pushright","整屏右推"],
+    ["zoom","放大进入"],["zoomout","收缩落定"],
+    ["blur","模糊过场"],["wipe","横向擦除"],["iris","圆形扩散"],
+    ["flip","3D 翻转"],["spin","旋转入场"],["glitch","故障抖动"]
+  ];
+  function trStyle(tr, e, W2, H2){
+    var k=1-e, r={o:1, tf:"", fl:"", cp:"", need:"o"};
+    if (!tr || tr==="cut") return r;
+    if (tr==="fade"){ r.o=e; }
+    else if (tr==="up"){ r.o=e; r.tf="translate3d(0,"+(k*H2*0.05).toFixed(1)+"px,0)"; }
+    else if (tr==="down"){ r.o=e; r.tf="translate3d(0,"+(-k*H2*0.05).toFixed(1)+"px,0)"; }
+    else if (tr==="left"){ r.o=e; r.tf="translate3d("+(k*W2*0.07).toFixed(1)+"px,0,0)"; }
+    else if (tr==="right"){ r.o=e; r.tf="translate3d("+(-k*W2*0.07).toFixed(1)+"px,0,0)"; }
+    else if (tr==="pushup"){ r.tf="translate3d(0,"+(k*H2).toFixed(1)+"px,0)"; }
+    else if (tr==="pushdown"){ r.tf="translate3d(0,"+(-k*H2).toFixed(1)+"px,0)"; }
+    else if (tr==="pushleft"){ r.tf="translate3d("+(k*W2).toFixed(1)+"px,0,0)"; }
+    else if (tr==="pushright"){ r.tf="translate3d("+(-k*W2).toFixed(1)+"px,0,0)"; }
+    else if (tr==="zoom"){ r.o=e; r.tf="scale("+(1+k*0.09).toFixed(3)+")"; }
+    else if (tr==="zoomout"){ r.o=e; r.tf="scale("+(1-k*0.13).toFixed(3)+")"; }
+    else if (tr==="blur"){ r.o=e; r.fl="blur("+(k*24).toFixed(1)+"px)"; }
+    else if (tr==="wipe"){ r.cp="inset(0 "+Math.round(k*100)+"% 0 0)"; }
+    else if (tr==="iris"){ r.cp="circle("+(e*0.74*Math.min(W2,H2)).toFixed(1)+"px at 50% 50%)"; }
+    else if (tr==="flip"){ r.o=Math.min(1,e*1.3); r.tf="perspective(1400px) rotateY("+(-k*96).toFixed(1)+"deg) scale("+(0.94+0.06*e).toFixed(3)+")"; }
+    else if (tr==="spin"){ r.o=e; r.tf="rotate("+(-k*26).toFixed(1)+"deg) scale("+(0.84+0.16*e).toFixed(3)+")"; }
+    else if (tr==="glitch"){
+      var j=1-e;
+      var dx=(Math.random()-0.5)*W2*0.10*j;
+      var dy=(Math.random()-0.5)*H2*0.026*j;
+      r.o=Math.min(1,e*1.7);
+      r.tf="translate3d("+dx.toFixed(0)+"px,"+dy.toFixed(0)+"px,0)";
+      r.fl="hue-rotate("+((Math.random()-0.5)*40*j).toFixed(0)+"deg) contrast("+(1+0.25*j).toFixed(2)+")";
+    }
+    else { r.o=e; }
+    return r;
+  }
+
   /* ---------- 构建 ---------- */
   function build(){
-    anims=[]; sceneEls=[]; sceneLays=[]; scenesBox.innerHTML="";
+    anims=[]; sceneEls=[]; sceneLays=[]; sceneEdges=[]; scenesBox.innerHTML="";
     var l2=L[S.aspect]; W=l2.W; H=l2.H;
     stage.style.width=W+"px"; stage.style.height=H+"px";
 
@@ -1588,6 +1639,12 @@
       el.appendChild(lay);
       var tk=TYPES[sc.type]||TYPES.claim;
       tk.build(lay, sc, l2);
+      var edg=null;
+      if (sc.tr==="wipe"||sc.tr==="iris"){
+        edg=document.createElement("div"); edg.className="tr-edge "+sc.tr;
+        el.appendChild(edg);
+      }
+      sceneEdges.push(edg);
       sceneLays.push(lay);
       scenesBox.appendChild(el); sceneEls.push(el);
     });
@@ -1603,20 +1660,32 @@
     var t=T.t, acc=0;
     for (var i=0;i<S.scenes.length;i++){
       var sc=S.scenes[i], local=t-acc, el=sceneEls[i];
-      var so=0, tx=0, ty=0, scl=1, tr=sc.tr||"fade";
+      var tr=sc.tr||"fade";
+      var TD=cl(sc.tdur||260,90,900);
+      var TO=Math.min(420,Math.max(120,Math.round(TD*0.65)));
+      var so=0, tf="", fl="", cp="";
       if (local>=0 && local<=sc.dur){
-        var fin=clamp01(local/240), fout=clamp01((sc.dur-local)/200);
-        so=Math.min(outCubic(fin), outCubic(fout));
-        var e=outCubic(fin);
+        var fin=clamp01(local/TD), fout=clamp01((sc.dur-local)/TO);
+        var e=outCubic(fin), eo=outCubic(fout);
+        var eS=((tr==="wipe"||tr==="iris")?inOutCubic(fin):e);
+        var st=trStyle(tr, eS, W, H);
+        if (sceneEdges[i] && (tr==="wipe"||tr==="iris")){
+          if (tr==="wipe") sceneEdges[i].style.setProperty("--x",(eS*100).toFixed(2)+"%");
+          else sceneEdges[i].style.setProperty("--d",(eS*1.48*Math.min(W,H)).toFixed(1)+"px");
+        }
+        tf=st.tf; fl=st.fl; cp=st.cp;
         if (tr==="cut"){ so=1; }
-        else if (tr==="up"){ ty=(1-e)*H*0.05; }
-        else if (tr==="left"){ tx=(1-e)*W*0.07; }
-        else if (tr==="right"){ tx=-(1-e)*W*0.07; }
-        else if (tr==="zoom"){ scl=1+(1-e)*0.06; }
+        else if (tr==="wipe"||tr==="iris"||tr==="pushup"||tr==="pushdown"||tr==="pushleft"||tr==="pushright"){
+          so=eo;
+        } else {
+          so=Math.min(st.o,1)*eo;
+        }
       }
       el.style.opacity=so.toFixed(3);
-      el.style.transform=(tx||ty||scl!==1)?("translate("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px) scale("+scl.toFixed(3)+")"):"";
-      el.style.display=(local<-260||local>sc.dur+260)?"none":"block";
+      el.style.transform=tf||"none";
+      el.style.filter=fl||"none";
+      el.style.clipPath=cp||"none";
+      el.style.display=(local<-360||local>sc.dur+360)?"none":"block";
       for (var k=0;k<anims.length;k++){
         var a=anims[k];
         if (a.si!==i) continue;
@@ -1997,14 +2066,28 @@
       var trSp=document.createElement("span"); trSp.textContent="转场";
       var trSel=document.createElement("select");
       trSel.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
-      [["fade","淡入淡出"],["up","向上推"],["left","向左推"],["right","向右推"],["zoom","缩放进入"],["cut","硬切"]].forEach(function(o){
+      TR_LIST.forEach(function(o){
         var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
         if ((sc.tr||"fade")===o[0]) op.selected=true;
         trSel.appendChild(op);
       });
-      trSel.onchange=function(){ sc.tr=this.value; render(); commit(); };
+      trSel.onchange=function(){ sc.tr=this.value; renderCards(); build(); render(); commit(); };
       trRow.appendChild(trSp); trRow.appendChild(trSel);
       c.appendChild(trRow);
+
+      if ((sc.tr||"fade")!=="cut"){
+        var tdr=document.createElement("div"); tdr.className="row";
+        var tdp=document.createElement("span"); tdp.textContent="转场时长";
+        var tdg=document.createElement("input");
+        tdg.type="range"; tdg.min=90; tdg.max=900; tdg.step=10;
+        tdg.value=(sc.tdur||260);
+        var tdv=document.createElement("b"); tdv.style.color="#8fa6bd";
+        tdv.textContent=(sc.tdur||260)+"ms";
+        tdg.oninput=function(){ sc.tdur=Number(this.value); tdv.textContent=this.value+"ms"; render(); };
+        tdg.onchange=commit;
+        tdr.appendChild(tdp); tdr.appendChild(tdg); tdr.appendChild(tdv);
+        c.appendChild(tdr);
+      }
 
       if (sc.type==="image" && (sc.imgs||[]).length>1){
         var srow=document.createElement("div"); srow.className="row";
