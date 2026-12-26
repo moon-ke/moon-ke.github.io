@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>科普动画生成器 · 时间轴内核</title>
+<style>
+  :root{
+    --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
+    --txt:#e6edf5; --dim:#7c8794; --dim2:#5b6673; --accent:#4d9fff;
+    --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{display:flex;background:var(--bg);color:var(--txt);font-family:var(--font);overflow:hidden}
+
+  /* ---------- 面板 ---------- */
+  .panel{width:372px;flex:0 0 372px;background:var(--panel);border-right:1px solid var(--line);
+         overflow-y:auto;overflow-x:hidden}
+  .panel::-webkit-scrollbar{width:8px}
+  .panel::-webkit-scrollbar-thumb{background:#20262e;border-radius:4px}
+  .ph{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+  .ph h1{font-size:16px;font-weight:700;letter-spacing:.06em}
+  .ph p{margin-top:7px;font-size:11.5px;color:var(--dim);line-height:1.7}
+  .ph .kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line2);border-radius:3px;
+           font-size:10.5px;color:#a8b4c0;background:#12171d;margin:0 1px}
+  .sec{padding:16px 20px;border-bottom:1px solid var(--line)}
+  .sec h2{font-size:10.5px;font-weight:500;color:var(--dim2);letter-spacing:.18em;
+          text-transform:uppercase;margin-bottom:12px}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;padding:8px 0;font-size:12px;font-family:var(--font);color:var(--dim);
+              background:#12171d;border:1px solid var(--line2);border-radius:5px;cursor:pointer}
+  .seg button.on{color:#04222b;background:var(--accent);border-color:var(--accent);font-weight:700}
+
+  .card{border:1px solid var(--line);border-radius:6px;padding:9px 9px 8px;margin-bottom:8px;background:#0f141a}
+  .card .top{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .card .tn{font-size:11px;color:var(--accent);letter-spacing:.06em;flex:1}
+  .card .mini{width:22px;height:22px;line-height:20px;text-align:center;font-size:12px;color:#93a1b0;
+              background:#12171d;border:1px solid var(--line2);border-radius:4px;cursor:pointer}
+  .card textarea{width:100%;min-height:54px;resize:vertical;background:#0b1015;color:#dbe4ee;
+                 border:1px solid var(--line2);border-radius:5px;padding:7px 8px;font-size:12px;
+                 font-family:var(--font);line-height:1.6}
+  .card .row{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11px;color:var(--dim)}
+  .card input[type=range]{flex:1}
+  .addbtn{width:100%;padding:8px 0;font-size:11.5px;font-family:var(--font);color:#a9b4c1;
+          background:#12171d;border:1px dashed var(--line2);border-radius:5px;cursor:pointer}
+  .addbtn:hover{color:#d6e2ee;border-color:#3a4552}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .btns button{padding:9px 0;font-size:12px;font-family:var(--font);color:#cfd8e2;background:#12171d;
+               border:1px solid var(--line2);border-radius:5px;cursor:pointer}
+  .btns button.pri{color:#04222b;background:var(--accent);border-color:var(--accent);font-weight:700}
+
+  /* ---------- 舞台 ---------- */
+  .viewport{flex:1;position:relative;display:flex;align-items:center;justify-content:center;
+            background:radial-gradient(circle at 50% 45%,#0e1218 0%,#08090b 55%),#08090b;overflow:hidden}
+  .stageWrap{position:relative;box-shadow:0 0 0 1px #191f26,0 30px 80px rgba(0,0,0,.7)}
+  .stage{position:relative;overflow:hidden;
+         background:radial-gradient(ellipse at 50% 52%,#151a22 0%,#0a0d12 46%,#05070a 100%)}
+  .stage::before{content:"";position:absolute;left:0;right:0;top:38%;height:26%;pointer-events:none;
+         background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(120,150,190,.05) 50%,rgba(255,255,255,0) 100%)}
+  .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+         background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.18) 11%,rgba(0,0,0,0) 24%,
+                    rgba(0,0,0,0) 76%,rgba(0,0,0,.18) 89%,rgba(0,0,0,.94) 100%)}
+  #scenes{position:absolute;inset:0}
+  .sc{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+
+  .hudtip{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#3c4653;z-index:7}
+  body.pure .hudtip{display:none}
+
+  /* 镜头 1 断言 */
+  .claim{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+         align-items:center;text-align:center;padding:0 9%}
+  .claim .big{font-weight:900;letter-spacing:.01em;line-height:1.24;color:#f2f7ff}
+  .claim .big .line{display:block}
+  .claim .big span{display:inline-block;will-change:transform,opacity}
+  .claim .ul{height:5px;background:linear-gradient(90deg,#4d9fff,#7fc0ff);transform-origin:left center;
+             border-radius:3px;margin-top:18px;transform:scaleX(0)}
+  .claim .sub{color:#9fb2c6;line-height:1.5;margin-top:22px}
+
+  /* 镜头 2 柱状 */
+  .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%}
+  .bars .bt{text-align:center;color:#a9bbcd;letter-spacing:.04em}
+  .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:34px}
+  .bars .col{position:relative;flex:1;max-width:230px;height:100%}
+  .bars .num{position:absolute;left:-30%;right:-30%;bottom:0;text-align:center;font-weight:800;
+             color:#eaf3ff;will-change:transform}
+  .bars .bar{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:4px 4px 0 0;
+             transform-origin:bottom center;transform:scaleY(0);
+             background:linear-gradient(180deg,#5aa6ff,#2f6fd0)}
+  .bars .col.alt .bar{background:linear-gradient(180deg,#ffd479,#e0a028)}
+  .bars .lb{position:absolute;left:-20%;right:-20%;bottom:-46px;color:#8fa1b4;text-align:center;line-height:1.4}
+
+  /* 镜头 3 流程 */
+  .flow{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:0 8%}
+  .flow .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+  .flow.row .wrap{flex-direction:row;align-items:center;justify-content:center;width:100%}
+  .flow .step{display:flex;align-items:center;gap:18px;opacity:0;will-change:transform,opacity}
+  .flow .dot{font-weight:800;display:flex;align-items:center;justify-content:center;
+             border-radius:50%;background:#12203a;border:2px solid #4d9fff;color:#cfe4ff}
+  .flow .txt{color:#eaf2fb;line-height:1.3}
+  .flow .link{background:linear-gradient(180deg,#4d9fff,#4d9fff);transform-origin:top center;transform:scaleY(0)}
+  .flow.row .link{transform-origin:left center;transform:scaleX(0)}
+</style>
+</head>
+<body>
+
+<aside class="panel" id="panel">
+  <div class="ph">
+    <h1>科普动画生成器 · 时间轴内核</h1>
+    <p>所有元素由一条时间轴统一编排。拖时间轴可逐帧回看。<br>
+      <span class="kbd">空格</span> 播放/暂停 <span class="kbd">←→</span> 逐帧 <span class="kbd">H</span> 隐藏面板 <span class="kbd">F</span> 全屏</p>
+  </div>
+
+  <div class="sec">
+    <h2>画幅</h2>
+    <div class="seg" id="segAspect">
+      <button data-v="v" class="on">竖屏 1080×1920</button>
+      <button data-v="h">横屏 1920×1080</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>镜头（每行一条）</h2>
+    <div id="cards"></div>
+    <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
+  </div>
+
+  <div class="sec">
+    <h2>时间轴 <b id="vT" style="color:#8fa6bd;font-weight:500">0 / 0 ms</b></h2>
+    <input type="range" id="sT" min="0" max="1000" step="10" value="0" style="width:100%">
+  </div>
+
+  <div class="sec">
+    <h2>操作</h2>
+    <div class="btns">
+      <button class="pri" id="btnPlay">播放 / 重播</button>
+      <button id="btnPure">隐藏面板 (H)</button>
+      <button id="btnFull">全屏 (F)</button>
+      <button id="btnReset">回到开头</button>
+    </div>
+  </div>
+</aside>
+
+<main class="viewport" id="viewport">
+  <div class="stageWrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <div id="scenes"></div>
+      <div class="hudtip">空格 播放 · ←→ 逐帧 · H 隐藏面板 · F 全屏</div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var LAYOUT = {
+    v:{W:1080,H:1920,big:132,sub:46,barTitle:46,num:74,label:30,dot:96,flowTxt:42,linkW:4,linkH:54,padX:0.08},
+    h:{W:1920,H:1080,big:116,sub:42,barTitle:40,num:64,label:28,dot:84,flowTxt:36,linkW:4,linkH:0,padX:0.1}
+  };
+
+  var S = {
+    aspect:"v",
+    scenes:[
+      {type:"claim", dur:3000, big:"你以为它考算术", sub:"其实考的是你敢不敢放弃"},
+      {type:"bars", dur:3600, title:"同样刷 3000 题，差别在这", items:[{label:"只刷题",value:62},{label:"复盘+刷题",value:86}], unit:"分"},
+      {type:"flow", dur:4200, steps:["打开官网","下载安装包","替换配置"]}
+    ]
+  };
+
+  var T = {t:0, playing:false, last:0, raf:0};
+  var anims = [];      // [{el,at,dur,fn,kind}]
+  var sceneEls = [];   // 场景容器
+  var W=1080,H=1920;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var panel=$("panel"), viewport=$("viewport"), stage=$("stage"), stageWrap=$("stageWrap"),
+      scenesBox=$("scenes"), cards=$("cards"), sT=$("sT"), vT=$("vT");
+
+  /* ---------- 缓动 ---------- */
+  function clamp01(x){ return x<0?0:(x>1?1:x); }
+  function outExpo(x){ return x>=1?1:1-Math.pow(2,-9*x); }
+  function outCubic(x){ return 1-Math.pow(1-x,3); }
+  function inOutCubic(x){ return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+
+  function totalDur(){ return S.scenes.reduce(function(a,s){ return a+s.dur; },0); }
+  function sceneStart(i){ var t=0; for(var k=0;k<i;k++) t+=S.scenes[k].dur; return t; }
+
+  /* ---------- 建场 ---------- */
+  var curSI = 0;
+  function clearAnims(){ anims=[]; }
+  function addAnim(el, at, dur, fn){ anims.push({el:el, at:at, dur:dur, fn:fn, si:curSI}); }
+
+  function buildClaim(el, sc, L){
+    el.className = "sc";
+    var box = document.createElement("div"); box.className="claim";
+    var big = document.createElement("div"); big.className="big";
+
+    var txt = sc.big || "";
+    var chars = Array.prototype.slice.call(txt);
+    var len = chars.length || 1;
+    var avail = L.W * 0.80;
+    var fs = Math.min(L.big, avail / Math.max(5, len) / 1.06);
+    var lines = [txt];
+    if (fs < 76){
+      var half = Math.ceil(len/2);
+      lines = [chars.slice(0,half).join(""), chars.slice(half).join("")];
+      fs = Math.min(L.big, avail / Math.max(4, half) / 1.06);
+    }
+    big.style.fontSize = Math.round(fs) + "px";
+
+    var spans = [];
+    lines.forEach(function(line, li){
+      var ln = document.createElement("div"); ln.className="line";
+      Array.prototype.slice.call(line).forEach(function(ch){
+        var sp = document.createElement("span");
+        sp.textContent = ch === " " ? "\u00a0" : ch;
+        ln.appendChild(sp); spans.push(sp);
+      });
+      big.appendChild(ln);
+    });
+
+    var ul = document.createElement("div"); ul.className="ul";
+    ul.style.width = Math.round(Math.min(L.W*0.5, Math.max(L.W*0.26, fs * 2.2))) + "px";
+
+    var sub = document.createElement("div"); sub.className="sub";
+    sub.style.fontSize = L.sub+"px";
+    sub.textContent = sc.sub || "";
+
+    box.appendChild(big); box.appendChild(ul); box.appendChild(sub);
+    el.appendChild(box);
+
+    spans.forEach(function(sp,i){
+      var at = 60 + i*62;
+      addAnim(sp, at, 340, function(p){
+        var e = outExpo(p);
+        sp.style.opacity = e;
+        sp.style.transform = "translateY("+((1-e)*26).toFixed(1)+"px) scale("+(1.06-0.06*e).toFixed(3)+")";
+      });
+    });
+    addAnim(ul, 120 + spans.length*62 + 80, 320, function(p){
+      ul.style.transform = "scaleX("+outCubic(p).toFixed(3)+")";
+    });
+    addAnim(sub, 140 + spans.length*62 + 300, 420, function(p){
+      var e = outCubic(p);
+      sub.style.opacity = e;
+      sub.style.transform = "translateY("+((1-e)*14).toFixed(1)+"px)";
+    });
+  }
+
+  function buildBars(el, sc, L){
+    el.className="sc";
+    var box=document.createElement("div"); box.className="bars";
+    var t=document.createElement("div"); t.className="bt";
+    t.style.fontSize=L.barTitle+"px"; t.textContent=sc.title||"";
+    box.appendChild(t);
+
+    var A = Math.round(S.aspect==="v" ? H*0.34 : H*0.46);
+    var area=document.createElement("div"); area.className="area";
+    area.style.height=A+"px";
+    var items = (sc.items&&sc.items.length)?sc.items:[{label:"A",value:60},{label:"B",value:80}];
+    var max = 1; items.forEach(function(it){ max=Math.max(max, it.value||0); });
+
+    items.forEach(function(it,i){
+      var col=document.createElement("div"); col.className="col"+(i%2?" alt":"");
+      var bar=document.createElement("div"); bar.className="bar";
+      var num=document.createElement("div"); num.className="num"; num.style.fontSize=L.num+"px";
+      num.textContent="0"+(sc.unit||"");
+      var lb=document.createElement("div"); lb.className="lb";
+      lb.style.fontSize=L.label+"px"; lb.textContent=it.label||"";
+      col.appendChild(bar); col.appendChild(num); col.appendChild(lb);
+      area.appendChild(col);
+
+      var ratio = Math.max(0.02, (it.value||0)/max*0.9);
+      var at = 280 + i*200;
+      addAnim(bar, at, 780, function(p){
+        bar.style.transform = "scaleY("+(outExpo(p)*ratio).toFixed(4)+")";
+      });
+      addAnim(num, at, 780, function(p){
+        var e = outExpo(p);
+        var v = (it.value||0) * outCubic(clamp01(p*1.15));
+        num.textContent = (Math.round(v*10)/10) + (sc.unit||"");
+        num.style.transform = "translateY("+(-(A*ratio*e) - 12).toFixed(1)+"px)";
+        num.style.opacity = e;
+      });
+      addAnim(lb, at+340, 380, function(p){
+        lb.style.opacity = outCubic(p);
+      });
+    });
+    box.appendChild(area);
+    el.appendChild(box);
+
+    addAnim(t, 40, 420, function(p){
+      var e=outCubic(p); t.style.opacity=e; t.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+    });
+  }
+
+  function buildFlow(el, sc, L){
+    el.className="sc";
+    var box=document.createElement("div"); box.className="flow"+(S.aspect==="h"?" row":"");
+    var wrap=document.createElement("div"); wrap.className="wrap";
+    var steps = sc.steps||[];
+    steps.forEach(function(txt,i){
+      var st=document.createElement("div"); st.className="step";
+      var dot=document.createElement("div"); dot.className="dot";
+      dot.style.width=L.dot+"px"; dot.style.height=L.dot+"px";
+      dot.style.fontSize=Math.round(L.dot*0.44)+"px";
+      dot.textContent = String(i+1);
+      var tx=document.createElement("div"); tx.className="txt";
+      tx.style.fontSize=L.flowTxt+"px"; tx.textContent=txt;
+      st.appendChild(dot); st.appendChild(tx);
+      wrap.appendChild(st);
+
+      var at = 120 + i*330;
+      addAnim(st, at, 420, function(p){
+        var e=outExpo(p); st.style.opacity=e;
+        st.style.transform="translateY("+((1-e)*(S.aspect==="h"?0:16)).toFixed(1)+"px) translateX("+((1-e)*(S.aspect==="h"?18:0)).toFixed(1)+"px)";
+      });
+
+      if (i < steps.length-1){
+        var lk=document.createElement("div"); lk.className="link";
+        if (S.aspect==="h"){ lk.style.width=L.linkH||90; lk.style.width="90px"; lk.style.height=L.linkW+"px"; lk.style.margin="0 6px"; }
+        else { lk.style.width=L.linkW+"px"; lk.style.height=L.linkH+"px"; lk.style.marginLeft=Math.round(L.dot/2)+"px"; }
+        wrap.appendChild(lk);
+        addAnim(lk, at+240, 300, function(p){
+          var e=outCubic(p);
+          if (S.aspect==="h") lk.style.transform="scaleX("+e.toFixed(3)+")";
+          else lk.style.transform="scaleY("+e.toFixed(3)+")";
+        });
+      }
+    });
+    box.appendChild(wrap);
+    el.appendChild(box);
+  }
+
+  function build(){
+    clearAnims();
+    scenesBox.innerHTML="";
+    sceneEls=[];
+    var L = LAYOUT[S.aspect];
+    W=L.W; H=L.H;
+    stage.style.width=W+"px"; stage.style.height=H+"px";
+
+    S.scenes.forEach(function(sc,i){
+      curSI = i;
+      var el=document.createElement("div");
+      if (sc.type==="claim") buildClaim(el, sc, L);
+      else if (sc.type==="bars") buildBars(el, sc, L);
+      else buildFlow(el, sc, L);
+      scenesBox.appendChild(el);
+      sceneEls.push(el);
+    });
+
+    sT.max = totalDur();
+    if (T.t > totalDur()) T.t = 0;
+    render();
+    resize();
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render(){
+    var t = T.t;
+    var acc = 0;
+    S.scenes.forEach(function(sc,i){
+      var local = t - acc;
+      var el = sceneEls[i];
+      var visible = local >= 0 && local < sc.dur;
+      // 场景 fade：进入 220ms，退出最后 200ms
+      var so = 0;
+      if (local >= 0 && local <= sc.dur){
+        var fin = clamp01(local/220);
+        var fout = clamp01((sc.dur-local)/200);
+        so = Math.min(outCubic(fin), outCubic(fout));
+      }
+      // 位移：轻微推镜
+      el.style.opacity = so.toFixed(3);
+      var push = (1 - outCubic(clamp01(local/sc.dur))) * 0;
+      el.style.transform = "translateY("+(S.aspect==="v"? push : 0)+"px)";
+      el.style.display = (local < -220 || local > sc.dur+220) ? "none" : "block";
+      acc += sc.dur;
+    });
+
+    // 元素动画（按场景局部时间）
+    var acc2 = 0;
+    S.scenes.forEach(function(sc,i){
+      var local = t - acc2;
+      for (var k=0;k<anims.length;k++){
+        var a = anims[k];
+        if (a.si !== i) continue;
+        var p = clamp01((local - a.at) / a.dur);
+        a.fn(p);
+      }
+      acc2 += sc.dur;
+    });
+
+    vT.textContent = Math.round(t)+" / "+totalDur()+" ms";
+    if (document.activeElement !== sT) sT.value = Math.min(totalDur(), Math.round(t));
+  }
+
+  /* 给每个 anim 记录归属场景 */
+  function tagAnims(){
+    // 重建时按 DOM 归属标注：简单做法是在 build 中按顺序记录
+  }
+
+  /* ---------- 循环 ---------- */
+  function loopFn(ts){
+    if (!T.last) T.last = ts;
+    var dt = ts - T.last; T.last = ts;
+    if (T.playing){
+      T.t += dt;
+      if (T.t >= totalDur()){ T.t = totalDur(); T.playing = false; }
+    }
+    render();
+    T.raf = requestAnimationFrame(loopFn);
+  }
+  function play(){ T.t = 0; T.playing = true; T.last = 0; if(!T.raf) T.raf = requestAnimationFrame(loopFn); }
+
+  /* ---------- 尺寸 ---------- */
+  function resize(){
+    var pure = document.body.classList.contains("pure");
+    var pw = viewport.clientWidth, ph = viewport.clientHeight;
+    var pad = pure ? 0 : 44;
+    var k = Math.max(0.05, Math.min((pw-pad)/W, (ph-pad)/H));
+    stage.style.position="absolute"; stage.style.left="50%"; stage.style.top="50%";
+    stage.style.marginLeft=(-W/2)+"px"; stage.style.marginTop=(-H/2)+"px";
+    stage.style.transform="scale("+k+")"; stage.style.transformOrigin="center center";
+    stageWrap.style.position="relative";
+    stageWrap.style.width=(W*k)+"px"; stageWrap.style.height=(H*k)+"px";
+  }
+
+  /* ---------- 面板 ---------- */
+  var TYPE_NAME={claim:"断言标题",bars:"数据对比",flow:"流程图"};
+
+  function renderCards(){
+    cards.innerHTML="";
+    S.scenes.forEach(function(sc,i){
+      var c=document.createElement("div"); c.className="card";
+      var top=document.createElement("div"); top.className="top";
+      var tn=document.createElement("div"); tn.className="tn";
+      tn.textContent = (i+1)+" · "+TYPE_NAME[sc.type];
+      top.appendChild(tn);
+      ["↑","↓","×"].forEach(function(sym,idx){
+        var b=document.createElement("div"); b.className="mini"; b.textContent=sym;
+        b.onclick=function(){
+          if (sym==="×"){ if(S.scenes.length>1) S.scenes.splice(i,1); }
+          if (sym==="↑" && i>0){ var tmp=S.scenes[i-1]; S.scenes[i-1]=S.scenes[i]; S.scenes[i]=tmp; }
+          if (sym==="↓" && i<S.scenes.length-1){ var tmp2=S.scenes[i+1]; S.scenes[i+1]=S.scenes[i]; S.scenes[i]=tmp2; }
+          renderCards(); build(); save();
+        };
+        top.appendChild(b);
+      });
+      c.appendChild(top);
+
+      var ta=document.createElement("textarea");
+      if (sc.type==="claim") ta.value = (sc.big||"")+"\n"+(sc.sub||"");
+      else if (sc.type==="bars") ta.value = (sc.title||"")+"\n"+ (sc.items||[]).map(function(it){return it.label+" "+it.value;}).join("\n");
+      else ta.value = (sc.steps||[]).join("\n");
+      ta.oninput=function(){ applyText(sc, ta.value); build(); save(); };
+      c.appendChild(ta);
+
+      var row=document.createElement("div"); row.className="row";
+      var sp=document.createElement("span"); sp.textContent="时长";
+      var rg=document.createElement("input"); rg.type="range"; rg.min=1200; rg.max=9000; rg.step=100; rg.value=sc.dur;
+      var sv=document.createElement("b"); sv.textContent=sc.dur+"ms"; sv.style.color="#8fa6bd";
+      rg.oninput=function(){ sc.dur=+this.value; sv.textContent=sc.dur+"ms"; build(); save(); };
+      row.appendChild(sp); row.appendChild(rg); row.appendChild(sv);
+      c.appendChild(row);
+      cards.appendChild(c);
+    });
+  }
+
+  function applyText(sc, text){
+    var lines = text.split("\n").map(function(s){return s.trim();});
+    if (sc.type==="claim"){ sc.big=lines[0]||""; sc.sub=lines[1]||""; }
+    else if (sc.type==="bars"){
+      sc.title=lines[0]||"";
+      sc.items = lines.slice(1).filter(Boolean).map(function(l){
+        var m=l.match(/^(.*?)[\s:：]+(-?\d+(\.\d+)?)\s*$/);
+        if (m) return {label:m[1].trim(), value:parseFloat(m[2])};
+        return {label:l, value:50};
+      });
+      if (!sc.items.length) sc.items=[{label:"A",value:60},{label:"B",value:80}];
+    } else {
+      sc.steps = lines.filter(Boolean);
+    }
+  }
+
+  function save(){ try{ localStorage.setItem("kepu_v1", JSON.stringify(S)); }catch(e){} }
+  function load(){
+    try{
+      var raw=localStorage.getItem("kepu_v1");
+      if (raw){ var o=JSON.parse(raw); if(o && o.scenes && o.scenes.length){ S=o; } }
+    }catch(e){}
+  }
+
+  /* ---------- 事件 ---------- */
+  $("btnAdd").onclick=function(){
+    var types=["claim","bars","flow"];
+    var sc={type:"claim",dur:3000,big:"新的一句断言",sub:"补充一句解释"};
+    if (S.scenes.length%3===1) sc={type:"bars",dur:3600,title:"对比标题",items:[{label:"A",value:60},{label:"B",value:85}],unit:""};
+    if (S.scenes.length%3===2) sc={type:"flow",dur:4200,steps:["第一步","第二步","第三步"]};
+    S.scenes.push(sc); renderCards(); build(); save();
+  };
+
+  $("segAspect").onclick=function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    S.aspect=b.dataset.v;
+    Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle("on", x===b); });
+    build(); save();
+  };
+
+  sT.oninput=function(){ T.t=+this.value; T.playing=false; render(); };
+
+  $("btnPlay").onclick=play;
+  $("btnReset").onclick=function(){ T.t=0; T.playing=false; render(); };
+  $("btnPure").onclick=function(){
+    document.body.classList.toggle("pure");
+    panel.style.display = document.body.classList.contains("pure") ? "none" : "block";
+    resize();
+  };
+  $("btnFull").onclick=function(){
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){});
+    else document.exitFullscreen().catch(function(){});
+  };
+
+  document.addEventListener("keydown", function(e){
+    if (e.target.tagName==="TEXTAREA" || e.target.tagName==="INPUT") return;
+    if (e.code==="Space"){ e.preventDefault(); if (T.t>=totalDur()) play(); else { T.playing=!T.playing; T.last=0; } }
+    else if (e.key==="ArrowRight"){ T.t=Math.min(totalDur(), T.t+40); T.playing=false; render(); }
+    else if (e.key==="ArrowLeft"){ T.t=Math.max(0, T.t-40); T.playing=false; render(); }
+    else if (e.key==="h"||e.key==="H") $("btnPure").click();
+    else if (e.key==="f"||e.key==="F") $("btnFull").click();
+    else if (e.key==="Escape" && document.body.classList.contains("pure")) $("btnPure").click();
+  });
+  window.addEventListener("resize", resize);
+
+  /* ---------- 启动 ---------- */
+  load();
+  renderCards();
+  build();
+  if (!T.raf) T.raf = requestAnimationFrame(loopFn);
+})();
+</script>
+</body>
+</html>
