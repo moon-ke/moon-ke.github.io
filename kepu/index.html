@@ -442,6 +442,19 @@
     border:1px solid rgba(77,159,255,.45);background:rgba(77,159,255,.14);color:#bcd8ff}
   .libbtn:hover{background:rgba(77,159,255,.26)}
 
+
+  .src-row{display:flex;gap:7px;align-items:center}
+  .src-row input{flex:1;min-width:0;background:#0a1017;border:1px solid rgba(255,255,255,.09);border-radius:8px;
+    color:#dbe7f3;padding:8px 11px;font-size:12px;outline:none}
+  .src-row input:focus{border-color:rgba(77,159,255,.5)}
+  .src-row button{white-space:nowrap;cursor:pointer;border-radius:8px;font-size:12px;padding:8px 13px;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:#b9c9d8}
+  .src-row button:hover{background:rgba(255,255,255,.1);color:#e6eef8}
+  .mode{display:flex;align-items:center;gap:6px;font-size:0}
+  .mode i{font-style:normal;font-size:12px;padding:5px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.1);color:#8ba0b5;user-select:none}
+  .mode i.on{background:rgba(77,159,255,.18);border-color:rgba(77,159,255,.55);color:#cfe4ff}
+  .mode .scr-info{margin-left:auto;font-size:11.5px;color:#5f7183}
   /* ========== 口播稿转分镜 ========== */
   .scr-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     width:min(780px,92vw);max-height:88vh;background:linear-gradient(180deg,#111821,#0b1118);
@@ -3902,10 +3915,17 @@
 
   /* ---------- 口播稿 → 自动分镜 ---------- */
   function autoDur(sc){
-    var n=String(sc.text||"").replace(/\s/g,"").length;
+    var txt=String(sc.text||"");
+    var n=txt.replace(/\s/g,"").length;
     var cps=S.cps||4.5;
     var base=/^(image|zoom|mark|split)$/.test(sc.type)?1700:700;
-    var d=base+n*(1000/cps);
+    var rows=txt.split("\n").filter(function(x){ return x.trim(); }).length||1;
+    var d;
+    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars)$/.test(sc.type)){
+      d=800+rows*850+n*25;
+    } else {
+      d=base+n*(1000/cps);
+    }
     return cl(Math.round(d/100)*100,base+600,8600);
   }
   function cutSent(t){
@@ -3973,57 +3993,6 @@
     if (addIn) res.unshift({type:"claim", text:addIn, dur:cl(Math.round((700+addIn.length*(1000/(cps||4.5)))/100)*100,1800,4000), auto:1});
     return res;
   }
-  var scrEl=document.createElement("div");
-  scrEl.className="lib"; scrEl.id="scr";
-  scrEl.innerHTML='<div class="scr-box">'
-    +'<div class="scr-hd"><h3>口播稿 → 自动分镜</h3>'
-    +'<p>把稿子整段粘进来。按句号/问号/感叹号切句，一句一镜，时长按字数自动算（改文案会自动跟着变）。</p>'
-    +'<button class="lib-x" id="scrX">×</button></div>'
-    +'<div class="scr-bd"><textarea id="scrT" placeholder="例：\n90% 的人不是不会，是根本没时间做完。\n第一步，先摸清题型；然后，专项突破；最后，限时套卷。\n86% 的人在第 2 步就放弃了。"></textarea>'
-    +'<div class="scr-bar"><span>语速</span><input id="scrCps" type="number" min="2" max="8" step="0.5" value="4.5"><span>字/秒</span>'
-    +'<label><input type="checkbox" id="scrRep"> 替换现有镜头</label>'
-    +'<span class="scr-info" id="scrInfo">0 句</span></div>'
-    +'<div class="scr-prev" id="scrPrev"></div></div>'
-    +'<div class="scr-ft"><button id="scrGo">生成分镜</button>'
-    +'<button class="ghost" id="scrCancel">取消</button></div></div>';
-  document.body.appendChild(scrEl);
-
-  var scrCache=[];
-  function scrBuild(){
-    var cps=parseFloat($("scrCps").value)||4.5;
-    scrCache=scriptToScenes($("scrT").value, cps);
-    var total=0;
-    scrCache.forEach(function(x){ total+=x.dur; });
-    $("scrInfo").textContent=scrCache.length+" 句 · 预计 "+(total/1000).toFixed(1)+" 秒";
-    $("scrPrev").innerHTML=scrCache.length? scrCache.map(function(x,i){
-      var nm=(TYPES[x.type]&&TYPES[x.type].name)||x.type;
-      var one=x.text.replace(/\n/g," / ");
-      return '<div class="pv" title="'+libEsc(one)+'"><b>'+nm+'</b><span>'+libEsc(one)+'</span><i>'+(x.dur/1000).toFixed(1)+'s</i></div>';
-    }).join("") : '<div style="color:#5b6673;font-size:12px;padding:6px 0">粘一段稿子，这里会实时预览切成几镜</div>';
-  }
-  function openScr(){
-    scrEl.classList.add("on");
-    $("scrT").value=""; $("scrRep").checked=false;
-    S.cps=S.cps||4.5; $("scrCps").value=S.cps;
-    scrBuild(); setTimeout(function(){ try{$("scrT").focus();}catch(e){} },60);
-  }
-  function closeScr(){ scrEl.classList.remove("on"); }
-  $("btnScript").onclick=openScr;
-  $("scrX").onclick=closeScr;
-  $("scrCancel").onclick=closeScr;
-  scrEl.addEventListener("click", function(e){ if (e.target===scrEl) closeScr(); });
-  $("scrT").addEventListener("input", scrBuild);
-  $("scrCps").addEventListener("input", function(){ S.cps=parseFloat(this.value)||4.5; scrBuild(); });
-  $("scrGo").onclick=function(){
-    if (!scrCache.length){ alert("先粘一段口播稿。"); return; }
-    var rep=$("scrRep").checked;
-    if (rep && S.scenes.length && !confirm("会替换掉现有的 "+S.scenes.length+" 个镜头（可按 Ctrl+Z 撤销），继续？")) return;
-    if (rep) S.scenes=scrCache.slice();
-    else S.scenes=S.scenes.concat(scrCache);
-    T.t=0; T.playing=false;
-    renderCards(); build(); commit(); closeScr();
-  };
-
   function toast(msg){
     var t=document.createElement("div");
     t.textContent=msg;
@@ -4035,6 +4004,214 @@
     requestAnimationFrame(function(){ t.style.opacity=1; t.style.transform="translateX(-50%) translateY(-4px)"; });
     setTimeout(function(){ t.style.opacity=0; setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },240); },1700);
   }
+  var scrEl=document.createElement("div");
+  scrEl.className="lib"; scrEl.id="scr";
+  scrEl.innerHTML='<div class="scr-box">'
+    +'<div class="scr-hd"><h3>文章 / 口播稿 → 分镜</h3>'
+    +'<p>贴公众号链接 → 打开文章 → Ctrl+A 全选 Ctrl+C 复制 → 回来点「读剪贴板」；或者直接把正文粘到框里。</p>'
+    +'<button class="lib-x" id="scrX">×</button></div>'
+    +'<div class="scr-bd">'
+    +'<div class="src-row"><input id="scrUrl" placeholder="粘贴公众号文章链接（可选）">'
+    +'<button id="scrOpen">打开文章 ↗</button><button id="scrClip">读剪贴板</button></div>'
+    +'<textarea id="scrT" placeholder="正文 / 口播稿粘到这里。&#10;长文章用「提炼框架」，短口播用「逐句切分」。"></textarea>'
+    +'<div class="scr-bar"><span>语速</span><input id="scrCps" type="number" min="2" max="8" step="0.5" value="4.5"><span>字/秒</span>'
+    +'<span>目标</span><input id="scrSec" type="number" min="15" max="180" step="5" value="60"><span>秒</span>'
+    +'<label><input type="checkbox" id="scrCta" checked> 加结尾引导</label>'
+    +'<label><input type="checkbox" id="scrRep"> 替换现有</label></div>'
+    +'<div class="mode"><i class="on" data-m="sent">逐句切分</i><i data-m="frame">提炼框架</i>'
+    +'<span class="scr-info" id="scrInfo">0 句</span></div>'
+    +'<div class="scr-prev" id="scrPrev"></div></div>'
+    +'<div class="scr-ft"><button id="scrGo">生成分镜</button>'
+    +'<button class="ghost" id="scrCancel">取消</button></div></div>';
+  document.body.appendChild(scrEl);
+
+  var scrCache=[], scrMode="sent";
+  function artHead(l){
+    var t=l.replace(/^[#\s·•\-—]+/,"").replace(/[：:]\s*$/,"").trim();
+    if (!t || t.length>20) return false;
+    if (/[。！？；，,、：:]/.test(t)) return false;
+    if (/^[\d.\s%+\-]+$/.test(t)) return false;
+    if (/^(第[一二三四五]|[一二三四五]、|[0-9]+[.、)）])/.test(t)) return false;
+    return true;
+  }
+  function artScore(t){
+    var v=0;
+    if (/[0-9]+(\.[0-9]+)?\s*(%|％|倍|万|亿|个|分钟|小时|天|秒|题|人|元|公里)/.test(t)) v+=3;
+    else if (/[0-9]/.test(t)) v+=1;
+    if (/(但是|然而|因此|所以|关键|核心|本质|其实|重点|最重要|秘诀|真正|意味着)/.test(t)) v+=3;
+    if (/^(第[一二三四五]|[一二三四五]、|首先|其次|然后|最后)/.test(t)) v+=2;
+    if (/(建议|一定要|记住|注意|别急|不要|必须|一上来)/.test(t)) v+=2;
+    if (/[「」“”]/.test(t)) v+=1;
+    if (t.length>=10 && t.length<=42) v+=2;
+    if (t.length>60) v-=2;
+    return v;
+  }
+  var ART_NOISE=/^(点击|长按|扫码|扫描|关注|回复|免责|版权|原标题|声明|图片来源|编辑|排版|校对|往期|推荐阅读|阅读原文|在看|点赞|分享|广告|温馨提示|小编)/;
+  var ART_UI=/^(点点赞|点分享|点喜欢|不喜欢|分析|视频|小程序|推荐|留言|收藏|听过|知道了|取消|允许|END|写留言|预览时标签不可点|微信扫一扫|轻点两下取消赞|轻点两下取消推荐)$/;
+  var ART_CUT=/^(END|预览时标签不可点|微信扫一扫|点点赞|喜欢此内容|视频号)/;
+  function artIsStep(x){ return /^(第[一二三四五]步?|[一二三四五]、|[0-9]+[.、)）])/.test(x); }
+  function artShort(sec){
+    if (!sec.h) return false;
+    if (sec.items.length>2) return false;
+    var n=0; sec.items.forEach(function(x){ n+=x.length; });
+    return n<=70;
+  }
+  function artSections(lines){
+    var secs=[], cur={h:"", items:[]};
+    lines.forEach(function(l){
+      if (artHead(l)){
+        if (cur.h || cur.items.length) secs.push(cur);
+        cur={h:l.replace(/^[#\s·•\-—]+/,"").replace(/[：:]\s*$/,""), items:[]};
+      } else cur.items.push(l);
+    });
+    if (cur.h || cur.items.length) secs.push(cur);
+    return secs.filter(function(s2){
+      if (s2.h && ART_UI.test(s2.h)) return false;
+      if (s2.items.some(function(x){ return /微信扫一扫|小程序|轻点两下/.test(x); })) return false;
+      return s2.items.some(function(x){ return x.length>=10; });
+    });
+  }
+  window.__artdbg=function(){ return {artHead:artHead, artSections:artSections, artScore:artScore}; };
+  function artClip(t, n){ t=String(t||"").trim(); return t.length>n? t.slice(0,n)+"…" : t; }
+  function articleToScenes(raw, targetSec, withCta){
+    var raw2=String(raw||"").split(/\n+/).map(function(x){ return x.trim(); }).filter(function(x){ return x.length>=2; });
+    var lines=[];
+    for (var ri=0;ri<raw2.length;ri++){
+      var rl=raw2[ri];
+      if (ART_CUT.test(rl)) break;
+      if (ART_NOISE.test(rl) || ART_UI.test(rl)) continue;
+      if (rl.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g,"").length<3) continue;
+      lines.push(rl);
+    }
+    var secs=artSections(lines);
+    if (!secs.length) return [];
+    var res=[];
+    var i=0;
+    while (i<secs.length){
+      var grp=[secs[i]];
+      while (i+grp.length<secs.length && artShort(secs[i+grp.length])) grp.push(secs[i+grp.length]);
+      if (grp.length>=3 && grp.every(artShort)){
+        res.push({type:"list", text:grp.map(function(g){ return artClip(g.h,18); }).join("\n")});
+        i+=grp.length; continue;
+      }
+      var sec=secs[i], items=sec.items;
+      if (sec.h) res.push({type:"claim", text:artClip(sec.h,20)});
+      var stepRows=items.filter(artIsStep);
+      if (stepRows.length>=2 && stepRows.length*2>=items.length){
+        res.push({type:"flow", text:stepRows.slice(0,5).map(function(x){
+          return artClip(x.replace(/^(第[一二三四五]步?|[一二三四五]、|[0-9]+[.、)）])\s*/,"").replace(/[。；]+$/,""),20);
+        }).join("\n")});
+        i++; continue;
+      }
+      var kv=items.filter(function(x){ return /[：:]/.test(x) && x.length<=34; });
+      if (kv.length>=3){
+        res.push({type:"list", text:kv.slice(0,5).map(function(x){ return artClip(x,22); }).join("\n")});
+        i++; continue;
+      }
+      var sents=[];
+      items.forEach(function(p){ cutSent(p).forEach(function(x){ if (x) sents.push(x); }); });
+      if (sents.length){
+        var scored=sents.map(function(sp,k){ return {sp:sp, sc:artScore(sp), k:k}; })
+          .sort(function(x,y){ return y.sc-x.sc; });
+        var take=scored.slice(0,2).sort(function(x,y){ return x.k-y.k; }).map(function(x){ return x.sp; });
+        take.forEach(function(sp){
+          var gt=guessType(sp);
+          if (gt==="num"){
+            var mt=sp.match(/[0-9]+(\.[0-9]+)?\s*(%|％|倍|万|亿|元|块|分钟|小时|天|人|题|个)?/);
+            if (mt){
+              var at=sp.indexOf(mt[0]);
+              var nv=mt[0].replace(/\s+/g,"");
+              var rest=(sp.slice(0,at)+sp.slice(at+mt[0].length)).replace(/^[，,、：:\s]+/,"").replace(/[。！？；]+$/,"").trim();
+              res.push({type:"num", text:nv+(rest?"\n"+artClip(rest,24):"")});
+              return;
+            }
+          }
+          res.push({type:gt, text:artClip(sp.replace(/[。；]+$/,""),46)});
+        });
+      }
+      i++;
+    }
+    if (withCta) res.push({type:"cta", text:"整篇内容在公众号\n回复关键词拿全文\n关注不迷路"});
+    if (res.length>14) res=res.slice(0,14);
+    var out=res.map(function(o){
+      return {type:o.type, text:o.text, dur:cl(Math.max(2400, autoDur(o)), 2400, 8600), auto:1};
+    });
+    var lim=(targetSec||60)*1000*1.3, sum=0;
+    for (var q=0;q<out.length;q++){
+      sum+=out[q].dur;
+      if (sum>lim && q>2 && out[q].type!=="cta"){ out=out.slice(0,q); if (withCta) out.push(res[res.length-1]&&{type:"cta",text:"整篇内容在公众号\n回复关键词拿全文\n关注不迷路",dur:3000,auto:1}); break; }
+    }
+    return out;
+  }
+  function scrBuild(){
+    var cps=parseFloat($("scrCps").value)||4.5;
+    S.cps=cps;
+    var raw=$("scrT").value;
+    scrCache = scrMode==="frame"
+      ? articleToScenes(raw, parseFloat($("scrSec").value)||60, $("scrCta").checked)
+      : scriptToScenes(raw, cps);
+    var total=0;
+    scrCache.forEach(function(x){ total+=x.dur; });
+    $("scrInfo").textContent=scrCache.length+" 镜 · 约 "+(total/1000).toFixed(1)+" 秒";
+    $("scrPrev").innerHTML=scrCache.length? scrCache.map(function(x){
+      var nm=(TYPES[x.type]&&TYPES[x.type].name)||x.type;
+      var one=x.text.replace(/\n/g," / ");
+      return '<div class="pv" title="'+libEsc(one)+'"><b>'+nm+'</b><span>'+libEsc(one)+'</span><i>'+(x.dur/1000).toFixed(1)+'s</i></div>';
+    }).join("") : '<div style="color:#5b6673;font-size:12px;padding:6px 0">'+(scrMode==="frame"?"粘一篇长文，这里会实时显示提炼出的镜头骨架":"粘一段口播稿，这里会实时预览切成几镜")+'</div>';
+  }
+  function openScr(){
+    scrEl.classList.add("on");
+    scrMode="sent";
+    scrEl.querySelectorAll(".mode i").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-m")==="sent"); });
+    $("scrT").value=""; $("scrRep").checked=false;
+    S.cps=S.cps||4.5; $("scrCps").value=S.cps;
+    scrBuild(); setTimeout(function(){ try{$("scrT").focus();}catch(e){} },60);
+  }
+  function closeScr(){ scrEl.classList.remove("on"); }
+  $("btnScript").onclick=openScr;
+  $("scrX").onclick=closeScr;
+  $("scrCancel").onclick=closeScr;
+  scrEl.addEventListener("click", function(e){ if (e.target===scrEl) closeScr(); });
+  $("scrT").addEventListener("input", scrBuild);
+  $("scrCps").addEventListener("input", scrBuild);
+  $("scrSec").addEventListener("input", scrBuild);
+  $("scrCta").addEventListener("change", scrBuild);
+  scrEl.querySelector(".mode").addEventListener("click", function(e){
+    var t=e.target.closest("i[data-m]"); if (!t) return;
+    scrMode=t.getAttribute("data-m");
+    scrEl.querySelectorAll(".mode i").forEach(function(x){ x.classList.toggle("on", x===t); });
+    scrBuild();
+  });
+  $("scrOpen").onclick=function(){
+    var u=$("scrUrl").value.trim();
+    if (!u){ alert("先把文章链接贴进来。"); return; }
+    if (!/^https?:\/\//i.test(u)) u="https://"+u;
+    window.open(u,"_blank");
+    toast("打开后 Ctrl+A 全选、Ctrl+C 复制，回这里点「读剪贴板」");
+  };
+  $("scrClip").onclick=function(){
+    if (!navigator.clipboard || !navigator.clipboard.readText){
+      alert("这个浏览器不让读剪贴板：点一下下面的文本框，直接 Ctrl+V 粘贴。"); return;
+    }
+    navigator.clipboard.readText().then(function(t){
+      if (!t || t.length<20){ alert("剪贴板里没有正文，先把文章内容复制下来。"); return; }
+      $("scrT").value=t; scrBuild();
+      toast("已读入 "+t.length+" 字");
+    }).catch(function(){
+      alert("浏览器拦了读剪贴板（需要 https 且授权）。点一下文本框直接 Ctrl+V 粘贴也一样。");
+    });
+  };
+  $("scrGo").onclick=function(){
+    if (!scrCache.length){ alert("还没有内容，先粘正文或口播稿。"); return; }
+    var rep=$("scrRep").checked;
+    if (rep && S.scenes.length && !confirm("会替换掉现有的 "+S.scenes.length+" 个镜头（可按 Ctrl+Z 撤销），继续？")) return;
+    if (rep) S.scenes=scrCache.slice();
+    else S.scenes=S.scenes.concat(scrCache);
+    T.t=0; T.playing=false;
+    renderCards(); build(); commit(); closeScr();
+    toast("已生成 "+scrCache.length+" 个镜头");
+  };
+
   /* ---------- 清理镜头 ---------- */
   function clnEmpty(sc){
     if (String(sc.text||"").trim()) return false;
