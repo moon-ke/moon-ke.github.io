@@ -5932,6 +5932,24 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     build(); commit();
   };
 
+  /* ---------- 安全上下文：http 下浏览器禁用 WebCodecs 与录屏 ---------- */
+  function safeCtx(){ return !!window.isSecureContext; }
+
+  (function(){
+    if (safeCtx()){ try{ sessionStorage.removeItem("kepu_https_try"); }catch(e){} return; }
+    var httpsUrl="https://"+location.host+location.pathname+location.search;
+    var bar=document.createElement("div");
+    bar.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#3a2600;border-bottom:1px solid #6b4a00;color:#ffd479;font-size:12.5px;padding:9px 12px;text-align:center;font-family:var(--font);line-height:1.7";
+    bar.innerHTML='当前用 http 打开，浏览器会禁用网页编码和录屏（导出失败的真正原因）'
+      +'<a href="'+httpsUrl+'" style="color:#8fd0ff;font-weight:700;margin-left:8px;text-decoration:underline">→ 换 https 打开</a>';
+    if (document.body) document.body.appendChild(bar);
+    var tried=false; try{ tried=sessionStorage.getItem("kepu_https_try")==="1"; }catch(e){}
+    if (!tried){
+      try{ sessionStorage.setItem("kepu_https_try","1"); }catch(e){}
+      setTimeout(function(){ location.replace(httpsUrl); }, 1000);
+    }
+  })();
+
   /* ---------- 离线导出 MP4（逐帧渲染 + WebCodecs 编码） ---------- */
   var MP4_OK = (typeof VideoEncoder!=="undefined") && (typeof Mp4Muxer!=="undefined") && (typeof htmlToImage!=="undefined");
 
@@ -5953,7 +5971,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   async function exportMp4(){
-    if (!MP4_OK){ toast("这个浏览器不支持离线编码，请用「录制导出视频」"); return; }
+    if (!MP4_OK){
+      if (!safeCtx()){
+        toast("当前是 http 打开，浏览器禁用了网页编码器。把地址换成 https://" + location.host + location.pathname + " 再点一次");
+      } else {
+        toast("这个浏览器缺 " + (typeof VideoEncoder==="undefined" ? "WebCodecs 编码器" : (typeof Mp4Muxer==="undefined" ? "mp4-muxer 库" : "html-to-image 库")) + "，请用新版 Chrome / Edge 打开本页");
+      }
+      return;
+    }
     var cands=["avc1.4d002a","avc1.42002a","avc1.640028","avc1.42001f"];
     var codec="";
     for (var ci=0;ci<cands.length;ci++){
@@ -6034,7 +6059,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     toast("已导出 "+(blob.size/1048576).toFixed(1)+" MB · "+frames+" 帧");
   }
 
-  if ($("btnMp4")) $("btnMp4").onclick=function(){ exportMp4(); };
+  (function(){
+    var b=$("btnMp4"); if (!b) return;
+    b.onclick=function(){ exportMp4(); };
+    if (MP4_OK) return;
+    b.textContent="⤓ 离线导出需用 https 打开";
+    b.style.background="#1b232c"; b.style.color="#7d8b99"; b.style.cursor="not-allowed";
+  })();
 
   /* ---------- 纯净放映（不支持页面录制时的替代） ---------- */
   var showTip=$("showTip"), showTimer=0, showing=false;
