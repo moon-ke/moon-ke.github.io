@@ -85,7 +85,7 @@
   .claim .sub{color:#9fb2c6;line-height:1.5;margin-top:22px}
 
   /* 2 柱状 */
-  .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%}
+  .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8% 7.5%}
   .bars .bt{text-align:center;color:#a9bbcd;letter-spacing:.04em}
   .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:96px}
   .bars .col{position:relative;flex:1;max-width:230px;height:100%}
@@ -93,7 +93,7 @@
     font-weight:800;color:#eaf3ff;line-height:1;white-space:nowrap}
   .bars .bar{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:4px 4px 0 0;transform-origin:bottom center;transform:scaleY(0);background:linear-gradient(180deg,#5aa6ff,#2f6fd0)}
   .bars .col.alt .bar{background:linear-gradient(180deg,#ffd479,#e0a028)}
-  .bars .lb{position:absolute;left:-25%;right:-25%;bottom:-52px;color:#a9bccd;text-align:center;line-height:1.4}
+  .bars .lb{position:absolute;left:-30%;right:-30%;bottom:-88px;color:#c2d2e2;text-align:center;line-height:1.3;font-weight:500}
 
   /* 3 流程 */
   .flow{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:0 8%}
@@ -503,7 +503,7 @@
       var nm=document.createElement("div"); nm.className="bnum";
       nm.style.fontSize=Math.round(L2.W*F*0.068)+"px"; nm.textContent="0";
       var lb=document.createElement("div"); lb.className="lb";
-      lb.style.fontSize=Math.round(L2.W*F*0.028)+"px"; lb.innerHTML=rich(it.label);
+      lb.style.fontSize=Math.round(L2.W*F*0.034)+"px"; lb.innerHTML=rich(it.label);
       col.appendChild(bar); col.appendChild(nm); col.appendChild(lb); area.appendChild(col);
 
       var ratio=Math.max(0.02,(it.value||0)/max*0.9), at=280+i*200;
