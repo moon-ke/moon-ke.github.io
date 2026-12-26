@@ -1497,6 +1497,80 @@
     cta:{name:"结尾引导", img:true, lines:["三步装好，今天就能用","完整安装包放在评论区","回复「安装包」自动发"], build:buildCta},
     free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
   };
+
+  /* ---------- 各镜头示例库（点「填入示例」循环切换） ---------- */
+  var SAMPLES = {
+    claim:[
+      "你以为它考算术\n其实考的是你敢不敢放弃",
+      "90% 的人不是不会\n是根本没时间做完",
+      "刷题量决定下限\n复盘决定上限"
+    ],
+    bars:[
+      "同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86",
+      "每天学习时长（小时）\n只听课 2.1\n听课+做题 3.8\n做题+复盘 4.6"
+    ],
+    flow:[
+      "打开官网\n下载安装包\n替换配置",
+      "看招聘公告\n筛出可报岗位\n对照条件自查\n报名缴费"
+    ],
+    image:[
+      "同一道题，两种写法",
+      "左边是真题，右边是它变了个马甲"
+    ],
+    zoom:[
+      "这里最关键",
+      "注意这个参数有没有勾上"
+    ],
+    list:[
+      "先看官方文档\n再动手改配置\n最后留一份备份",
+      "先做题再对答案\n错题当天过一遍\n周末统一复盘"
+    ],
+    timeline:[
+      "2023 开始做这件事\n2024 有了第一个结果\n2025 扩展到全站",
+      "1 月 定下计划\n3 月 第一轮刷完\n6 月 模考进面线"
+    ],
+    fml:[
+      "第一行结论\n第二行推导 【关键项】\n第三行收口",
+      "总分 = 行测 × 0.55 + 申论 × 0.45\n行测 71 → 【39.05】\n申论 66 → 【29.7】\n合计 68.75 分"
+    ],
+    num:[
+      "86%\n的人在第 2 步就放弃了",
+      "3 倍\n复盘者的上岸概率"
+    ],
+    quote:[
+      "真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元",
+      "所有看起来的幸运\n都是准备好了的必然\n—— 佚名"
+    ],
+    stat:[
+      "三个月的复盘结果\n86% 坚持复盘的人\n62 平均提分\n3倍 上岸概率",
+      "一套流程省下的时间\n40min 每天\n20h 每月\n240h 每年"
+    ],
+    cmp:[
+      "两种复习方式\n只看视频教程 | 动手改一遍配置\n记住结论 | 记住推理过程\n三天就忘 | 三年不忘",
+      "正版 vs 破解版\n要花钱但能长期用 | 免费但随时崩\n官方更新推送 | 卡在旧版本\n出问题有客服 | 出问题只能重装"
+    ],
+    line:[
+      "每周模考分数\n第1周 58\n第2周 63\n第3周 71\n第4周 78\n第5周 86",
+      "每天刷题量（道）\n周一 40\n周二 55\n周三 48\n周四 70\n周五 62"
+    ],
+    pie:[
+      "时间都花在哪了\n刷题 42\n看课 23\n复盘 20\n焦虑 15",
+      "上岸的人怎么分配\n真题 45\n错题 30\n背诵 25"
+    ],
+    tbl:[
+      "科目 | 上次 | 这次\n行测 | 62 | 71\n申论 | 58 | 66",
+      "软件 | 体积 | 免费\nPhotoshop | 3.2G | 否\nGIMP | 280M | 是"
+    ],
+    icon:[
+      "\ud83d\udda5 打开官网下载\n\u2699 改好配置文件\n\ud83d\udd01 重启后生效\n\u2705 完成",
+      "\ud83d\udcda 教材过一遍\n\ud83d\udcdd 真题刷两轮\n\ud83d\udcca 模考找手感\n\ud83c\udfaf 上岸"
+    ],
+    cta:[
+      "三步装好，今天就能用\n完整安装包放在评论区\n回复「安装包」自动发",
+      "关注不迷路\n每天一个实用工具\n评论区告诉我你想看什么"
+    ]
+  };
+
   var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","quote","stat","cmp","line","pie","tbl","icon","cta","free"];
 
   /* ---------- 构建 ---------- */
@@ -1803,6 +1877,26 @@
                        (sc.type==="cta")?"第一行主标题，第二行副标题，第三行按钮文案":"每行一条";
       ta.oninput=function(){ sc.text=this.value; build(); commit(); };
       c.appendChild(ta);
+
+      if (SAMPLES[sc.type] && SAMPLES[sc.type].length){
+        var list=SAMPLES[sc.type];
+        var smpBar=document.createElement("div"); smpBar.className="pick";
+        var smpBtn=document.createElement("button");
+        var curIx=(sc.sampleIx||0)%list.length;
+        smpBtn.innerHTML='填入示例 <span style="color:#6f7f90">'+(curIx+1)+'/'+list.length+'</span>';
+        smpBtn.onclick=function(ev){
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          var ix2=(sc.sampleIx||0)%list.length;
+          if (list[ix2]===sc.text) ix2=(ix2+1)%list.length;
+          var txt=list[ix2];
+          var now=(sc.text||"").trim();
+          if (now && list.indexOf(sc.text)<0 && !confirm("会用示例覆盖当前文字，覆盖后可按 Ctrl+Z 撤销。继续？")) return;
+          sc.text=txt; sc.sampleIx=(ix2+1)%list.length;
+          renderCards(); build(); commit();
+        };
+        smpBar.appendChild(smpBtn); c.appendChild(smpBar);
+      }
+
 
       /* ---- 通用样式：主色 + 背景 ---- */
       (function(){
