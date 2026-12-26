@@ -419,6 +419,24 @@
   .fgw .fg-cell{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.11);border-radius:.34em;background:rgba(255,255,255,.032);color:#dceaf7;font-weight:900;line-height:1}
   .fgw .fg-cell.ans{border-color:#f0c45c;background:rgba(240,196,92,.14);color:#f0c45c;box-shadow:0 0 1.1em rgba(240,196,92,.28)}
   .fgw .fg-note{color:#93a3b4;text-align:center;line-height:1.7}
+  .pipbox{position:absolute;z-index:6;overflow:hidden;border-radius:.5em;border:1px solid rgba(255,255,255,.17);background:rgba(9,13,19,.62);box-shadow:0 .4em 1.6em rgba(0,0,0,.55);transform-origin:var(--po,50% 50%)}
+  .pipbox.tl{left:3.2%;top:3.2%;--po:0 0}
+  .pipbox.tr{right:3.2%;top:3.2%;--po:100% 0}
+  .pipbox.bl{left:3.2%;bottom:6.5%;--po:0 100%}
+  .pipbox.br{right:3.2%;bottom:6.5%;--po:100% 100%}
+  .pipbox .pipin{position:absolute;left:0;top:0;transform-origin:top left}
+  .svw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6.5%;gap:.55em;font-size:10px}
+  .svw .sv-q{border-left:.2em solid var(--ac);padding:.55em 0 .55em 1em;color:#dbe9f8;font-weight:800;line-height:1.6;background:linear-gradient(90deg,rgba(77,159,255,.10),rgba(77,159,255,0));margin-bottom:.35em}
+  .svw .sv-step{position:relative;display:flex;align-items:flex-start;gap:.8em;padding:.48em .8em;border-radius:.55em;color:#8496a8;line-height:1.68;font-weight:600;opacity:0}
+  .svw .sv-step.show{opacity:.42}
+  .svw .sv-step.on{opacity:1;color:#eef5fd;background:rgba(77,159,255,.13);box-shadow:inset 0 0 0 1px rgba(77,159,255,.34)}
+  .svw .sv-step.done{opacity:.74;color:#9fb2c4}
+  .svw .sv-step .sv-no{flex:0 0 auto;width:1.75em;height:1.75em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72em;background:rgba(255,255,255,.07);color:#8ea3b8;border:1px solid rgba(255,255,255,.13)}
+  .svw .sv-step.on .sv-no{background:var(--ac);color:#06121f;border-color:var(--ac);box-shadow:0 0 .6em rgba(77,159,255,.5)}
+  .svw .sv-step.done .sv-no{background:rgba(74,222,128,.18);color:#4ade80;border-color:rgba(74,222,128,.45)}
+  .xw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;font-size:10px}
+  .xw .x-ttl{color:#eaf2fb;font-weight:900;text-align:center}
+  .xw .x-note{color:#9fb0c0;text-align:center;max-width:86%;line-height:1.7}
 
   /* ========== 27 进度条 / 28 星级 / 29 选择 / 30 步骤条 ========== */
   .str{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:2.4%}
@@ -6470,6 +6488,203 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     el.appendChild(box);
   }
 
+  /* ============ 57 解题板 ============ */
+  function buildSolve(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var q=rows[0]||"", steps=rows.slice(1);
+    if (!steps.length && q){ steps=[q]; q=""; }
+    var box=document.createElement("div"); box.className="svw";
+    box.style.fontSize=Math.round(L2.W*0.037*F)+"px";
+    if (q){
+      var qe=document.createElement("div"); qe.className="sv-q";
+      qe.style.fontSize=Math.round(L2.W*0.033*F)+"px";
+      qe.innerHTML=rich(q); box.appendChild(qe);
+      qe.style.opacity="0";
+      addAnim(qe, 0, 440, function(p){
+        var e=outExpo(p); qe.style.opacity=e;
+        qe.style.transform="translateX("+((1-e)*-12).toFixed(1)+"px)";
+      });
+    }
+    var avail=Math.max(900, sc.dur-800);
+    var step=Math.round(avail/Math.max(1,steps.length));
+    if (sc.stepMs) step=Math.min(step, sc.stepMs);
+    step=Math.max(360, step);
+    steps.forEach(function(st,i){
+      var d=document.createElement("div"); d.className="sv-step";
+      var no=document.createElement("div"); no.className="sv-no"; no.textContent=(i+1);
+      var tx=document.createElement("div"); tx.style.flex="1 1 auto"; tx.innerHTML=rich(st);
+      d.appendChild(no); d.appendChild(tx); box.appendChild(d);
+      var at=160+i*step;
+      addAnim(d, at, 420, function(p){
+        var e=outExpo(p);
+        d.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)";
+        if (e>0.02) d.classList.add("show");
+      });
+      addAnim(d, at+70, 1, function(){
+        if (!d.classList.contains("done")) d.classList.add("on");
+      });
+      addAnim(d, at+step-90, 1, function(){
+        if (d.classList.contains("on")){
+          d.classList.remove("on"); d.classList.add("done"); no.textContent="✓";
+        }
+      });
+    });
+    el.appendChild(box);
+  }
+
+  /* ============ 58 几何变换 ============ */
+  function buildXform(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"", note=rows[1]||"";
+    var mode=sc.mode||"move";
+    var ac=accentOf(sc);
+    var box=document.createElement("div"); box.className="xw";
+    if (ttl){
+      var t=document.createElement("div"); t.className="x-ttl";
+      t.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var S=Math.round(Math.min(L2.W*0.94, L2.H*0.52)*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 620",width:S,height:Math.round(S*0.62)});
+    svg.setAttribute("class","geo-svg");
+    var base=[[295,110],[295,400],[465,400]];
+    var dd=base.map(function(pp,i){ return (i?"L":"M")+pp[0]+" "+pp[1]; }).join(" ")+"Z";
+    var gh=sv("path",{d:dd,stroke:"rgba(160,190,215,.75)"});
+    gh.setAttribute("class","geo-hide"); svg.appendChild(gh);
+    drawIn(gh, 700, 80, 620);
+    var live=sv("path",{d:dd,stroke:ac});
+    live.setAttribute("class","geo-fig"); svg.appendChild(live);
+    live.style.opacity="0";
+    addAnim(live, 520, 200, function(p){ live.style.opacity=p; });
+    var dotAt=function(x,y,r){
+      var c=sv("circle",{cx:x,cy:y,r:r||7,fill:ac,stroke:ac});
+      c.setAttribute("class","geo-dot"); svg.appendChild(c);
+      c.style.opacity="0";
+      addAnim(c, 700, 260, function(p){ c.style.opacity=p; });
+    };
+    base.forEach(function(pp){ dotAt(pp[0],pp[1]); });
+    var DUR=Math.max(900, Math.min(1600, sc.dur-1100));
+    addAnim(live, 560, DUR, function(p){
+      var e=inOutCubic(p), tf="";
+      if (mode==="move") tf="translate("+(410*e).toFixed(1)+","+(95*e).toFixed(1)+")";
+      else if (mode==="rot") tf="translate(295,400) rotate("+(-90*e).toFixed(2)+") translate(-295,-400)";
+      else if (mode==="flip") tf="translate("+(590*e).toFixed(1)+",0) scale("+(1-2*e).toFixed(4)+",1)";
+      else if (mode==="sym") tf="translate(0,"+(715*e).toFixed(1)+") scale(1,"+(1-2*e).toFixed(4)+")";
+      else if (mode==="rot180") tf="translate(295,400) rotate("+(180*e).toFixed(2)+") translate(-295,-400)";
+      live.setAttribute("transform", tf||"");
+    });
+    if (sc.tipTxt){
+      var tip=sv("text",{x:500,y:62,"font-size":38,"text-anchor":"middle","dominant-baseline":"middle",fill:"#ffd479"});
+      tip.setAttribute("class","geo-mt");
+      tip.textContent=sc.tipTxt;
+      svg.appendChild(tip);
+      tip.style.opacity="0";
+      addAnim(tip, 900+DUR*0.4, 460, function(p){
+        var e=outExpo(p); tip.style.opacity=e;
+        tip.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)";
+      });
+    }
+    box.appendChild(svg);
+    if (note){
+      var ne=document.createElement("div"); ne.className="x-note";
+      ne.style.fontSize=Math.round(L2.W*0.028*F)+"px";
+      ne.innerHTML=rich(note); box.appendChild(ne);
+    }
+    el.appendChild(box);
+  }
+
+  /* ============ 59 动点 ============ */
+  function buildParam(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"", expr=rows[1]||"y=x^2";
+    var f=mkFn(expr), ac=accentOf(sc);
+    var rng=cl(sc.rng==null?4:sc.rng, 1, 12);
+    var box=document.createElement("div"); box.className="geo-wrap";
+    if (ttl){
+      var t=document.createElement("div"); t.className="geo-ttl";
+      t.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var S=Math.round(Math.min(L2.W*0.90, L2.H*0.54)*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 700",width:S,height:Math.round(S*0.70)});
+    svg.setAttribute("class","geo-svg");
+    svg.style.overflow="hidden";
+    var N=300, pts=[], i;
+    for (i=0;i<=N;i++){ var x=-rng+2*rng*i/N; pts.push([x, f?f(x):NaN]); }
+    var ys=[];
+    pts.forEach(function(pp){ if (isFinite(pp[1])) ys.push(pp[1]); });
+    var ymin=-rng, ymax=rng;
+    if (ys.length){ ymin=Math.min.apply(null,ys); ymax=Math.max.apply(null,ys); }
+    var span=(ymax-ymin)||2; ymin-=span*0.14; ymax+=span*0.14;
+    var cap=rng*3.2;
+    if (ymin<-cap) ymin=-cap;
+    if (ymax>cap) ymax=cap;
+    function X(x){ return (x+rng)/(2*rng)*1000; }
+    function Y(y){ return 700-(y-ymin)/((ymax-ymin)||1)*700; }
+    var step=rng<=6?1:2;
+    if (sc.grid!==0){
+      for (var gx=-Math.floor(rng); gx<=Math.floor(rng); gx+=step){
+        var lx=sv("line",{x1:X(gx),y1:0,x2:X(gx),y2:700});
+        lx.setAttribute("class","geo-gr"); svg.appendChild(lx);
+      }
+    }
+    var axY=Y(0), axX=X(0);
+    var xa=sv("line",{x1:0,y1:axY,x2:1000,y2:axY});
+    xa.setAttribute("class","geo-ax"); svg.appendChild(xa);
+    var ya=sv("line",{x1:axX,y1:0,x2:axX,y2:700});
+    ya.setAttribute("class","geo-ax"); svg.appendChild(ya);
+    var segs=[], cur=[];
+    pts.forEach(function(pp){
+      if (isFinite(pp[1]) && pp[1]>=ymin && pp[1]<=ymax) cur.push(pp);
+      else { if (cur.length>1) segs.push(cur); cur=[]; }
+    });
+    if (cur.length>1) segs.push(cur);
+    var cg=sv("g",{});
+    segs.forEach(function(seg){
+      var d=seg.map(function(pp,j){ return (j?"L":"M")+X(pp[0])+" "+Y(pp[1]); }).join(" ");
+      var pp2=sv("path",{d:d,stroke:ac});
+      pp2.setAttribute("class","geo-curve"); cg.appendChild(pp2);
+    });
+    svg.appendChild(cg);
+    cg.style.clipPath="inset(0 100% 0 0)";
+    addAnim(cg, 500, 700, function(p){ cg.style.clipPath="inset(0 "+(100*(1-outExpo(p))).toFixed(1)+"% 0 0)"; });
+    var vy0=f?f(0):0;
+    if (!isFinite(vy0)) vy0=0;
+    var gd=sv("line",{x1:X(0),y1:Y(vy0),x2:X(0),y2:axY});
+    gd.setAttribute("class","geo-aux"); svg.appendChild(gd);
+    var dot=sv("circle",{cx:X(0),cy:Y(vy0),r:11,fill:"#ffd479",stroke:"#ffd479"});
+    dot.setAttribute("class","geo-dot"); svg.appendChild(dot);
+    var lb=sv("text",{x:X(0)+20,y:Y(vy0)-30,"font-size":30,"text-anchor":"start",fill:"#ffd479"});
+    lb.setAttribute("class","geo-mt");
+    lb.textContent="(0, 0)"; svg.appendChild(lb);
+    svg.appendChild(lb);
+    var t0=800, t1=Math.max(t0+700, sc.dur-500);
+    addAnim(dot, t0, Math.max(500,t1-t0), function(p){
+      var xv=-rng*0.92+1.84*rng*p;
+      var yv=f?f(xv):0;
+      if (!isFinite(yv)) yv=0;
+      var cx=X(xv), cy=Y(Math.max(ymin,Math.min(ymax,yv)));
+      dot.setAttribute("cx",cx.toFixed(1));
+      dot.setAttribute("cy",cy.toFixed(1));
+      gd.setAttribute("x1",cx.toFixed(1)); gd.setAttribute("x2",cx.toFixed(1));
+      gd.setAttribute("y1",cy.toFixed(1)); gd.setAttribute("y2",axY.toFixed(1));
+      var rgt=cx>680;
+      lb.setAttribute("x",(rgt?cx-24:cx+24).toFixed(1));
+      lb.setAttribute("y",(cy-34).toFixed(1));
+      lb.setAttribute("text-anchor",rgt?"end":"start");
+      lb.textContent="("+(Math.round(xv*100)/100)+", "+(Math.round(yv*100)/100)+")";
+    });
+    box.appendChild(svg);
+    if (sc.note){
+      var ne=document.createElement("div"); ne.className="geo-note";
+      ne.style.fontSize=Math.round(L2.W*0.028*F)+"px";
+      ne.innerHTML=rich(sc.note); box.appendChild(ne);
+    }
+    el.appendChild(box);
+  }
+
   /* ---------- 28 星级评分 ---------- */
   var STAR_D="M12 2.2l2.95 6.15 6.75.92-4.9 4.72 1.2 6.72L12 17.5l-6 3.21 1.2-6.72-4.9-4.72 6.75-.92z";
   function starEl(px, fill, ac){
@@ -7187,6 +7402,9 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     proof:{name:"证明链", lines:["已知：△ABC 中 AB = AC","求证：∠B = ∠C","作底边中线 AD"], build:buildProof},
     sim:{name:"相似 / 全等", lines:["两个三角形相似","对应边成比例"], build:buildSim},
     figr:{name:"图形推理", lines:["找规律，下一格是什么","○ △ □","△ □ ○","□ ○ *△"], build:buildFigr},
+    solve:{name:"解题板", lines:["求 x² − 5x + 6 = 0 的解","先看能不能因式分解","x² − 5x + 6 = (x−2)(x−3)","所以 x = 2 或 x = 3"], build:buildSolve},
+    xform:{name:"几何变换", lines:["平移","形状、大小都不变，只是位置变了"], build:buildXform},
+    param:{name:"动点轨迹", lines:["动点在抛物线上滑动","y=x^2"], build:buildParam},
     free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
   };
 
@@ -7401,6 +7619,19 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       "找规律，下一格是什么\n○ △ □\n△ □ ○\n□ ○ *△",
       "数一数封闭区域有几个\n○ 1\n△ 1\n□ 1\n日 *2"
     ],
+    solve:[
+      "求 x² − 5x + 6 = 0 的解\n先看能不能因式分解\nx² − 5x + 6 = (x−2)(x−3)\n所以 x = 2 或 x = 3",
+      "行测数量关系：甲乙合作 6 天完成\n设总量为 1\n甲每天 1/10，乙每天 1/15\n合起来 1/6，所以 6 天"
+    ],
+    xform:[
+      "平移\n形状、大小都不变，只是位置变了",
+      "旋转 90°\n绕顶点转过去，对应边角度相等",
+      "翻折\n沿某条直线翻过去，对应点到轴距离相等"
+    ],
+    param:[
+      "动点在抛物线上滑动\ny=x^2",
+      "动点在正弦曲线上运动\ny=sin(x)"
+    ],
     plans:[
       "基础版 | 0 | 3 个常用功能 | 社区支持\n专业版 | 99 | 全部功能 | 优先答疑\n旗舰版 | 199 | 一对一陪跑 | 资料全送",
       "自己学 | 0 | 全靠自律 | 容易半途\n跟练营 | 299 | 每日打卡 | 有人催"
@@ -7411,7 +7642,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","geo","func","solid","proof","sim","figr","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","geo","func","solid","proof","sim","figr","solve","xform","param","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -7473,6 +7704,43 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       mov.appendChild(lay);
       var tk=TYPES[sc.type]||TYPES.claim;
       tk.build(lay, sc, l2);
+      if (sc.pip && i>0 && S.scenes[i-1]){
+        try{
+          var pv=S.scenes[i-1];
+          var pk=cl(sc.pipS||0.22, 0.12, 0.46);
+          var pbox=document.createElement("div");
+          var pk2=(sc.pip==="tl"||sc.pip==="tr"||sc.pip==="bl"||sc.pip==="br")?sc.pip:"tr";
+          pbox.className="pipbox "+pk2;
+          pbox.style.width=(l2.W*pk).toFixed(1)+"px";
+          pbox.style.height=(l2.H*pk).toFixed(1)+"px";
+          var pin=document.createElement("div"); pin.className="pipin";
+          pin.style.width=l2.W+"px"; pin.style.height=l2.H+"px";
+          var n0=anims.length;
+          try{ (TYPES[pv.type]||TYPES.claim).build(pin, pv, l2); }catch(e){}
+          anims.length=n0;
+          var kids=pin.querySelectorAll("*");
+          for (var zi=0;zi<kids.length;zi++){
+            if (kids[zi].style){
+              kids[zi].style.opacity="";
+              kids[zi].style.transform="";
+              kids[zi].style.clipPath="";
+            }
+          }
+          var pz=pk*(sc.pipZ||1.35);
+          pin.style.transformOrigin="50% 50%";
+          pin.style.transform="translate(-50%,-50%) scale("+pz+")";
+          pin.style.left="50%"; pin.style.top="50%";
+          pbox.appendChild(pin);
+          el.appendChild(pbox);
+          pbox.style.opacity="0";
+          pbox.style.transform="scale(.45)";
+          addAnim(pbox, 120, 560, function(pp){
+            var ee=outExpo(pp);
+            pbox.style.opacity=ee;
+            pbox.style.transform="scale("+(0.45+0.55*ee).toFixed(3)+")";
+          });
+        }catch(e){}
+      }
       var edg=null;
       if (sc.tr==="wipe"||sc.tr==="iris"){
         edg=document.createElement("div"); edg.className="tr-edge "+sc.tr;
@@ -7549,6 +7817,17 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           else if (sc.mov==="left") mox-=W*0.038*eM;
           else if (sc.mov==="right") mox+=W*0.038*eM;
           else if (sc.mov==="rot") mrot+=1.6*eM;
+        }
+        if (sc.exit && local>=0){
+          var ED=Math.min(560, sc.dur*0.36);
+          var eX=inOutCubic(clamp01((local-(sc.dur-ED))/ED));
+          if (eX>0.001){
+            var kx=(sc.exit==="tl"||sc.exit==="bl")?-1:1;
+            var ky=(sc.exit==="tl"||sc.exit==="tr")?-1:1;
+            mox+=kx*W*0.38*eX;
+            moy+=ky*H*0.34*eX;
+            msz*=1-0.82*eX;
+          }
         }
         var mT="";
         if (mox||moy) mT+="translate("+mox.toFixed(1)+"px,"+moy.toFixed(1)+"px) ";
@@ -8239,21 +8518,23 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         c.appendChild(tip2);
       }
 
-      if (sc.type==="geo" || sc.type==="func" || sc.type==="solid" || sc.type==="sim" || sc.type==="figr" || sc.type==="proof"){
+      if (sc.type==="geo" || sc.type==="func" || sc.type==="solid" || sc.type==="sim" || sc.type==="figr" || sc.type==="proof" || sc.type==="solve" || sc.type==="xform" || sc.type==="param"){
         var gRow=document.createElement("div"); gRow.className="row"; gRow.style.cssText="display:flex;align-items:center;gap:6px;margin:2px 0 4px";
-        var gLab=document.createElement("span"); gLab.textContent="图形";
+        var gLab=document.createElement("span"); gLab.textContent=(sc.type==="xform"?"变换":"图形");
         var gSelEl=document.createElement("select");
         gSelEl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
         var gOpts=[];
         if (sc.type==="geo") gOpts=[["tri","三角形"],["rt","直角三角形"],["rect","矩形"],["circle","圆"],["poly","正多边形"]];
         else if (sc.type==="solid") gOpts=[["cube","正方体"],["box","长方体"],["cyl","圆柱"],["cone","圆锥"],["ball","球"]];
+        else if (sc.type==="xform") gOpts=[["move","平移"],["rot","旋转 90°"],["rot180","旋转 180°"],["flip","翻折"],["sym","轴对称"]];
         if (gOpts.length){
           gOpts.forEach(function(o){
             var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
-            if ((sc.shape||gOpts[0][0])===o[0]) op.selected=true;
+            var gKey=(sc.type==="xform")?"mode":"shape";
+            if ((sc[gKey]||gOpts[0][0])===o[0]) op.selected=true;
             gSelEl.appendChild(op);
           });
-          gSelEl.onchange=function(){ sc.shape=this.value; renderCards(); build(); commit(); };
+          gSelEl.onchange=function(){ var k2=(sc.type==="xform")?"mode":"shape"; sc[k2]=this.value; renderCards(); build(); commit(); };
           gRow.appendChild(gLab); gRow.appendChild(gSelEl); c.appendChild(gRow);
         }
         if (sc.type==="geo" && (sc.shape||"tri")==="poly"){
@@ -8273,6 +8554,13 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         if (sc.type==="figr"){
           addRng("每行格数", 2, 5, 1, sc.cols||3, function(v){ sc.cols=v; }, function(v){ return v+" 格"; });
         }
+        if (sc.type==="solve"){
+          addRng("每步时长", 400, 3000, 100, sc.stepMs||1200, function(v){ sc.stepMs=v; }, function(v){ return v+"ms"; });
+        }
+        if (sc.type==="param"){
+          addRng("x 范围", 1, 12, 1, sc.rng==null?4:sc.rng, function(v){ sc.rng=v; }, function(v){ return "±"+v; });
+          addRng("网格", 0, 1, 1, sc.grid===0?0:1, function(v){ sc.grid=v; }, function(v){ return v?"显示":"隐藏"; });
+        }
         var gTxtRow=document.createElement("div"); gTxtRow.className="row";
         var gTxtLab=document.createElement("span");
         var gTxtIn=document.createElement("input"); gTxtIn.type="text";
@@ -8289,6 +8577,14 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           gTxtLab.textContent="底部说明"; gTxtIn.value=sc.note||""; gTxtIn.placeholder="选哪个？";
           gTxtIn.onchange=function(){ sc.note=this.value; build(); commit(); };
           gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
+        } else if (sc.type==="xform"){
+          gTxtLab.textContent="标注文字"; gTxtIn.value=sc.tipTxt||""; gTxtIn.placeholder="平移";
+          gTxtIn.onchange=function(){ sc.tipTxt=this.value; build(); commit(); };
+          gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
+        } else if (sc.type==="param"){
+          gTxtLab.textContent="底部说明"; gTxtIn.value=sc.note||""; gTxtIn.placeholder="点随 x 变大向右移动";
+          gTxtIn.onchange=function(){ sc.note=this.value; build(); commit(); };
+          gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
         }
         var gTip=document.createElement("div");
         gTip.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 4px;line-height:1.6";
@@ -8297,6 +8593,9 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           (sc.type==="solid")?"行 1 标题｜行 2 公式｜行 3 说明":
           (sc.type==="proof")?"行 1 已知｜行 2 求证｜行 3+ 每一步推导":
           (sc.type==="sim")?"行 1 标题｜行 2 说明；左边大三角形、右边按相似比缩小":
+          (sc.type==="solve")?"行 1 题干（可留空）｜行 2+ 每一步，当前步高亮、走完的打勾变暗":
+          (sc.type==="xform")?"行 1 标题｜行 2 说明；面板切换变换类型与标注文字":
+          (sc.type==="param")?"行 1 标题｜行 2 表达式；点会沿曲线从左走到右，实时显示坐标":
           "行 1 标题｜行 2+ 每行按格数填符号（○ △ □ ◇ ● ▲ ■ ★ 等，格前加 * 表示答案）";
         c.appendChild(gTip);
       }
@@ -8877,6 +9176,26 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         c.appendChild(tdr);
       }
 
+      (function(){
+        function mkSel(label, opts, cur, onch){
+          var r=document.createElement("div"); r.className="row";
+          var sp=document.createElement("span"); sp.textContent=label;
+          var sl=document.createElement("select");
+          sl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+          opts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if ((cur||"none")===o[0]) op.selected=true;
+            sl.appendChild(op);
+          });
+          sl.onchange=function(){ onch(this.value); build(); commit(); };
+          r.appendChild(sp); r.appendChild(sl); c.appendChild(r);
+        }
+        mkSel("退场收缩", [["none","不收缩"],["tl","缩到左上"],["tr","缩到右上"],["bl","缩到左下"],["br","缩到右下"]], sc.exit, function(v){ sc.exit=(v==="none"?"":v); });
+        mkSel("上一镜角标", [["none","不显示"],["tl","常驻左上"],["tr","常驻右上"],["bl","常驻左下"],["br","常驻右下"]], sc.pip, function(v){ sc.pip=(v==="none"?"":v); renderCards(); });
+        if (sc.pip){
+          addRng("角标大小", 12, 46, 2, Math.round((sc.pipS||0.22)*100), function(v){ sc.pipS=v/100; }, function(v){ return v+"%"; });
+        }
+      })();
       if (sc.type==="image" && (sc.imgs||[]).length>1){
         var srow=document.createElement("div"); srow.className="row";
         var ssp=document.createElement("span"); ssp.textContent="错峰";
@@ -10304,6 +10623,9 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     {k:"proof", n:"证明链", g:"讲解", u:"已知 / 求证两张卡打头，下面编号推导一步步滑出来。讲证明题最清楚。", s:"已知：△ABC 中 AB = AC\n求证：∠B = ∠C\n作底边 BC 的中线 AD\n∵ AB = AC，BD = CD，AD = AD\n∴ △ABD ≌ △ACD（SSS）"},
     {k:"sim", n:"相似 / 全等", g:"讲解", u:"两个同形三角形并排，对应边用同一种颜色标出来，中间放 ∽ 和相似比。", s:"两个三角形相似\n对应边成比例，对应角相等"},
     {k:"figr", n:"图形推理", g:"讲解", u:"符号阵列找规律，格数可调，答案格金色高亮。行测图形推理题专用。", s:"找规律，下一格是什么\n○ △ □\n△ □ ○\n□ ○ *△"},
+    {k:"solve", n:"解题板", g:"讲解", u:"上面是题干，下面一步步往下推：当前步高亮加框、走完的打勾变暗。讲任何分步解题都好用。", s:"求 x² − 5x + 6 = 0 的解\n先看能不能因式分解\nx² − 5x + 6 = (x−2)(x−3)\n所以 x = 2 或 x = 3"},
+    {k:"xform", n:"几何变换", g:"讲解", u:"虚线留在原位，实线图形平移 / 旋转 / 翻折 / 轴对称过去，学生一眼看懂「怎么变的」。", s:"平移\n形状、大小都不变，只是位置变了"},
+    {k:"param", n:"动点轨迹", g:"讲解", u:"点在曲线上从左往右滑，实时显示坐标、虚线跟着落到坐标轴。动点问题、函数变化专用。", s:"动点在抛物线上滑动\ny=x^2"},
     {k:"free", n:"自由图层", g:"图文", u:"以上都不够用时的兜底。图片和文字随便摆，每个元素独立设出现/消失时间和动画。", s:"左边这张放慢一点进来\n右边这张错开 0.4 秒"}
   ];
 
