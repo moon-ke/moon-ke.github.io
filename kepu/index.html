@@ -970,6 +970,7 @@
       acc+=sc.dur;
     }
     renderSubs();
+    syncTLActive();
     vT.textContent=Math.round(t)+" / "+totalDur()+" ms";
     syncLayUI();
     if (document.activeElement!==sT) sT.value=Math.min(totalDur(), Math.round(t));
@@ -1117,7 +1118,8 @@
             renderCards(); build(); commit();
           };
           row2.appendChild(x2);
-          row2.onclick=function(){
+          row2.onclick=function(ev){
+            ev.stopPropagation();
             T.sel={si:i, ii:ii};
             T.playing=false;
             T.t=sceneStart(i)+Math.max(200, Math.min(sc.dur-160, sc.dur*0.85));
@@ -1265,6 +1267,15 @@
         };
         c.appendChild(cv);
       }
+      c.style.cursor="pointer";
+      c.addEventListener("click", function(ev){
+        var tg=ev.target;
+        if (tg && tg.closest && tg.closest("input,textarea,select,button")) return;
+        T.playing=false;
+        T.t=sceneStart(i)+Math.min(S.scenes[i].dur*0.45, 800);
+        render(); syncTLActive();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      });
       cards.appendChild(c);
     });
   }
@@ -1310,6 +1321,10 @@
 
   /* ---------- 时间轴条 ---------- */
   var tlbar=$("tlbar");
+  function syncTLActive(){
+    var cur=curIdx(), segs=tlbar.children;
+    for (var i=0;i<segs.length;i++) segs[i].classList.toggle("on", i===cur);
+  }
   function renderTL(){
     var total=totalDur()||1, cur=curIdx();
     tlbar.innerHTML="";
@@ -1321,7 +1336,10 @@
       d.title="第 "+(idx+1)+" 个 · "+sc.dur+"ms · "+(TYPES[sc.type]||{}).name;
       d.onclick=function(ev){
         if (ev.target && ev.target.className==="h") return;
-        T.t=sceneStart(idx)+8; T.playing=false; render(); renderTL();
+        T.playing=false;
+        T.t=sceneStart(idx)+Math.min(sc.dur*0.45, 800);
+        render(); syncTLActive();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       };
       var h=document.createElement("i"); h.className="h";
       h.onpointerdown=function(ev){
