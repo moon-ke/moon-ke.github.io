@@ -102,6 +102,7 @@
          background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.18) 11%,rgba(0,0,0,0) 24%,
                     rgba(0,0,0,0) 76%,rgba(0,0,0,.18) 89%,rgba(0,0,0,.94) 100%)}
 
+  #track{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}
   .it{position:absolute;left:50%;transform-origin:center center;will-change:transform,opacity;
       display:flex;align-items:center;justify-content:center}
   .it img{width:100%;height:100%;object-fit:contain;display:block}
@@ -146,7 +147,7 @@
     </div>
 
     <div class="sec">
-      <h2>素材（图标 + 名字）<span style="letter-spacing:.04em;text-transform:none" id="cnt">3</span></h2>
+      <h2>素材（图标 + 名字）· 建议 6 个以上<span style="letter-spacing:.04em;text-transform:none" id="cnt">3</span></h2>
       <div id="items"></div>
       <button class="addbtn" id="btnAdd">+ 再加一个软件</button>
     </div>
@@ -341,10 +342,9 @@
     track.innerHTML = "";
     els = [];
     var n = S.items.length;
-    var total = n * 3;
-    for (var j = 0; j < total; j++) {
-      var idx = j % n;
-      var slot = j - n;
+    for (var j = 0; j < n; j++) {
+      var idx = j;
+      var slot = j;
       var d = document.createElement("div");
       d.className = "it";
       d.innerHTML = '<img alt="">';
@@ -404,7 +404,7 @@
   /* ---------- 时间表 ---------- */
   function schedule(){
     var n = S.items.length;
-    var inMs = Math.min(400, S.dur * 0.12);
+    var inMs = Math.min(220, S.dur * 0.07);
     if (S.holdMs >= 50) {
       var gap = S.holdMs + S.moveMs;
       var room = S.dur * 0.8 - inMs;
@@ -442,8 +442,8 @@
     }
     var D = n - 1;
     var u = clamp01((t - sc.inMs) / Math.max(1, sc.stopAt - sc.inMs));
-    if (u < 0.74) return D * (u / 0.74) * 0.9;
-    return D * 0.9 + D * 0.1 * easeOutCubic((u - 0.74) / 0.26);
+    var A = 0.55;
+    return D * (u - A * Math.sin(2 * Math.PI * u) / (2 * Math.PI));
   }
 
   function rnd(seed){
@@ -483,7 +483,9 @@
     var n = S.items.length;
     var sc = schedule();
     var k = kAt(T.t, sc);
-    var step = S.iconSize + S.gap;
+    var baseStep = S.iconSize + S.gap;
+    var step = baseStep;
+    if (n > 1) step = Math.max(baseStep, Math.min(S.W * 0.86 / (n - 1), S.iconSize * 1.9));
 
     var zp = clamp01((T.t - sc.zoomStart) / Math.max(120, S.dur * 0.13));
     var z = 1 + (S.zoom - 1) * easeOutCubic(zp);
