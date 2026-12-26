@@ -387,6 +387,39 @@
   .pl .pl-pr i{font-style:normal;font-size:.48em;color:var(--ac)}
   .pl .pl-f{color:#93a3b4;line-height:1.65;text-align:center;font-weight:500}
 
+  /* ========== 51-56 几何 / 函数曲线 / 立体 / 证明 / 相似 / 图形推理 ========== */
+  .geo-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.05em;font-size:10px}
+  .geo-ttl{color:#eaf2fb;font-weight:900;text-align:center;letter-spacing:.01em;max-width:92%}
+  .geo-svg{display:block;overflow:visible}
+  .geo-svg .geo-fig{fill:rgba(120,170,255,.055);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+  .geo-svg .geo-aux{fill:none;stroke:#5ad1a0;stroke-width:2.6;stroke-dasharray:9 8;stroke-linecap:round}
+  .geo-svg .geo-solid{fill:none;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+  .geo-svg .geo-hide{fill:none;stroke-width:2.4;stroke-dasharray:8 8;stroke-linecap:round;opacity:.72}
+  .geo-svg .geo-ra{fill:none;stroke:#f0c45c;stroke-width:3}
+  .geo-svg .geo-vtx{fill:#0a1017;stroke-width:3.4}
+  .geo-svg .geo-vt{font-weight:900;fill:#eaf2fb}
+  .geo-svg .geo-num{font-weight:900;fill:#7fb0ff}
+  .geo-svg .geo-ax{stroke:#5f7286;stroke-width:2.4}
+  .geo-svg .geo-gr{stroke:#1c2530;stroke-width:1.4}
+  .geo-svg .geo-tk{font-weight:700;fill:#68798c}
+  .geo-svg .geo-curve{fill:none;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+  .geo-svg .geo-dot{stroke-width:3}
+  .geo-svg .geo-mt{font-weight:900}
+  .geo-note{color:#93a3b4;text-align:center;line-height:1.7;max-width:86%}
+  .pfw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%;gap:1.05em;font-size:10px}
+  .pfw .pf-head{display:flex;align-items:stretch;gap:.7em;margin-bottom:.55em}
+  .pfw .pf-chip{flex:1;border:1px solid rgba(255,255,255,.12);border-radius:.7em;padding:1em 1.1em;background:rgba(255,255,255,.035)}
+  .pfw .pf-chip b{display:block;font-size:.72em;letter-spacing:.16em;color:#78889a;margin-bottom:.3em;font-weight:900}
+  .pfw .pf-step{position:relative;padding-left:3em;color:#dbe9f8;line-height:1.8;font-weight:600}
+  .pfw .pf-no{position:absolute;left:0;top:.16em;width:1.95em;height:1.95em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.72em;background:rgba(77,159,255,.16);color:#7fb0ff;border:1px solid rgba(77,159,255,.42)}
+  .pfw .pf-line{position:absolute;left:.98em;top:2.4em;bottom:-1.2em;width:1px;background:linear-gradient(#3a4b5e,rgba(58,75,94,0))}
+  .fgw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.15em;font-size:10px}
+  .fgw .fg-ttl{color:#eaf2fb;font-weight:900;text-align:center}
+  .fgw .fg-grid{display:grid;gap:.5em}
+  .fgw .fg-cell{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.11);border-radius:.34em;background:rgba(255,255,255,.032);color:#dceaf7;font-weight:900;line-height:1}
+  .fgw .fg-cell.ans{border-color:#f0c45c;background:rgba(240,196,92,.14);color:#f0c45c;box-shadow:0 0 1.1em rgba(240,196,92,.28)}
+  .fgw .fg-note{color:#93a3b4;text-align:center;line-height:1.7}
+
   /* ========== 27 进度条 / 28 星级 / 29 选择 / 30 步骤条 ========== */
   .str{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:2.4%}
   .str .str-t{text-align:center;color:#e3eef9;font-weight:800;margin-bottom:1.4%}
@@ -5786,7 +5819,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     }
     var A=split(a), B=split(b);
     var box=document.createElement("div"); box.className="vs";
-    box.style.fontSize=Math.round(L2.W*0.033*F)+"px";
+    box.style.fontSize=Math.round(L2.W*0.042*F)+"px";
     function side(o, dir){
       var w=document.createElement("div"); w.className="vs-side";
       var n=document.createElement("div"); n.className="vs-nm";
@@ -5966,6 +5999,474 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       });
     });
     box.appendChild(row);
+    el.appendChild(box);
+  }
+
+  /* ============ 51 几何图形 ============ */
+  function drawIn(node, len, delay, dur){
+    node.style.strokeDasharray=len;
+    node.style.strokeDashoffset=len;
+    addAnim(node, delay||0, dur||600, function(p){
+      node.style.strokeDashoffset=(len*(1-outExpo(p))).toFixed(1);
+    });
+  }
+  function buildGeo(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var shape=sc.shape||"tri";
+    var ttl=rows[0]||"";
+    var vl=(rows[1]||"").replace(/[，、,]/g," ").trim().split(/\s+/).filter(Boolean);
+    var nm=(rows[2]||"").split(/[\s|｜\/]+/).filter(Boolean);
+    var ac=accentOf(sc);
+    var box=document.createElement("div"); box.className="geo-wrap";
+    if (ttl){
+      var t=document.createElement("div"); t.className="geo-ttl";
+      t.style.fontSize=Math.round(L2.W*0.044*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var S=Math.round(Math.min(L2.W,L2.H)*0.74*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 1000",width:S,height:S});
+    svg.setAttribute("class","geo-svg");
+    svg.style.opacity="0";
+    addAnim(svg,50,300,function(p){ svg.style.opacity=p; });
+    var CX=500, CY=520;
+    function txt(x,y,ss,size,cls,delay){
+      var e=sv("text",{x:x.toFixed(1),y:y.toFixed(1),"font-size":size,"text-anchor":"middle","dominant-baseline":"middle"});
+      e.setAttribute("class",cls); e.textContent=ss; e.style.opacity="0";
+      svg.appendChild(e);
+      addAnim(e,delay||0,320,function(p){ e.style.opacity=outExpo(p); });
+      return e;
+    }
+    function outPt(a,b,off){
+      var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+      var dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1;
+      var nx=-dy/L, ny=dx/L;
+      if ((mx-CX)*nx+(my-CY)*ny<0){ nx=-nx; ny=-ny; }
+      return [mx+nx*(off||68), my+ny*(off||68)];
+    }
+    if (shape==="circle"){
+      var R=330;
+      var c=sv("circle",{cx:CX,cy:CY,r:R,stroke:ac});
+      c.setAttribute("class","geo-fig"); svg.appendChild(c);
+      drawIn(c, 2*Math.PI*R, 80, 760);
+      var oc=sv("circle",{cx:CX,cy:CY,r:7,stroke:ac});
+      oc.setAttribute("class","geo-vtx"); svg.appendChild(oc);
+      txt(CX+4, CY-48, vl[0]||"O", 40, "geo-vt", 620);
+      var ang=-Math.PI/4;
+      var ex=CX+R*Math.cos(ang), ey=CY+R*Math.sin(ang);
+      var rl=sv("line",{x1:CX,y1:CY,x2:ex.toFixed(1),y2:ey.toFixed(1)});
+      rl.setAttribute("class","geo-aux"); svg.appendChild(rl);
+      drawIn(rl, R, 640, 520);
+      txt((CX+ex)/2, (CY+ey)/2-42, nm[0]||"r", 34, "geo-num", 1100);
+    } else {
+      var pts=[], raIdx=-1;
+      if (shape==="rt"){ pts=[[175,155],[175,825],[890,825]]; raIdx=1; }
+      else if (shape==="rect"){ pts=[[150,240],[150,790],[850,790],[850,240]]; raIdx=0; }
+      else if (shape==="poly"){
+        var nn=cl(Math.round(sc.sides||6),3,10);
+        for (var ii=0;ii<nn;ii++){ var aa=-Math.PI/2+ii*2*Math.PI/nn; pts.push([CX+350*Math.cos(aa), CY+350*Math.sin(aa)]); }
+      }
+      else { pts=[[500,120],[120,830],[880,830]]; }
+      var d=pts.map(function(pp,i){ return (i?"L":"M")+pp[0].toFixed(1)+" "+pp[1].toFixed(1); }).join(" ")+"Z";
+      var per=0;
+      for (var jj=0;jj<pts.length;jj++){ var qq=pts[(jj+1)%pts.length]; per+=Math.hypot(qq[0]-pts[jj][0],qq[1]-pts[jj][1]); }
+      var pg=sv("path",{d:d,stroke:ac});
+      pg.setAttribute("class","geo-fig"); svg.appendChild(pg);
+      drawIn(pg, per, 80, 820);
+      pts.forEach(function(pp,i){
+        var c2=sv("circle",{cx:pp[0],cy:pp[1],r:8,stroke:ac});
+        c2.setAttribute("class","geo-vtx"); c2.style.opacity="0"; svg.appendChild(c2);
+        addAnim(c2, 760+i*110, 260, function(q2){ c2.style.opacity=q2; });
+        if (vl[i]){
+          var dd=Math.hypot(pp[0]-CX,pp[1]-CY)||1;
+          txt(pp[0]+(pp[0]-CX)/dd*64, pp[1]+(pp[1]-CY)/dd*64, vl[i], 40, "geo-vt", 840+i*110);
+        }
+        var e2=outPt(pp, pts[(i+1)%pts.length], 70);
+        if (nm[i]) txt(e2[0], e2[1], nm[i], 33, "geo-num", 1060+i*80);
+      });
+      if (raIdx>=0 && sc.ra!==0){
+        var P=pts[raIdx], A=pts[(raIdx-1+pts.length)%pts.length], B=pts[(raIdx+1)%pts.length];
+        function uv(o){ var dx=P[0]-o[0], dy=P[1]-o[1], L=Math.hypot(dx,dy)||1; return [dx/L,dy/L]; }
+        var u1=uv(A), u2=uv(B), s2=50;
+        var q1=[P[0]+u1[0]*s2,P[1]+u1[1]*s2], q3=[P[0]+u2[0]*s2,P[1]+u2[1]*s2];
+        var q2=[q1[0]+u2[0]*s2,q1[1]+u2[1]*s2];
+        var rp=sv("path",{d:"M"+q1[0].toFixed(1)+" "+q1[1].toFixed(1)+"L"+q2[0].toFixed(1)+" "+q2[1].toFixed(1)+"L"+q3[0].toFixed(1)+" "+q3[1].toFixed(1)});
+        rp.setAttribute("class","geo-ra"); svg.appendChild(rp);
+        drawIn(rp, s2*2, 1180, 420);
+      }
+      if (shape==="tri" && sc.alt!==0){
+        var A0=pts[0], B0=pts[1], C0=pts[2];
+        var dx=C0[0]-B0[0], dy=C0[1]-B0[1];
+        var rr=((A0[0]-B0[0])*dx+(A0[1]-B0[1])*dy)/((dx*dx+dy*dy)||1);
+        var fx=B0[0]+dx*rr, fy=B0[1]+dy*rr;
+        var hl=sv("line",{x1:A0[0],y1:A0[1],x2:fx.toFixed(1),y2:fy.toFixed(1)});
+        hl.setAttribute("class","geo-aux"); svg.appendChild(hl);
+        drawIn(hl, Math.hypot(fx-A0[0],fy-A0[1]), 1320, 480);
+        var rp2=sv("path",{d:"M"+(fx-40).toFixed(1)+" "+(fy-52).toFixed(1)+"L"+(fx-40).toFixed(1)+" "+(fy-12).toFixed(1)+"L"+fx.toFixed(1)+" "+(fy-12).toFixed(1)});
+        rp2.setAttribute("class","geo-ra"); svg.appendChild(rp2);
+      }
+    }
+    box.appendChild(svg);
+    el.appendChild(box);
+  }
+
+  /* ============ 52 函数图像 ============ */
+  function mkFn(expr){
+    var raw=String(expr||"").replace(/^\s*y\s*=\s*/i,"").trim();
+    if (!raw) return null;
+    var sx=raw.replace(/\^/g,"**").replace(/\b(sin|cos|tan|sqrt|abs|log|exp|pow|ln|pi)\b/gi,function(m){
+      var k=m.toLowerCase();
+      if (k==="pi") return "Math.PI";
+      if (k==="ln") return "Math.log";
+      return "Math."+k;
+    });
+    if (/[^0-9x+\-*/().,\sA-Za-z]/.test(sx)) return null;
+    if (/[A-Za-z]/.test(sx.replace(/Math\.[A-Za-z]+/g,"").replace(/[xX]/g,""))) return null;
+    try{
+      var f=new Function("x","return ("+sx+");");
+      var v=f(0.5);
+      if (typeof v!=="number") return null;
+      return f;
+    }catch(e){ return null; }
+  }
+  function buildFunc(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"", expr=rows[1]||"y=x^2";
+    var mks=rows.slice(2).filter(Boolean);
+    var f=mkFn(expr), ac=accentOf(sc);
+    var rng=cl(sc.rng==null?5:sc.rng, 1, 12);
+    var box=document.createElement("div"); box.className="geo-wrap";
+    if (ttl){
+      var t=document.createElement("div"); t.className="geo-ttl";
+      t.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+      t.innerHTML=rich(ttl); box.appendChild(t);
+    }
+    var S=Math.round(Math.min(L2.W*0.90, L2.H*0.54)*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 700",width:S,height:Math.round(S*0.70)});
+    svg.setAttribute("class","geo-svg");
+    svg.style.overflow="hidden";
+    var N=320, pts=[], i;
+    for (i=0;i<=N;i++){ var x=-rng+2*rng*i/N; pts.push([x, f?f(x):NaN]); }
+    var ys=[];
+    pts.forEach(function(pp){ if (isFinite(pp[1])) ys.push(pp[1]); });
+    var ymin=-rng, ymax=rng;
+    if (ys.length){
+      ymin=Math.min.apply(null,ys); ymax=Math.max.apply(null,ys);
+      if (!isFinite(ymin)) ymin=-rng;
+      if (!isFinite(ymax)) ymax=rng;
+    }
+    var span=(ymax-ymin)||2;
+    ymin-=span*0.14; ymax+=span*0.14;
+    var cap=rng*3.2;
+    if (ymin<-cap) ymin=-cap;
+    if (ymax>cap) ymax=cap;
+    function X(x){ return (x+rng)/(2*rng)*1000; }
+    function Y(y){ return 700-(y-ymin)/((ymax-ymin)||1)*700; }
+    var step=rng<=6?1:(rng<=12?2:5);
+    if (sc.grid!==0){
+      for (var gx=-Math.floor(rng); gx<=Math.floor(rng); gx+=step){
+        var lx=sv("line",{x1:X(gx).toFixed(1),y1:0,x2:X(gx).toFixed(1),y2:700});
+        lx.setAttribute("class","geo-gr"); svg.appendChild(lx);
+      }
+      for (var gy=-Math.floor(rng*2); gy<=Math.floor(rng*2); gy+=step){
+        var yy=Y(gy);
+        if (yy<0||yy>700) continue;
+        var ly=sv("line",{x1:0,y1:yy.toFixed(1),x2:1000,y2:yy.toFixed(1)});
+        ly.setAttribute("class","geo-gr"); svg.appendChild(ly);
+      }
+    }
+    var axY=Y(0), axX=X(0);
+    if (axY>=0 && axY<=700){
+      var xa=sv("line",{x1:0,y1:axY.toFixed(1),x2:1000,y2:axY.toFixed(1)});
+      xa.setAttribute("class","geo-ax"); svg.appendChild(xa);
+    }
+    if (axX>=0 && axX<=1000){
+      var ya=sv("line",{x1:axX.toFixed(1),y1:0,x2:axX.toFixed(1),y2:700});
+      ya.setAttribute("class","geo-ax"); svg.appendChild(ya);
+    }
+    for (var tx2=-Math.floor(rng)+step; tx2<rng; tx2+=step){
+      if (!tx2) continue;
+      var tn=sv("text",{x:X(tx2).toFixed(1),y:Math.min(688,axY+36).toFixed(1),"font-size":26,"text-anchor":"middle"});
+      tn.setAttribute("class","geo-tk"); tn.textContent=tx2; svg.appendChild(tn);
+    }
+    var segs=[], cur=[];
+    pts.forEach(function(pp){
+      if (isFinite(pp[1]) && pp[1]>=ymin && pp[1]<=ymax) cur.push(pp);
+      else { if (cur.length>1) segs.push(cur); cur=[]; }
+    });
+    if (cur.length>1) segs.push(cur);
+    var cg=sv("g",{});
+    segs.forEach(function(seg){
+      var d=seg.map(function(pp,j){ return (j?"L":"M")+X(pp[0]).toFixed(1)+" "+Y(pp[1]).toFixed(1); }).join(" ");
+      var pp=sv("path",{d:d,stroke:ac});
+      pp.setAttribute("class","geo-curve"); cg.appendChild(pp);
+    });
+    svg.appendChild(cg);
+    cg.style.clipPath="inset(0 100% 0 0)";
+    addAnim(cg, 620, 980, function(p){ cg.style.clipPath="inset(0 "+(100*(1-outExpo(p))).toFixed(1)+"% 0 0)"; });
+    mks.forEach(function(line, k){
+      var parts=String(line).split(/\s*[|｜]\s*/);
+      var rawv=parts[parts.length-1]||"";
+      var vx=parseFloat(String(rawv).replace(/[^0-9.\-]/g,""));
+      if (!isFinite(vx)) return;
+      var vy=f?f(vx):NaN;
+      if (!isFinite(vy)||vy<ymin||vy>ymax) return;
+      var cx=X(vx), cy=Y(vy);
+      var gd=sv("line",{x1:cx.toFixed(1),y1:cy.toFixed(1),x2:cx.toFixed(1),y2:Math.min(700,Math.max(0,axY)).toFixed(1)});
+      gd.setAttribute("class","geo-aux"); svg.appendChild(gd);
+      var cd=sv("circle",{cx:cx.toFixed(1),cy:cy.toFixed(1),r:8,fill:ac,stroke:ac});
+      cd.setAttribute("class","geo-dot"); svg.appendChild(cd);
+      var lb=parts.length>1?parts.slice(0,-1).join(" "):"";
+      var rgt=cx>600;
+      var tx3=sv("text",{x:(rgt?cx-20:cx+20).toFixed(1),y:(cy-36).toFixed(1),"font-size":28,"text-anchor":(rgt?"end":"start"),fill:"#eaf2fb"});
+      tx3.setAttribute("class","geo-mt");
+      tx3.textContent=(lb?lb+" ":"")+"("+vx+", "+(Math.round(vy*100)/100)+")";
+      svg.appendChild(tx3);
+      tx3.style.opacity="0";
+      addAnim(tx3, 1580+k*160, 380, function(p){ tx3.style.opacity=outExpo(p); });
+      cd.style.transform="scale(0)";
+      addAnim(cd, 1500+k*160, 320, function(p){ cd.setAttribute("r",(8*outExpo(p)).toFixed(1)); });
+    });
+    box.appendChild(svg);
+    el.appendChild(box);
+  }
+
+  /* ============ 53 立体图形 ============ */
+  function buildSolid(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var shape=sc.shape||"cube";
+    var ttl=rows[0]||"", fx=rows[1]||"", note=rows[2]||"";
+    var ac=accentOf(sc);
+    var box=document.createElement("div"); box.className="geo-wrap";
+    if (ttl){
+      var t=document.createElement("div"); t.className="geo-ttl";
+      t.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var S=Math.round(Math.min(L2.W,L2.H)*0.80*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 1000",width:S,height:S});
+    svg.setAttribute("class","geo-svg");
+    function line(x1,y1,x2,y2,cls,delay,dur){
+      var l=sv("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:ac});
+      l.setAttribute("class",cls||"geo-solid"); svg.appendChild(l);
+      drawIn(l, Math.hypot(x2-x1,y2-y1), delay||0, dur||460);
+      return l;
+    }
+    function path(d,cls,delay,dur,len){
+      var pp=sv("path",{d:d,stroke:ac});
+      pp.setAttribute("class",cls||"geo-solid"); svg.appendChild(pp);
+      drawIn(pp, len||1600, delay||0, dur||600);
+      return pp;
+    }
+    if (shape==="cube" || shape==="box"){
+      var w=shape==="box"?600:520, h=shape==="box"?330:520;
+      var x0=(1000-w)/2-85, y0=(1000-h)/2+75;
+      var x1=x0+w, y1=y0+h, ox=170, oy=-170;
+      line(x0,y0,x1,y0,"geo-solid",60,420);
+      line(x1,y0,x1,y1,"geo-solid",160,420);
+      line(x1,y1,x0,y1,"geo-solid",260,420);
+      line(x0,y1,x0,y0,"geo-solid",360,420);
+      line(x1,y0,x1+ox,y0+oy,"geo-solid",420,340);
+      line(x1,y1,x1+ox,y1+oy,"geo-solid",470,340);
+      line(x0,y0,x0+ox,y0+oy,"geo-hide",520,340);
+      line(x1+ox,y0+oy,x1+ox,y1+oy,"geo-solid",560,340);
+      line(x1+ox,y1+oy,x0+ox,y1+oy,"geo-hide",610,340);
+      line(x0+ox,y0+oy,x1+ox,y0+oy,"geo-solid",660,340);
+      var mt=sv("text",{x:(x0+x1)/2,y:y1+62,"font-size":30,"text-anchor":"middle",fill:"#7fb0ff"});
+      mt.setAttribute("class","geo-num"); mt.textContent=sc.dim||"a"; svg.appendChild(mt);
+      mt.style.opacity="0"; addAnim(mt, 900, 320, function(p){ mt.style.opacity=outExpo(p); });
+    } else if (shape==="cyl"){
+      var cx0=500, cy0=300, cy1=800, rx=300, ry=92;
+      path("M"+(cx0-rx)+" "+cy0+" A"+rx+" "+ry+" 0 1 0 "+(cx0+rx)+" "+cy0+" A"+rx+" "+ry+" 0 1 0 "+(cx0-rx)+" "+cy0,"geo-solid",70,700, 2*rx+2*ry*1.4);
+      line(cx0-rx,cy0,cx0-rx,cy1,"geo-solid",300,460);
+      line(cx0+rx,cy0,cx0+rx,cy1,"geo-solid",300,460);
+      path("M"+(cx0-rx)+" "+cy1+" A"+rx+" "+ry+" 0 0 0 "+(cx0+rx)+" "+cy1,"geo-solid",520,520, 2*rx);
+      path("M"+(cx0+rx)+" "+cy1+" A"+rx+" "+ry+" 0 0 0 "+(cx0-rx)+" "+cy1,"geo-hide",520,520, 2*rx);
+      var mt2=sv("text",{x:cx0,y:cy1+ry+56,"font-size":30,"text-anchor":"middle",fill:"#7fb0ff"});
+      mt2.setAttribute("class","geo-num"); mt2.textContent=sc.dim||"r / h"; svg.appendChild(mt2);
+      mt2.style.opacity="0"; addAnim(mt2, 980, 320, function(p){ mt2.style.opacity=outExpo(p); });
+    } else if (shape==="cone"){
+      var apx=[500,185], by=815, brx=305, bry=92;
+      line(apx[0],apx[1],500-brx,by,"geo-solid",80,500);
+      line(apx[0],apx[1],500+brx,by,"geo-solid",180,500);
+      path("M"+(500-brx)+" "+by+" A"+brx+" "+bry+" 0 0 0 "+(500+brx)+" "+by,"geo-solid",420,520, 2*brx);
+      path("M"+(500+brx)+" "+by+" A"+brx+" "+bry+" 0 0 0 "+(500-brx)+" "+by,"geo-hide",420,520, 2*brx);
+      line(500,apx[1],500,by,"geo-hide",700,480);
+      var mt3=sv("text",{x:520,y:(apx[1]+by)/2,"font-size":30,"text-anchor":"start",fill:"#7fb0ff"});
+      mt3.setAttribute("class","geo-num"); mt3.textContent=sc.dim||"h"; svg.appendChild(mt3);
+    } else {
+      var cbr=340, cbx=500, cby=515;
+      var circ=sv("circle",{cx:cbx,cy:cby,r:cbr,stroke:ac});
+      circ.setAttribute("class","geo-fig"); svg.appendChild(circ);
+      drawIn(circ, 2*Math.PI*cbr, 80, 780);
+      path("M"+(cbx-cbr)+" "+cby+" A"+cbr+" "+Math.round(cbr*0.34)+" 0 0 0 "+(cbx+cbr)+" "+cby,"geo-solid",520,460, 2*cbr);
+      path("M"+(cbx-cbr)+" "+cby+" A"+cbr+" "+Math.round(cbr*0.34)+" 0 0 1 "+(cbx+cbr)+" "+cby,"geo-hide",520,460, 2*cbr);
+      path("M"+cbx+" "+(cby-cbr)+" A"+Math.round(cbr*0.34)+" "+cbr+" 0 0 0 "+cbx+" "+(cby+cbr),"geo-hide",760,460, 2*cbr);
+      var mt4=sv("text",{x:cbx,y:cby+cbr+58,"font-size":30,"text-anchor":"middle",fill:"#7fb0ff"});
+      mt4.setAttribute("class","geo-num"); mt4.textContent=sc.dim||"R"; svg.appendChild(mt4);
+    }
+    box.appendChild(svg);
+    if (fx){
+      var fe=document.createElement("div"); fe.className="geo-note";
+      fe.style.cssText="color:#eaf2fb;font-weight:900;letter-spacing:.01em";
+      fe.style.fontSize=Math.round(L2.W*0.038*F)+"px";
+      fe.innerHTML=rich(fx); fe.style.opacity="0"; box.appendChild(fe);
+      addAnim(fe, 900, 420, function(p){ var e=outExpo(p); fe.style.opacity=e; fe.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)"; });
+    }
+    if (note){
+      var ne=document.createElement("div"); ne.className="geo-note";
+      ne.style.fontSize=Math.round(L2.W*0.026*F)+"px";
+      ne.innerHTML=rich(note); ne.style.opacity="0"; box.appendChild(ne);
+      addAnim(ne, 1080, 420, function(p){ ne.style.opacity=outExpo(p); });
+    }
+    el.appendChild(box);
+  }
+
+  /* ============ 54 证明链 ============ */
+  function buildProof(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var given=rows[0]||"", goal=rows[1]||"", steps=rows.slice(2).filter(Boolean);
+    var box=document.createElement("div"); box.className="pfw";
+    box.style.fontSize=Math.round(L2.W*0.033*F)+"px";
+    if (given||goal){
+      var hd=document.createElement("div"); hd.className="pf-head";
+      [[given,"已知"],[goal,"求证"]].forEach(function(pair,i){
+        if (!pair[0]) return;
+        var ch=document.createElement("div"); ch.className="pf-chip";
+        var b=document.createElement("b"); b.textContent=pair[1];
+        var tt=document.createElement("div");
+        tt.style.cssText="color:#e6eff9;font-weight:700;line-height:1.62;font-size:.86em";
+        tt.innerHTML=rich(pair[0]);
+        ch.appendChild(b); ch.appendChild(tt); hd.appendChild(ch);
+        ch.style.opacity="0";
+        addAnim(ch, i*150, 440, function(p){
+          var e=outExpo(p); ch.style.opacity=e;
+          ch.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)";
+        });
+      });
+      box.appendChild(hd);
+    }
+    steps.forEach(function(st,i){
+      var d=document.createElement("div"); d.className="pf-step";
+      var no=document.createElement("div"); no.className="pf-no"; no.textContent=(i+1);
+      var tx=document.createElement("div"); tx.innerHTML=rich(st);
+      d.appendChild(no); d.appendChild(tx);
+      if (i<steps.length-1){
+        var ln=document.createElement("div"); ln.className="pf-line"; d.appendChild(ln);
+      }
+      box.appendChild(d);
+      d.style.opacity="0";
+      addAnim(d, 520+i*210, 460, function(p){
+        var e=outExpo(p); d.style.opacity=e;
+        d.style.transform="translateX("+((1-e)*-14).toFixed(1)+"px)";
+      });
+    });
+    el.appendChild(box);
+  }
+
+  /* ============ 55 相似 / 全等对照 ============ */
+  function buildSim(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"", note=rows[1]||"";
+    var ratio=cl(sc.ratio==null?2:sc.ratio, 1.2, 4);
+    var ac=accentOf(sc);
+    var box=document.createElement("div"); box.className="geo-wrap";
+    if (ttl){
+      var t=document.createElement("div"); t.className="geo-ttl";
+      t.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var S=Math.round(Math.min(L2.W*0.92, L2.H*0.52)*F);
+    var svg=sv("svg",{viewBox:"0 0 1000 620",width:S,height:Math.round(S*0.62)});
+    svg.setAttribute("class","geo-svg");
+    var bh=470, bw=330, by=560;
+    var s2=bh/ratio, w2=bw/ratio;
+    var big=[[150,by-bh],[150,by],[150+bw,by]];
+    var sml=[[860-w2,by-s2],[860-w2,by],[860,by]];
+    function tri(pts, d0){
+      var d=pts.map(function(p,i){ return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1); }).join(" ")+"Z";
+      var pg=sv("path",{d:d}); pg.setAttribute("class","geo-fig");
+      pg.style.stroke=ac; svg.appendChild(pg);
+      drawIn(pg, (bh+bw+Math.hypot(bh,bw)), d0, 700);
+      return pg;
+    }
+    tri(big, 80); tri(sml, 460);
+    var cols=["#4d9fff","#5ad1a0","#f0c45c"];
+    function edge(a,b,color,delay,wid){
+      var l=sv("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:color,"stroke-width":wid||6,"stroke-linecap":"round"});
+      svg.appendChild(l);
+      drawIn(l, Math.hypot(b[0]-a[0],b[1]-a[1]), delay, 420);
+    }
+    edge(big[0],big[1],cols[0],900,6);
+    edge(big[1],big[2],cols[1],960,6);
+    edge(big[0],big[2],cols[2],1020,6);
+    edge(sml[0],sml[1],cols[0],1150,5);
+    edge(sml[1],sml[2],cols[1],1200,5);
+    edge(sml[0],sml[2],cols[2],1250,5);
+    var mid=sv("text",{x:500,y:330,"font-size":128,"text-anchor":"middle","dominant-baseline":"middle",fill:"#cfe0f2"});
+    mid.textContent="∽"; svg.appendChild(mid);
+    mid.style.opacity="0";
+    addAnim(mid, 1300, 420, function(p){ var e=outExpo(p); mid.style.opacity=e; mid.style.transform="scale("+(0.6+0.4*e).toFixed(2)+")"; });
+    var rt=sv("text",{x:500,y:445,"font-size":42,"text-anchor":"middle","dominant-baseline":"middle",fill:"#f0c45c"});
+    rt.setAttribute("class","geo-num");
+    rt.textContent=sc.ratioTxt||("1 : "+ratio); svg.appendChild(rt);
+    rt.style.opacity="0"; addAnim(rt, 1420, 400, function(p){ rt.style.opacity=outExpo(p); });
+    box.appendChild(svg);
+    if (note){
+      var ne=document.createElement("div"); ne.className="geo-note";
+      ne.style.fontSize=Math.round(L2.W*0.032*F)+"px";
+      ne.innerHTML=rich(note); box.appendChild(ne);
+    }
+    el.appendChild(box);
+  }
+
+  /* ============ 56 图形推理 ============ */
+  function buildFigr(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"";
+    var toks=[];
+    rows.slice(1).forEach(function(l){
+      String(l).split(/[\s|｜]+/).forEach(function(tk){ if (tk) toks.push(tk); });
+    });
+    if (!toks.length) toks=["○","△","□","◇","●","▲","■","◆","★"];
+    var cols=cl(Math.round(sc.cols||3), 2, 5);
+    var box=document.createElement("div"); box.className="fgw";
+    box.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+    if (ttl){
+      var t=document.createElement("div"); t.className="fg-ttl";
+      t.style.fontSize=Math.round(L2.W*0.04*F)+"px";
+      t.innerHTML=rich(ttl); t.style.opacity="0"; box.appendChild(t);
+      addAnim(t,0,420,function(p){ t.style.opacity=outExpo(p); });
+    }
+    var cell=Math.round(Math.min(L2.W,L2.H)*0.155*F);
+    var grid=document.createElement("div"); grid.className="fg-grid";
+    grid.style.gridTemplateColumns="repeat("+cols+", "+cell+"px)";
+    grid.style.gap=Math.round(cell*0.16)+"px";
+    toks.forEach(function(tk,i){
+      var ans=tk.charAt(0)==="*";
+      var sym=ans?tk.slice(1):tk;
+      var c=document.createElement("div");
+      c.className="fg-cell"+(ans?" ans":"");
+      c.style.width=cell+"px"; c.style.height=cell+"px";
+      c.style.fontSize=Math.round(cell*0.62)+"px";
+      c.textContent=sym;
+      grid.appendChild(c);
+      c.style.opacity="0";
+      c.style.transform="scale(.72)";
+      addAnim(c, 360+i*95, 380, function(p){
+        var e=outExpo(p);
+        c.style.opacity=Math.min(1,e*1.4);
+        c.style.transform="scale("+(0.72+0.28*e).toFixed(3)+")";
+      });
+    });
+    box.appendChild(grid);
+    if (sc.note){
+      var ne=document.createElement("div"); ne.className="fg-note";
+      ne.style.fontSize=Math.round(L2.W*0.026*F)+"px";
+      ne.innerHTML=rich(sc.note); box.appendChild(ne);
+    }
     el.appendChild(box);
   }
 
@@ -6680,6 +7181,12 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     heat:{name:"打卡热力日历", lines:["连续 100 天打卡","每天十道题，一天没断"], build:buildHeat},
     deck:{name:"卡片堆叠", lines:["第一个误区 | 以为刷题越多越好","第二个误区 | 只看课不动手","第三个误区 | 错题不复盘"], build:buildDeck},
     plans:{name:"套餐对比", lines:["基础版 | 0 | 3 个常用功能 | 社区支持","专业版 | 99 | 全部功能 | 优先答疑","旗舰版 | 199 | 一对一陪跑 | 资料全送"], build:buildPlans},
+    geo:{name:"几何图形", lines:["定理：三角形内角和 180°","A B C","60° 60° 60°"], build:buildGeo},
+    func:{name:"函数图像", lines:["抛物线开口向上","y=x^2","顶点|0"], build:buildFunc},
+    solid:{name:"立体图形", lines:["正方体","V = a³ = 216","棱长 6 cm"], build:buildSolid},
+    proof:{name:"证明链", lines:["已知：△ABC 中 AB = AC","求证：∠B = ∠C","作底边中线 AD"], build:buildProof},
+    sim:{name:"相似 / 全等", lines:["两个三角形相似","对应边成比例"], build:buildSim},
+    figr:{name:"图形推理", lines:["找规律，下一格是什么","○ △ □","△ □ ○","□ ○ *△"], build:buildFigr},
     free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
   };
 
@@ -6864,6 +7371,36 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       "第一个误区 | 以为刷题越多越好\n第二个误区 | 只看课不动手\n第三个误区 | 错题不复盘",
       "第一步 | 先摸清题型分布\n第二步 | 专项突破薄弱项\n第三步 | 限时套卷"
     ],
+    geo:[
+      "勾股定理\na b c\n3 4 5",
+      "等腰三角形\nA B C\n5 6 5",
+      "直径所对的圆周角是直角",
+      "正六边形\nA B C D E F"
+    ],
+    func:[
+      "抛物线开口向上\ny=x^2\n顶点|0\n与 x 轴|0",
+      "一次函数图像\ny=2x+1\n与 y 轴|0",
+      "正弦曲线\ny=sin(x)",
+      "反比例函数\ny=1/x"
+    ],
+    solid:[
+      "正方体\nV = a³ = 216\n棱长 6 cm",
+      "圆柱\nV = πr²h\nr = 3, h = 10",
+      "圆锥\nV = ⅓πr²h\nr = 3, h = 9",
+      "球\nV = 4/3 πR³\nR = 6"
+    ],
+    proof:[
+      "已知：△ABC 中 AB = AC\n求证：∠B = ∠C\n作底边 BC 的中线 AD\n∵ AB = AC，BD = CD，AD = AD\n∴ △ABD ≌ △ACD（SSS）\n∴ ∠B = ∠C",
+      "已知：a > 0，b > 0\n求证：a + b ≥ 2√ab\n由 (√a − √b)² ≥ 0 展开\n得 a + b − 2√ab ≥ 0\n∴ a + b ≥ 2√ab"
+    ],
+    sim:[
+      "两个三角形相似\n对应边成比例，对应角相等",
+      "全等三角形\n三边对应相等（SSS）"
+    ],
+    figr:[
+      "找规律，下一格是什么\n○ △ □\n△ □ ○\n□ ○ *△",
+      "数一数封闭区域有几个\n○ 1\n△ 1\n□ 1\n日 *2"
+    ],
     plans:[
       "基础版 | 0 | 3 个常用功能 | 社区支持\n专业版 | 99 | 全部功能 | 优先答疑\n旗舰版 | 199 | 一对一陪跑 | 资料全送",
       "自己学 | 0 | 全靠自律 | 容易半途\n跟练营 | 299 | 每日打卡 | 有人催"
@@ -6874,7 +7411,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","geo","func","solid","proof","sim","figr","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -7702,6 +8239,67 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         c.appendChild(tip2);
       }
 
+      if (sc.type==="geo" || sc.type==="func" || sc.type==="solid" || sc.type==="sim" || sc.type==="figr" || sc.type==="proof"){
+        var gRow=document.createElement("div"); gRow.className="row"; gRow.style.cssText="display:flex;align-items:center;gap:6px;margin:2px 0 4px";
+        var gLab=document.createElement("span"); gLab.textContent="图形";
+        var gSelEl=document.createElement("select");
+        gSelEl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+        var gOpts=[];
+        if (sc.type==="geo") gOpts=[["tri","三角形"],["rt","直角三角形"],["rect","矩形"],["circle","圆"],["poly","正多边形"]];
+        else if (sc.type==="solid") gOpts=[["cube","正方体"],["box","长方体"],["cyl","圆柱"],["cone","圆锥"],["ball","球"]];
+        if (gOpts.length){
+          gOpts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if ((sc.shape||gOpts[0][0])===o[0]) op.selected=true;
+            gSelEl.appendChild(op);
+          });
+          gSelEl.onchange=function(){ sc.shape=this.value; renderCards(); build(); commit(); };
+          gRow.appendChild(gLab); gRow.appendChild(gSelEl); c.appendChild(gRow);
+        }
+        if (sc.type==="geo" && (sc.shape||"tri")==="poly"){
+          addRng("边数", 3, 10, 1, sc.sides||6, function(v){ sc.sides=v; }, function(v){ return v+" 边"; });
+        }
+        if (sc.type==="geo"){
+          addRng("直角标记", 0, 1, 1, sc.ra===0?0:1, function(v){ sc.ra=v; }, function(v){ return v?"显示":"隐藏"; });
+          addRng("虚线高", 0, 1, 1, sc.alt===0?0:1, function(v){ sc.alt=v; }, function(v){ return v?"显示":"隐藏"; });
+        }
+        if (sc.type==="func"){
+          addRng("x 范围", 1, 12, 1, sc.rng==null?5:sc.rng, function(v){ sc.rng=v; }, function(v){ return "±"+v; });
+          addRng("网格", 0, 1, 1, sc.grid===0?0:1, function(v){ sc.grid=v; }, function(v){ return v?"显示":"隐藏"; });
+        }
+        if (sc.type==="sim"){
+          addRng("相似比", 1.2, 4, 0.1, sc.ratio==null?2:sc.ratio, function(v){ sc.ratio=v; }, function(v){ return "1 : "+v; });
+        }
+        if (sc.type==="figr"){
+          addRng("每行格数", 2, 5, 1, sc.cols||3, function(v){ sc.cols=v; }, function(v){ return v+" 格"; });
+        }
+        var gTxtRow=document.createElement("div"); gTxtRow.className="row";
+        var gTxtLab=document.createElement("span");
+        var gTxtIn=document.createElement("input"); gTxtIn.type="text";
+        gTxtIn.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        if (sc.type==="solid"){
+          gTxtLab.textContent="尺寸标注"; gTxtIn.value=sc.dim||""; gTxtIn.placeholder="a";
+          gTxtIn.onchange=function(){ sc.dim=this.value; build(); commit(); };
+          gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
+        } else if (sc.type==="sim"){
+          gTxtLab.textContent="比例文字"; gTxtIn.value=sc.ratioTxt||""; gTxtIn.placeholder="1 : 2";
+          gTxtIn.onchange=function(){ sc.ratioTxt=this.value; build(); commit(); };
+          gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
+        } else if (sc.type==="figr"){
+          gTxtLab.textContent="底部说明"; gTxtIn.value=sc.note||""; gTxtIn.placeholder="选哪个？";
+          gTxtIn.onchange=function(){ sc.note=this.value; build(); commit(); };
+          gTxtRow.appendChild(gTxtLab); gTxtRow.appendChild(gTxtIn); c.appendChild(gTxtRow);
+        }
+        var gTip=document.createElement("div");
+        gTip.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 4px;line-height:1.6";
+        gTip.textContent=(sc.type==="geo")?"行 1 标题｜行 2 顶点字母（空格分隔）｜行 3 各边数值（空格分隔）":
+          (sc.type==="func")?"行 1 标题｜行 2 表达式（如 y=x^2、y=sin(x)）｜行 3+ 标注点「名称| x 值」":
+          (sc.type==="solid")?"行 1 标题｜行 2 公式｜行 3 说明":
+          (sc.type==="proof")?"行 1 已知｜行 2 求证｜行 3+ 每一步推导":
+          (sc.type==="sim")?"行 1 标题｜行 2 说明；左边大三角形、右边按相似比缩小":
+          "行 1 标题｜行 2+ 每行按格数填符号（○ △ □ ◇ ● ▲ ■ ★ 等，格前加 * 表示答案）";
+        c.appendChild(gTip);
+      }
       if (sc.type==="video"){
         function vRow(){ var r=document.createElement("div"); r.className="row"; return r; }
         function vLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
@@ -9700,6 +10298,12 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     {k:"code", n:"代码块", g:"演示", u:"命令行操作摆出来，看着就专业。装环境、跑脚本必用。", s:"# 设置端口\nnpm config set port 8080\n# 重启生效\nnpm run dev"},
     {k:"term", n:"词条卡", g:"演示", u:"解释一个名词：术语 + 人话 + 例子。科普视频讲概念的标准结构。", s:"最近发展区\n指介于「已经会」和「怎么教都不会」之间那一段\n在这段里，有人搭把手就能学会\n例：孩子踮脚够不到，你递个凳子"},
     {k:"cta", n:"结尾引导", g:"收尾", u:"收关注、要评论、指路下载。每条片子最后一镜用它收口。", s:"三步装好，今天就能用\n完整安装包放在评论区\n回复「安装包」自动发"},
+    {k:"geo", n:"几何图形", g:"讲解", u:"三角形、直角三角形、矩形、圆、正多边形，自动标顶点字母、各边数值、直角符号和虚线高。讲定理、讲题第一步。", s:"勾股定理\na b c\n3 4 5"},
+    {k:"func", n:"函数图像", g:"讲解", u:"输一个表达式就出曲线，带网格、坐标轴刻度和关键点标注（顶点、交点）。", s:"抛物线开口向上\ny=x^2\n顶点|0\n与 x 轴交点|2"},
+    {k:"solid", n:"立体图形", g:"讲解", u:"正方体、长方体、圆柱、圆锥、球的线框，隐藏棱用虚线，下面配公式和尺寸。", s:"正方体\nV = a³ = 216\n棱长 6 cm"},
+    {k:"proof", n:"证明链", g:"讲解", u:"已知 / 求证两张卡打头，下面编号推导一步步滑出来。讲证明题最清楚。", s:"已知：△ABC 中 AB = AC\n求证：∠B = ∠C\n作底边 BC 的中线 AD\n∵ AB = AC，BD = CD，AD = AD\n∴ △ABD ≌ △ACD（SSS）"},
+    {k:"sim", n:"相似 / 全等", g:"讲解", u:"两个同形三角形并排，对应边用同一种颜色标出来，中间放 ∽ 和相似比。", s:"两个三角形相似\n对应边成比例，对应角相等"},
+    {k:"figr", n:"图形推理", g:"讲解", u:"符号阵列找规律，格数可调，答案格金色高亮。行测图形推理题专用。", s:"找规律，下一格是什么\n○ △ □\n△ □ ○\n□ ○ *△"},
     {k:"free", n:"自由图层", g:"图文", u:"以上都不够用时的兜底。图片和文字随便摆，每个元素独立设出现/消失时间和动画。", s:"左边这张放慢一点进来\n右边这张错开 0.4 秒"}
   ];
 
