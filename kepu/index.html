@@ -44,7 +44,11 @@
   .btns button.pri{color:#04222b;background:var(--accent);border-color:var(--accent);font-weight:700}
 
   .tlbar{display:flex;gap:3px;height:26px;margin:2px 0 9px}
-  .tlbar .seg{position:relative;flex-grow:1;flex-basis:0;min-width:14px;background:#161d25;border:1px solid #232c36;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9.5px;color:#6d7a88;cursor:pointer;overflow:hidden;user-select:none}
+  .tlbar .seg{position:relative;flex-grow:1;flex-basis:0;min-width:14px;background:#161d25;border:1px solid #232c36;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;color:#6d7a88;cursor:pointer;overflow:hidden;user-select:none;padding:1px 2px;gap:1px}
+  .tlbar .seg .tl-n{font-style:normal;font-weight:700;font-size:10px;line-height:1.1;color:#8b98a6}
+  .tlbar .seg .tl-t{font-style:normal;font-size:8.5px;line-height:1.1;color:#5f6d7b;white-space:nowrap;overflow:hidden;max-width:100%}
+  .tlbar .seg.on .tl-n{color:#cfe4ff}
+  .tlbar .seg.on .tl-t{color:#8fb8e6}
   .tlbar .seg.on{background:#1b3350;border-color:#4d9fff;color:#cfe4ff}
   .tlbar .seg .h{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:ew-resize;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.13))}
   .tlbar .seg .h:hover{background:rgba(77,159,255,.5)}
@@ -6025,6 +6029,17 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       });
       c.appendChild(top);
 
+      (function(){
+        var tgRow=document.createElement("div"); tgRow.className="row";
+        var tgLab=document.createElement("span"); tgLab.textContent="备注";
+        var tgIn=document.createElement("input"); tgIn.type="text";
+        tgIn.value=sc.tag||""; tgIn.placeholder="时间轴上显示，如「开场」「第二步」";
+        tgIn.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        tgIn.onchange=function(){ sc.tag=this.value.trim(); renderTL(); commit(); };
+        tgRow.appendChild(tgLab); tgRow.appendChild(tgIn);
+        c.appendChild(tgRow);
+      })();
+
       if (sc.type==="prog"){
         function pRow(){ var r=document.createElement("div"); r.className="row"; return r; }
         function pLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
@@ -6981,8 +6996,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var d=document.createElement("div");
       d.className="seg"+(idx===cur?" on":"");
       d.style.flexGrow=String(Math.max(1, sc.dur/total*100));
-      d.textContent=String(idx+1);
-      d.title="第 "+(idx+1)+" 个 · "+sc.dur+"ms · "+(TYPES[sc.type]||{}).name;
+      var nm2=(TYPES[sc.type]||{}).name||sc.type;
+      var lb2=sc.tag ? String(sc.tag) : (nm2.length>4 ? nm2.slice(0,4) : nm2);
+      d.innerHTML='<b class="tl-n">'+(idx+1)+'</b><em class="tl-t">'+esc(lb2)+'</em>';
+      d.title="第 "+(idx+1)+" 个 · "+sc.dur+"ms · "+nm2+(sc.tag?(" · "+sc.tag):"");
       d.onclick=function(ev){
         if (ev.target && ev.target.className==="h") return;
         T.playing=false;
@@ -8202,6 +8219,73 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     rg.onchange=function(){ commit(); };
   }
   $("btnSty").onclick=openSty;
+
+  /* ---------- 双击画面就地改文案 ---------- */
+  var liveBox=null, liveTimer=0;
+  function openLiveEdit(i){
+    var sc=S.scenes[i]; if (!sc) return;
+    closeLiveEdit(false);
+    var r=stage.getBoundingClientRect();
+    var w=Math.max(280, Math.min(620, Math.max(300, r.width*0.94)));
+    var box=document.createElement("div");
+    box.style.cssText="position:fixed;z-index:9999;background:rgba(10,15,21,.97);border:1px solid rgba(77,159,255,.52);"
+      +"border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.75);padding:11px 12px 9px;display:flex;flex-direction:column;gap:8px";
+    box.style.width=w+"px";
+    box.style.left=Math.round(Math.max(8, r.left+(r.width-w)/2))+"px";
+    box.style.top=Math.round(Math.max(8, Math.min(window.innerHeight-260, r.top+r.height*0.12)))+"px";
+    var hd=document.createElement("div");
+    hd.style.cssText="display:flex;align-items:center;gap:8px;font-size:12px";
+    var ttl=document.createElement("b");
+    ttl.style.cssText="flex:1;color:#dbe9f8;font-weight:700;font-size:12px";
+    ttl.textContent="第 "+(i+1)+" 镜 · "+((TYPES[sc.type]||{}).name||sc.type);
+    var done=document.createElement("button");
+    done.textContent="完成";
+    done.style.cssText="background:#2a6ad6;color:#fff;border:0;border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:var(--font)";
+    hd.appendChild(ttl); hd.appendChild(done);
+    var ta=document.createElement("textarea");
+    ta.value=sc.text||"";
+    ta.style.cssText="width:100%;min-height:132px;max-height:46vh;background:#0b1015;color:#e6eef8;border:1px solid #2a3644;border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.72;font-family:var(--font);resize:vertical";
+    var tip=document.createElement("div");
+    tip.style.cssText="font-size:10.5px;color:#5f6d7b;line-height:1.6";
+    tip.textContent="边打边更新画面 · Esc 关闭 · Ctrl+Enter 完成";
+    box.appendChild(hd); box.appendChild(ta); box.appendChild(tip);
+    document.body.appendChild(box);
+    liveBox=box;
+    ta.oninput=function(){
+      sc.text=ta.value;
+      if (liveTimer) clearTimeout(liveTimer);
+      liveTimer=setTimeout(function(){ try{ build(); }catch(e){} }, 240);
+    };
+    box.addEventListener("keydown", function(e){
+      if (e.key==="Escape"){ e.preventDefault(); closeLiveEdit(true); }
+      else if (e.key==="Enter" && (e.ctrlKey||e.metaKey)){ e.preventDefault(); closeLiveEdit(true); }
+    });
+    done.onclick=function(){ closeLiveEdit(true); };
+    setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){} }, 30);
+  }
+  function closeLiveEdit(saveIt){
+    if (liveTimer){ clearTimeout(liveTimer); liveTimer=0; }
+    if (!liveBox) return;
+    try{ liveBox.remove(); }catch(e){}
+    liveBox=null;
+    if (saveIt){
+      try{ build(); }catch(e){}
+      try{ renderCards(); }catch(e){}
+      commit();
+    }
+  }
+  scenesBox.addEventListener("dblclick", function(e){
+    var el=e.target && e.target.closest ? e.target.closest(".sc") : null;
+    if (!el) return;
+    var i=sceneEls.indexOf(el);
+    if (i<0) return;
+    var sc=S.scenes[i];
+    if (sc.type==="video" || sc.type==="mockup" || sc.type==="compare"){ toast("这个镜头没有文案，参数在左侧面板"); return; }
+    T.playing=false;
+    T.t=sceneStart(i)+Math.min(700, Math.round(sc.dur*0.45));
+    try{ render(); }catch(err){}
+    openLiveEdit(i);
+  });
 
   $("btnLib").textContent="镜头库 "+LIB.length+" · 按场景挑 ▸";
   $("btnLib").onclick=openLib;
