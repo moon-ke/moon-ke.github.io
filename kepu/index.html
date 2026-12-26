@@ -213,8 +213,12 @@
     padding:.18em .7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mku .mku-body{position:relative}
   .mku .mku-body img{display:block;width:100%;height:auto}
-  .mku .mku-phone{border-radius:2.6em;padding:.7em;background:#0e161f;border:1px solid rgba(255,255,255,.14)}
-  .mku .mku-phone .mku-body{border-radius:2em;overflow:hidden}
+  .mku .mku-phone{border-radius:2.9em;padding:.62em;
+    background:linear-gradient(165deg,#39424f,#141a22 42%,#0c1116);
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 0 0 3px rgba(0,0,0,.72),0 46px 100px rgba(0,0,0,.7),
+      inset 0 1px 0 rgba(255,255,255,.16)}
+  .mku .mku-phone .mku-body{border-radius:2.1em;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
   .qr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3%;padding:0 10%}
   .qr .qr-card{background:#fff;padding:1.4%;border-radius:1.4%;box-shadow:0 26px 70px rgba(0,0,0,.55)}
   .qr .qr-card img{display:block;width:100%;height:auto}
@@ -675,7 +679,7 @@
   </div>
 
   <div class="sec">
-    <h2>镜头 <button class="libbtn" id="btnLib">镜头库 26 · 按场景挑 ▸</button><button class="libbtn" id="btnSty" style="margin-right:5px">🎨 一键换风格</button><button class="libbtn" id="btnCln" style="margin-right:5px">🧹 清理</button></h2>
+    <h2>镜头 <button class="libbtn" id="btnLib">镜头库 · 按场景挑 ▸</button><button class="libbtn" id="btnSty" style="margin-right:5px">🎨 一键换风格</button><button class="libbtn" id="btnCln" style="margin-right:5px">🧹 清理</button></h2>
     <button class="scriptbtn" id="btnScript">📝 粘贴口播稿 → 自动生成分镜</button>
     <div id="cards"></div>
     <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
@@ -4589,38 +4593,60 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 
   /* ---------- 32 设备 / 浏览器窗口框 ---------- */
   function buildMockup(el, sc, L2){
-    var F=fsOf(sc), rows=lines(sc);
+    var F=fsOf(sc);
     var box=document.createElement("div"); box.className="mku";
     var mode=sc.mode||"browser";
     var w=Math.round(L2.W*(sc.mw||0.84));
     var shell=document.createElement("div"); shell.className="mku-shell";
-    shell.style.width=w+"px";
-    shell.style.borderRadius=Math.round(L2.W*0.012)+"px";
     if (mode==="phone"){
       shell.className="mku-shell mku-phone";
-      shell.style.width=Math.round(w*0.62)+"px";
+      shell.style.width=Math.round(w*0.52)+"px";
+      shell.style.fontSize=Math.round(L2.W*0.026)+"px";
+    } else {
+      shell.style.width=w+"px";
+      shell.style.fontSize=Math.round(L2.W*0.012)+"px";
+      shell.style.borderRadius=Math.round(L2.W*0.012)+"px";
     }
     if (mode==="browser"){
       var bar=document.createElement("div"); bar.className="mku-bar";
       bar.style.fontSize=Math.round(L2.W*F*0.019)+"px";
-      bar.style.padding="0.7% 1.2%";
+      bar.style.padding="0.55em 0.9em";
       for (var i=0;i<3;i++){
         var dot=document.createElement("div"); dot.className="mku-dot";
+        dot.style.width="0.52em"; dot.style.height="0.52em";
         dot.style.background=["#ff6b6b","#ffd479","#4ade80"][i];
         bar.appendChild(dot);
       }
       var url=document.createElement("div"); url.className="mku-url";
+      url.style.padding="0.16em 0.7em";
+      url.style.fontSize="0.92em";
       url.textContent=sc.url||"app.example.com";
       bar.appendChild(url);
       shell.appendChild(bar);
     }
     var body=document.createElement("div"); body.className="mku-body";
-    if (sc.src){
-      var im=document.createElement("img"); im.src=sc.src; body.appendChild(im);
+    if (mode==="phone"){
+      body.style.cssText="position:relative;width:100%;aspect-ratio:9/19.5;background:#04070a;overflow:hidden;border-radius:2.1em";
+      if (sc.src){
+        var ip=document.createElement("img"); ip.src=sc.src;
+        ip.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:"+(sc.fit==="cover"?"cover":"contain");
+        body.appendChild(ip);
+      } else {
+        body.style.display="flex"; body.style.alignItems="center"; body.style.justifyContent="center";
+        body.style.color="#5f7488"; body.style.fontSize=Math.round(L2.W*0.022)+"px";
+        body.textContent="选一张竖屏截图";
+      }
     } else {
-      body.style.cssText="background:linear-gradient(150deg,#1b2532,#0f1620);display:flex;align-items:center;justify-content:center;color:#8199ae;font-size:"+Math.round(L2.W*F*0.030)+"px";
-      body.textContent="选一张截图放进这个窗口";
-      body.style.minHeight=Math.round(L2.H*0.30)+"px";
+      body.style.cssText="position:relative;display:flex;align-items:center;justify-content:center;background:#0b1118";
+      if (sc.src){
+        var im=document.createElement("img"); im.src=sc.src;
+        im.style.cssText="display:block;width:auto;height:auto;max-width:100%;max-height:"+Math.round(L2.H*0.66)+"px";
+        body.appendChild(im);
+      } else {
+        body.style.cssText="position:relative;background:linear-gradient(150deg,#1b2532,#0f1620);display:flex;align-items:center;justify-content:center;color:#8199ae;font-size:"+Math.round(L2.W*F*0.030)+"px";
+        body.textContent="选一张截图放进这个窗口";
+        body.style.minHeight=Math.round(L2.H*0.30)+"px";
+      }
     }
     shell.appendChild(body);
     box.appendChild(shell);
@@ -6051,6 +6077,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
             var mk2=nRow(); mk2.appendChild(nLab("地址栏"));
             mk2.appendChild(nTxt(sc.url, "app.example.com", function(v){ sc.url=v; build(); commit(); }));
             c.appendChild(mk2);
+          }
+          if ((sc.mode||"browser")==="phone"){
+            var mk3=nRow(); mk3.appendChild(nLab("图放进屏幕"));
+            mk3.appendChild(nSel([["","完整显示（留黑边）"],["cover","铺满（裁切）"]], sc.fit||"", function(v){ sc.fit=v; build(); commit(); }));
+            c.appendChild(mk3);
           }
           addRng("宽度", 0.4, 1.0, 0.02, (sc.mw||0.84), function(v){ sc.mw=v; }, function(v){ return Math.round(v*100)+"%"; });
         }
@@ -7719,7 +7750,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
 
   /* ---------- 事件 ---------- */
-  /* ---------- 镜头库（26 种，按场景挑，一键换掉当前镜头） ---------- */
+  /* ---------- 镜头库（按场景挑，一键换掉当前镜头） ---------- */
   var LIBC={"开场":"#ff8a5c","数据":"#4d9fff","过程":"#5ad1a0","图文":"#b58cff","演示":"#43c7d6","收尾":"#f0c45c"};
   var LIB = [
     {k:"claim", n:"断言标题", g:"开场", u:"破题用。一句话把结论砸出来，第二行小字补解释，最快让人愿意看下去。", s:"你以为它考算术\n其实考的是你敢不敢放弃"},
@@ -7763,7 +7794,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   var libEl=document.createElement("div");
   libEl.className="lib"; libEl.id="lib";
   libEl.innerHTML='<div class="lib-box">'
-    +'<div class="lib-hd"><h3>镜头库 · 26 种</h3>'
+    +'<div class="lib-hd"><h3>镜头库 · '+LIB.length+' 种</h3>'
     +'<p>点「换成当前镜头」= 把正在编辑的这一镜换类型并填好示例；点「＋」= 追加一个新镜头到末尾。Ctrl+Z 可撤销。</p>'
     +'<button class="lib-x" id="libX">×</button>'
     +'<input id="libQ" placeholder="搜：镜头名 / 场景 / 文案关键词，比如「对比」「报名」「emoji」">'
@@ -7861,6 +7892,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   $("btnSty").onclick=openSty;
 
+  $("btnLib").textContent="镜头库 "+LIB.length+" · 按场景挑 ▸";
   $("btnLib").onclick=openLib;
   $("libX").onclick=closeLib;
   libEl.addEventListener("click", function(e){ if (e.target===libEl) closeLib(); });
