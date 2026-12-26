@@ -2430,13 +2430,30 @@
       };
       top.appendChild(sel);
 
-      ["↑","↓","×"].forEach(function(sym){
-        var b=document.createElement("div"); b.className="mini"; b.textContent=sym;
-        b.onclick=function(){
+      var ACTS=[["↑","上移"],["↓","下移"],["⧉","复制成新镜头（插在后面）"],["＋","在这里插入一个镜头"],["×","删除"]];
+      ACTS.forEach(function(ac){
+        var sym=ac[0];
+        var b=document.createElement("div"); b.className="mini"; b.textContent=sym; b.title=ac[1];
+        b.onclick=function(ev){
+          if (sym==="＋"||sym==="⧉") ev.stopPropagation();
+          var ins=false;
           if (sym==="×"){ if (S.scenes.length>1) S.scenes.splice(i,1); }
-          if (sym==="↑" && i>0){ var a1=S.scenes[i-1]; S.scenes[i-1]=S.scenes[i]; S.scenes[i]=a1; }
-          if (sym==="↓" && i<S.scenes.length-1){ var a2=S.scenes[i+1]; S.scenes[i+1]=S.scenes[i]; S.scenes[i]=a2; }
-          renderCards(); build(); commit();
+          else if (sym==="↑" && i>0){ var a1=S.scenes[i-1]; S.scenes[i-1]=S.scenes[i]; S.scenes[i]=a1; }
+          else if (sym==="↓" && i<S.scenes.length-1){ var a2=S.scenes[i+1]; S.scenes[i+1]=S.scenes[i]; S.scenes[i]=a2; }
+          else if (sym==="⧉"){ S.scenes.splice(i+1,0,JSON.parse(JSON.stringify(sc))); ins=true; }
+          else if (sym==="＋"){ S.scenes.splice(i+1,0,{type:"claim",dur:3000,text:TYPES.claim.lines.join("\n")}); ins=true; }
+          renderCards(); build();
+          if (ins){
+            T.t=sceneStart(i+1)+Math.min(700, Math.round(S.scenes[i+1].dur*0.3)); render();
+            if (typeof renderTL==="function") renderTL();
+            var el=cards.children[i+1];
+            if (el){
+              try{ el.scrollIntoView({block:"center"}); }catch(e){ el.scrollIntoView(); }
+              el.style.boxShadow="inset 0 0 0 2px #4d9fff";
+              setTimeout(function(){ el.style.boxShadow=""; },1200);
+            }
+          }
+          commit();
         };
         top.appendChild(b);
       });
