@@ -167,11 +167,11 @@
   .cmp .cm-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);width:2em;height:2em;border-radius:50%;background:#0c121a;border:2px solid var(--ac);color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:.02em;z-index:9;opacity:0}
 
   /* ========== 14 折线趋势 ========== */
-  .ln{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6%}
-  .ln .ln-t{color:#a9bbcd;letter-spacing:.04em;text-align:center}
-  .ln svg{display:block;overflow:visible}
-  .ln .ln-x{fill:#8fa1b4;font-family:inherit}
-  .ln .ln-v{fill:#e9f2fc;font-weight:800;font-family:inherit}
+  .lnc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6%}
+  .lnc .lnc-t{color:#a9bbcd;letter-spacing:.04em;text-align:center}
+  .lnc svg{display:block;overflow:visible}
+  .lnc .lnc-x{fill:#8fa1b4;font-family:inherit}
+  .lnc .lnc-v{fill:#e9f2fc;font-weight:800;font-family:inherit}
 
   /* ========== 15 环形占比 ========== */
   .pe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5%;padding:0 7%}
@@ -1185,9 +1185,9 @@
     var F=fsOf(sc), rows=lines(sc);
     var pr=parsePairs(rows,true), items=pr.items, title=pr.title;
     if (items.length<2) items=[{l:"A",v:40},{l:"B",v:70},{l:"C",v:62}];
-    var box=document.createElement("div"); box.className="ln";
+    var box=document.createElement("div"); box.className="lnc";
     if (title){
-      var t=document.createElement("div"); t.className="ln-t";
+      var t=document.createElement("div"); t.className="lnc-t";
       t.style.fontSize=Math.round(L2.W*F*0.043)+"px";
       t.style.marginBottom=Math.round(L2.W*F*0.05)+"px";
       t.innerHTML=rich(title); box.appendChild(t);
@@ -1241,10 +1241,10 @@
       g.style.opacity="0"; svg.appendChild(g); dots.push(g);
 
       if (sc.val!==0){
-        var tv=sv("text",{x:cx,y:cy-r*3.2,"text-anchor":"middle","font-size":Math.round(SW*0.036),class:"ln-v"});
+        var tv=sv("text",{x:cx,y:cy-r*3.2,"text-anchor":"middle","font-size":Math.round(SW*0.036),class:"lnc-v"});
         tv.textContent=String(it.v); tv.style.opacity="0"; svg.appendChild(tv); labs.push(tv);
       }
-      var xt=sv("text",{x:cx,y:SH-padB+Math.round(SH*0.105),"text-anchor":"middle","font-size":Math.round(SW*0.031),class:"ln-x"});
+      var xt=sv("text",{x:cx,y:SH-padB+Math.round(SH*0.105),"text-anchor":"middle","font-size":Math.round(SW*0.031),class:"lnc-x"});
       xt.textContent=it.l; svg.appendChild(xt); xls.push(xt);
     });
     box.appendChild(svg); el.appendChild(box);
