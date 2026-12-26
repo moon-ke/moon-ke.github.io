@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 27 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 33 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -179,6 +179,60 @@
     background:rgba(255,255,255,.075);color:#dde9f6;border:1px solid rgba(255,255,255,.09);
     align-self:flex-start;word-break:break-word}
   .ch .ch-b.me{align-self:flex-end;background:var(--ac);color:#07121d;border-color:transparent;font-weight:600}
+
+  /* ========== 31 前后对比 / 32 设备框 / 33 二维码 ========== */
+  .cp{position:absolute;inset:0;display:block;overflow:hidden}
+  .cp .cp-a,.cp .cp-b{position:absolute;inset:0;background-size:cover;background-position:center}
+  .cp .cp-b{will-change:clip-path}
+  .cp .cp-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 18px rgba(0,0,0,.6);z-index:3}
+  .cp .cp-knob{position:absolute;top:50%;width:1.6em;height:1.6em;border-radius:50%;background:#fff;
+    transform:translate(-50%,-50%);z-index:4;display:flex;align-items:center;justify-content:center;
+    color:#0a121c;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .cp .cp-tag{position:absolute;top:5%;padding:.35em .8em;border-radius:99px;background:rgba(6,12,20,.62);
+    color:#e8f2fb;z-index:5;font-weight:700;border:1px solid rgba(255,255,255,.16)}
+  .cp .cp-tl{left:4%}
+  .cp .cp-tr{right:4%}
+  .mku{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 7%}
+  .mku .mku-shell{background:#151d27;border:1px solid rgba(255,255,255,.12);overflow:hidden;
+    box-shadow:0 40px 90px rgba(0,0,0,.62);position:relative}
+  .mku .mku-bar{display:flex;align-items:center;gap:.5em;background:#1d2733;border-bottom:1px solid rgba(255,255,255,.08)}
+  .mku .mku-dot{width:.62em;height:.62em;border-radius:50%;background:#4a5768;flex:0 0 auto}
+  .mku .mku-url{flex:1;background:rgba(255,255,255,.07);border-radius:6px;color:#93a6b9;
+    padding:.18em .7em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mku .mku-body{position:relative}
+  .mku .mku-body img{display:block;width:100%;height:auto}
+  .mku .mku-phone{border-radius:2.6em;padding:.7em;background:#0e161f;border:1px solid rgba(255,255,255,.14)}
+  .mku .mku-phone .mku-body{border-radius:2em;overflow:hidden}
+  .qr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3%;padding:0 10%}
+  .qr .qr-card{background:#fff;padding:1.4%;border-radius:1.4%;box-shadow:0 26px 70px rgba(0,0,0,.55)}
+  .qr .qr-card img{display:block;width:100%;height:auto}
+  .qr .qr-t1{color:#f1f7ff;font-weight:900;text-align:center;line-height:1.3}
+  .qr .qr-t2{color:#9fb2c5;text-align:center;line-height:1.4}
+
+  /* ========== 27 进度条 / 28 星级 / 29 选择 / 30 步骤条 ========== */
+  .str{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:2.4%}
+  .str .str-t{text-align:center;color:#e3eef9;font-weight:800;margin-bottom:1.4%}
+  .str .str-row{display:flex;align-items:center;gap:3%}
+  .str .str-lab{flex:0 0 auto;color:#b3c4d6;text-align:right;min-width:2.6em}
+  .str .str-stars{display:flex;gap:0.9%;align-items:center}
+  .str .str-val{flex:0 0 auto;color:#eaf3ff;font-weight:900;margin-left:1%}
+  .str .str-big{display:flex;flex-direction:column;align-items:center;gap:2.6%}
+  .qz{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8%;gap:3.2%}
+  .qz .qz-q{color:#f1f7ff;font-weight:800;line-height:1.34}
+  .qz .qz-opts{display:flex;flex-direction:column;gap:2.6%}
+  .qz .qz-opt{display:flex;align-items:center;gap:3%;padding:2.4% 3.4%;border-radius:16px;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);color:#dbe8f6;opacity:0}
+  .qz .qz-tag{flex:0 0 auto;width:1.5em;height:1.5em;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.10);color:#cfe0f2;font-weight:800}
+  .qz .qz-ok{margin-left:auto;opacity:0;font-weight:900}
+  .stp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 7%}
+  .stp .stp-wrap{width:100%;display:flex;align-items:flex-start;justify-content:space-between;position:relative}
+  .stp .stp-line{position:absolute;left:6%;right:6%;top:calc(0.9em - 2px);height:4px;background:rgba(255,255,255,.13);border-radius:3px}
+  .stp .stp-line-on{position:absolute;left:6%;top:calc(0.9em - 2px);height:4px;border-radius:3px;width:0;box-shadow:0 0 14px rgba(120,180,255,.55)}
+  .stp .stp-it{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1.4%}
+  .stp .stp-dot{width:1.8em;height:1.8em;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#121a24;border:2px solid rgba(255,255,255,.16);color:#8fa4b9;font-weight:900;position:relative;z-index:2}
+  .stp .stp-lab{text-align:center;color:#9fb2c5;line-height:1.3;max-width:92%}
 
   /* ========== 27 进度条 ========== */
   .pgs{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 7%;gap:2.2%}
@@ -523,7 +577,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 27 镜头</h1>
+    <h1>科普动画生成器 · 33 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -4273,6 +4327,383 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     });
   }
 
+  /* ---------- 31 前后对比滑屏 ---------- */
+  function buildCompare(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var box=document.createElement("div"); box.className="cp";
+    var a=document.createElement("div"); a.className="cp-a";
+    var b=document.createElement("div"); b.className="cp-b";
+    if (sc.imgA) a.style.backgroundImage="url("+sc.imgA+")";
+    if (sc.imgB) b.style.backgroundImage="url("+sc.imgB+")";
+    if (!sc.imgA && !sc.imgB){
+      a.style.background="linear-gradient(140deg,#1e2c3e,#0e1620)";
+      b.style.background="linear-gradient(140deg,#3a2a18,#1d130a)";
+    }
+    if (!sc.imgA){
+      var pa=document.createElement("div");
+      pa.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5c7086;font-size:"+Math.round(L2.W*F*0.028)+"px";
+      pa.textContent="点面板选「之前」的图";
+      a.appendChild(pa);
+    }
+    if (!sc.imgB){
+      var pb=document.createElement("div");
+      pb.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:5%;color:#a5814f;font-size:"+Math.round(L2.W*F*0.024)+"px;text-align:right";
+      pb.textContent="点面板选「之后」的图";
+      b.appendChild(pb);
+    }
+    var line=document.createElement("div"); line.className="cp-line";
+    var knob=document.createElement("div"); knob.className="cp-knob";
+    knob.style.fontSize=Math.round(L2.W*0.030)+"px";
+    knob.textContent="◀▶";
+    box.appendChild(a); box.appendChild(b); box.appendChild(line); box.appendChild(knob);
+
+    var t1=sc.tl||rows[0]||"之前", t2=sc.tr||rows[1]||"之后";
+    var tagA=document.createElement("div"); tagA.className="cp-tag cp-tl";
+    tagA.style.fontSize=Math.round(L2.W*0.026)+"px"; tagA.textContent=t1;
+    var tagB=document.createElement("div"); tagB.className="cp-tag cp-tr";
+    tagB.style.fontSize=Math.round(L2.W*0.026)+"px"; tagB.textContent=t2;
+    box.appendChild(tagA); box.appendChild(tagB);
+    el.appendChild(box);
+
+    var from=(sc.from==null?6:Number(sc.from)), to=(sc.to==null?58:Number(sc.to));
+    function put(x){
+      var c=Math.max(0,Math.min(100,x));
+      b.style.clipPath="inset(0 0 0 "+c.toFixed(2)+"%)";
+      line.style.left=c.toFixed(2)+"%";
+      knob.style.left=c.toFixed(2)+"%";
+    }
+    put(from);
+    addAnim(b, 180, Math.max(600, (sc.dur||2600)-500), function(p){
+      put(from+(to-from)*outCubic(p));
+    });
+    [[tagA,120],[tagB,260]].forEach(function(pair){
+      addAnim(pair[0], pair[1], 400, function(p){
+        var e=outExpo(p); pair[0].style.opacity=e;
+        pair[0].style.transform="translateY("+((1-e)*-8).toFixed(1)+"px)";
+      });
+    });
+  }
+
+  /* ---------- 32 设备 / 浏览器窗口框 ---------- */
+  function buildMockup(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var box=document.createElement("div"); box.className="mku";
+    var mode=sc.mode||"browser";
+    var w=Math.round(L2.W*(sc.mw||0.84));
+    var shell=document.createElement("div"); shell.className="mku-shell";
+    shell.style.width=w+"px";
+    shell.style.borderRadius=Math.round(L2.W*0.012)+"px";
+    if (mode==="phone"){
+      shell.className="mku-shell mku-phone";
+      shell.style.width=Math.round(w*0.62)+"px";
+    }
+    if (mode==="browser"){
+      var bar=document.createElement("div"); bar.className="mku-bar";
+      bar.style.fontSize=Math.round(L2.W*F*0.019)+"px";
+      bar.style.padding="0.7% 1.2%";
+      for (var i=0;i<3;i++){
+        var dot=document.createElement("div"); dot.className="mku-dot";
+        dot.style.background=["#ff6b6b","#ffd479","#4ade80"][i];
+        bar.appendChild(dot);
+      }
+      var url=document.createElement("div"); url.className="mku-url";
+      url.textContent=sc.url||"app.example.com";
+      bar.appendChild(url);
+      shell.appendChild(bar);
+    }
+    var body=document.createElement("div"); body.className="mku-body";
+    if (sc.src){
+      var im=document.createElement("img"); im.src=sc.src; body.appendChild(im);
+    } else {
+      body.style.cssText="background:linear-gradient(150deg,#1b2532,#0f1620);display:flex;align-items:center;justify-content:center;color:#8199ae;font-size:"+Math.round(L2.W*F*0.030)+"px";
+      body.textContent="选一张截图放进这个窗口";
+      body.style.minHeight=Math.round(L2.H*0.30)+"px";
+    }
+    shell.appendChild(body);
+    box.appendChild(shell);
+    el.appendChild(box);
+    addAnim(shell, 140, 620, function(p){
+      var e=outExpo(p);
+      shell.style.opacity=e;
+      shell.style.transform="translateY("+((1-e)*Math.round(L2.H*0.03)).toFixed(1)+"px) scale("+(0.955+0.045*e).toFixed(3)+")";
+    });
+  }
+
+  /* ---------- 33 二维码引流卡 ---------- */
+  function buildQr(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var box=document.createElement("div"); box.className="qr";
+    var qs=Math.round(Math.min(L2.W,L2.H)*(sc.qs||0.34));
+    var card=document.createElement("div"); card.className="qr-card";
+    card.style.width=qs+"px";
+    card.style.borderRadius=Math.round(qs*0.06)+"px";
+    if (sc.src){
+      var im=document.createElement("img"); im.src=sc.src;
+      im.style.borderRadius=Math.round(qs*0.03)+"px";
+      card.appendChild(im);
+    } else {
+      card.style.cssText="width:"+qs+"px;height:"+qs+"px;background:#fff;border-radius:"+Math.round(qs*0.06)+"px;display:flex;align-items:center;justify-content:center;color:#8b98a6;font-size:"+Math.round(qs*0.08)+"px;text-align:center";
+      card.textContent="在这里上传二维码";
+    }
+    var t1=document.createElement("div"); t1.className="qr-t1";
+    t1.style.fontSize=Math.round(L2.W*F*0.046)+"px";
+    t1.innerHTML=rich(rows[0]||"扫码进群领资料");
+    box.appendChild(card); box.appendChild(t1);
+    if (rows[1]){
+      var t2=document.createElement("div"); t2.className="qr-t2";
+      t2.style.fontSize=Math.round(L2.W*F*0.032)+"px";
+      t2.innerHTML=rich(rows[1]);
+      box.appendChild(t2);
+    }
+    el.appendChild(box);
+    addAnim(card, 120, 620, function(p){
+      var e=outExpo(p);
+      card.style.opacity=e;
+      card.style.transform="translateY("+((1-e)*Math.round(L2.H*0.025)).toFixed(1)+"px) scale("+(0.94+0.06*e).toFixed(3)+")";
+    });
+    addAnim(t1, 420, 460, function(p){
+      var e=outExpo(p); t1.style.opacity=e;
+      t1.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+    });
+  }
+
+  /* ---------- 28 星级评分 ---------- */
+  var STAR_D="M12 2.2l2.95 6.15 6.75.92-4.9 4.72 1.2 6.72L12 17.5l-6 3.21 1.2-6.72-4.9-4.72 6.75-.92z";
+  function starEl(px, fill, ac){
+    var d=document.createElement("div");
+    d.style.cssText="position:relative;width:"+px+"px;height:"+px+"px;flex:0 0 "+px+"px";
+    var g=sv("svg",{viewBox:"0 0 24 24"});
+    g.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%";
+    g.appendChild(sv("path",{d:STAR_D,fill:"rgba(255,255,255,.13)"}));
+    d.appendChild(g);
+    var a=sv("svg",{viewBox:"0 0 24 24"});
+    a.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;clip-path:inset(0 "+Math.round((1-Math.max(0,Math.min(1,fill)))*100)+"% 0 0)";
+    a.appendChild(sv("path",{d:STAR_D,fill:ac}));
+    d.appendChild(a);
+    return {box:d, top:a};
+  }
+  function buildStars(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl="", items=[];
+    rows.forEach(function(l,i){
+      var m=String(l).match(/^(.{1,18}?)[\s:：]+(\d+(?:\.\d+)?)\s*(?:\/\s*5)?$/);
+      if (m) items.push({lab:m[1].trim(), v:Math.max(0,Math.min(5,parseFloat(m[2])))});
+      else if (i===0) ttl=l;
+    });
+    if (!items.length){
+      var solo=parseFloat(String(ttl||"").replace(/[^\d.]/g,""));
+      if (isFinite(solo) && solo>0){ items=[{lab:sc.lab||"综合评分", v:Math.min(5,solo)}]; ttl=sc.lab2||""; }
+      else items=[{lab:"综合", v:4.6}];
+    }
+    var ac=sc.ac||"#4d9fff";
+    var box=document.createElement("div"); box.className="str";
+    if (ttl && items.length>1){
+      var t=document.createElement("div"); t.className="str-t";
+      t.style.fontSize=Math.round(L2.W*F*0.040)+"px"; t.innerHTML=rich(ttl);
+      box.appendChild(t);
+      addAnim(t, 80, 400, function(p){ t.style.opacity=outExpo(p); });
+    }
+    if (items.length===1){
+      var it0=items[0];
+      var big=document.createElement("div"); big.className="str-big";
+      var starPx=Math.round(L2.W*F*0.115);
+      var line=document.createElement("div");
+      line.style.cssText="display:flex;gap:"+Math.round(starPx*0.12)+"px;align-items:center";
+      var stars=[];
+      for (var si=0; si<5; si++){
+        var s1=starEl(starPx, 0, ac);
+        line.appendChild(s1.box); stars.push(s1);
+      }
+      var num=document.createElement("div");
+      num.style.cssText="font-size:"+Math.round(L2.W*F*0.135)+"px;font-weight:900;color:#f3f8ff;line-height:1";
+      num.textContent="0.0";
+      var cap=document.createElement("div");
+      cap.style.cssText="font-size:"+Math.round(L2.W*F*0.038)+"px;color:#9fb2c5";
+      cap.textContent=it0.lab;
+      big.appendChild(line); big.appendChild(num); big.appendChild(cap);
+      box.appendChild(big);
+      addAnim(line, 200, 760, function(p){
+        var e=outCubic(p), cur=it0.v*e;
+        stars.forEach(function(st,i){
+          var f=Math.max(0,Math.min(1,cur-i));
+          st.top.style.clipPath="inset(0 "+Math.round((1-f)*100)+"% 0 0)";
+        });
+        num.textContent=(sc.dec===0? Math.round(cur) : cur.toFixed(1));
+      });
+      addAnim(cap, 700, 380, function(p){ cap.style.opacity=outCubic(p); });
+    } else {
+      var labFs=Math.round(L2.W*F*0.032), starPx2=Math.round(L2.W*F*0.044*0.72);
+      items.slice(0,6).forEach(function(it,i){
+        var row=document.createElement("div"); row.className="str-row";
+        var lb=document.createElement("div"); lb.className="str-lab";
+        lb.style.fontSize=labFs+"px"; lb.textContent=it.lab;
+        var sts=document.createElement("div"); sts.className="str-stars";
+        var arr=[];
+        for (var k=0;k<5;k++){ var s2=starEl(starPx2,0,ac); sts.appendChild(s2.box); arr.push(s2); }
+        var vl=document.createElement("div"); vl.className="str-val";
+        vl.style.fontSize=Math.round(labFs*1.02)+"px"; vl.textContent="0";
+        row.appendChild(lb); row.appendChild(sts); row.appendChild(vl);
+        box.appendChild(row);
+        var at=140+i*220, vv=it.v;
+        addAnim(row, at-60<0?0:at-60, 380, function(p){
+          var e=outExpo(p); row.style.opacity=e;
+          row.style.transform="translateY("+((1-e)*10).toFixed(1)+"px)";
+        });
+        addAnim(sts, at, 640, function(p){
+          var e=outCubic(p), cur=vv*e;
+          arr.forEach(function(st,ix){
+            var f=Math.max(0,Math.min(1,cur-ix));
+            st.top.style.clipPath="inset(0 "+Math.round((1-f)*100)+"% 0 0)";
+          });
+          vl.textContent=cur.toFixed(1);
+        });
+      });
+    }
+    el.appendChild(box);
+  }
+
+  /* ---------- 29 选择题 ---------- */
+  function buildQuiz(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    if (!rows.length) rows=["哪个才是正确做法？"];
+    var q=rows[0], opts=[], autoAns=-1;
+    rows.slice(1).forEach(function(l,i){
+      var correct=/^[*＊✓√]/.test(l);
+      var txt=String(l).replace(/^[*＊✓√]\s*/,"");
+      var m=txt.match(/^[A-Da-d][.、)）:：]\s*(.+)$/);
+      if (m) txt=m[1];
+      if (correct) autoAns=i;
+      opts.push(txt);
+    });
+    if (!opts.length) opts=["选项一","选项二","选项三"];
+    var ans=(sc.ans!=null)? (Number(sc.ans)-1) : autoAns;
+    var ac=sc.ac||"#4d9fff";
+    var box=document.createElement("div"); box.className="qz";
+    var qEl=document.createElement("div"); qEl.className="qz-q";
+    qEl.style.fontSize=Math.round(L2.W*F*0.050)+"px";
+    qEl.innerHTML=rich(q);
+    box.appendChild(qEl);
+    addAnim(qEl, 80, 460, function(p){
+      var e=outExpo(p); qEl.style.opacity=e; qEl.style.transform="translateY("+((1-e)*14).toFixed(1)+"px)";
+    });
+    var list=document.createElement("div"); list.className="qz-opts";
+    var rowsEl=[];
+    opts.slice(0,4).forEach(function(txt,i){
+      var o=document.createElement("div"); o.className="qz-opt";
+      o.style.fontSize=Math.round(L2.W*F*0.036)+"px";
+      var tg=document.createElement("div"); tg.className="qz-tag";
+      tg.style.fontSize=Math.round(L2.W*F*0.028)+"px";
+      tg.textContent="ABCD"[i]||String(i+1);
+      var sp=document.createElement("div"); sp.style.flex="1"; sp.innerHTML=rich(txt);
+      var ok=document.createElement("div"); ok.className="qz-ok";
+      ok.style.cssText="margin-left:auto;font-size:"+Math.round(L2.W*F*0.040)+"px;color:"+ac+";opacity:0;font-weight:900";
+      ok.textContent="✓";
+      o.appendChild(tg); o.appendChild(sp); o.appendChild(ok);
+      list.appendChild(o);
+      rowsEl.push({o:o, ok:ok, tg:tg});
+
+      addAnim(o, 420+i*240, 420, function(p){
+        var e=outExpo(p); o.style.opacity=e;
+        o.style.transform="translateX("+((1-e)*(i%2?16:-16)).toFixed(1)+"px)";
+      });
+    });
+    box.appendChild(list);
+    el.appendChild(box);
+
+    if (ans>=0 && ans<rowsEl.length && sc.reveal!==0){
+      var revealAt=420+opts.length*240+380;
+      addAnim(rowsEl[ans].o, revealAt, 420, function(p){
+        var e=outCubic(p);
+        rowsEl[ans].o.style.background="rgba("+(sc.ac? hex2rgb(ac):"77,159,255")+","+(0.10+0.16*e).toFixed(3)+")";
+        rowsEl[ans].o.style.borderColor="rgba(77,159,255,"+(0.3+0.7*e).toFixed(2)+")";
+        rowsEl[ans].tg.style.background=ac;
+        rowsEl[ans].tg.style.color="#08131e";
+        rowsEl[ans].ok.style.opacity=e;
+      });
+      rowsEl.forEach(function(r,i){
+        if (i===ans) return;
+        addAnim(r.o, revealAt, 300, function(p){
+          r.o.style.opacity=(1-0.55*outCubic(p)).toFixed(3);
+        });
+      });
+    }
+  }
+  function hex2rgb(h){
+    var s=String(h).replace("#","");
+    if (s.length===3) s=s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    var n=parseInt(s,16);
+    if (!isFinite(n)) return "77,159,255";
+    return [(n>>16)&255,(n>>8)&255,n&255].join(",");
+  }
+
+  /* ---------- 30 步骤条 ---------- */
+  function buildStepper(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    if (!rows.length) rows=["下载","配置","重启"];
+    rows=rows.slice(0,5);
+    var n=rows.length, cur=(sc.cur==null? n : Math.max(0,Math.min(n,Number(sc.cur))));
+    var ac=sc.ac||"#4d9fff", ac2=sc.ac2||"#ffd479";
+    var box=document.createElement("div"); box.className="stp";
+    var wrap=document.createElement("div"); wrap.className="stp-wrap";
+    var dotPx=Math.round(L2.W*F*0.056*(sc.ph||1));
+    wrap.style.fontSize=dotPx+"px";
+
+    var line=document.createElement("div"); line.className="stp-line";
+    wrap.appendChild(line);
+    var lineOn=document.createElement("div"); lineOn.className="stp-line-on";
+    lineOn.style.background="linear-gradient(90deg,"+ac+","+ac2+")";
+    wrap.appendChild(lineOn);
+
+    var labFs=Math.round(L2.W*F*0.030);
+    var items=[];
+    rows.forEach(function(txt,i){
+      var it=document.createElement("div"); it.className="stp-it";
+      var dot=document.createElement("div"); dot.className="stp-dot";
+      dot.style.cssText="width:1.8em;height:1.8em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:"+Math.round(dotPx*0.52)+"px;font-weight:900;position:relative;z-index:2;background:#121a24;border:2px solid rgba(255,255,255,.16);color:#8fa4b9";
+      dot.textContent=String(i+1);
+      var lb=document.createElement("div"); lb.className="stp-lab";
+      lb.style.fontSize=labFs+"px"; lb.innerHTML=rich(txt);
+      it.appendChild(dot); it.appendChild(lb);
+      wrap.appendChild(it);
+      items.push({it:it, dot:dot, lb:lb});
+    });
+    box.appendChild(wrap);
+    el.appendChild(box);
+
+    /* 连线从 0 长到当前步 */
+    var spanPct=(n<=1)?0:(((cur-1)/(n-1))*88);
+    addAnim(lineOn, 220, 620, function(p){
+      var e=outCubic(p);
+      lineOn.style.width=(spanPct*e).toFixed(2)+"%";
+    });
+    items.forEach(function(o,i){
+      var at=160+i*200;
+      addAnim(o.it, at, 400, function(p){
+        var e=outExpo(p);
+        o.it.style.opacity=e;
+        o.it.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+      });
+      if (i+1<=cur){
+        var doneAt=at+320;
+        addAnim(o.dot, doneAt, 380, function(p){
+          var e=outCubic(p);
+          if (i+1<cur){
+            o.dot.textContent="✓";
+            o.dot.style.background="linear-gradient(135deg,"+ac+","+ac2+")";
+            o.dot.style.borderColor="transparent";
+            o.dot.style.color="#07131e";
+            o.lb.style.color="#dce9f7";
+          } else {
+            o.dot.style.borderColor=ac;
+            o.dot.style.color="#eaf3ff";
+            o.dot.style.boxShadow="0 0 "+(dotPx*(0.3+0.7*e)).toFixed(0)+"px "+ac;
+            o.lb.style.color="#eaf3ff";
+          }
+        });
+      }
+    });
+  }
+
   /* ---------- 27 进度条 ---------- */
   function parsePgs(l){
     var m=String(l).match(/^(.{1,18}?)[\s:：]+(-?\d+(?:\.\d+)?)\s*[%％]?$/);
@@ -4708,6 +5139,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     fml:{name:"逐行推导", lines:["第一行结论","第二行推导 【关键项】","第三行收口"], build:buildFml},
     num:{name:"大数字", lines:["86%","的人在第 2 步就放弃了"], build:buildNum},
     prog:{name:"进度条", lines:["备考进度","行测 71","申论 66"], build:buildProg},
+    stars:{name:"星级评分", lines:["软件测评","界面 4.5","稳定 4","免费 5"], build:buildStars},
+    quiz:{name:"选择题", lines:["哪个才是正确做法？","*先备份再改","直接改配置","问别人要"], build:buildQuiz},
+    stepper:{name:"步骤条", lines:["下载安装","改配置","重启生效"], build:buildStepper},
+    compare:{name:"前后对比滑屏", lines:["之前","之后"], build:buildCompare},
+    mockup:{name:"设备窗口框", img:true, lines:[""], build:buildMockup},
+    qr:{name:"二维码引流卡", img:true, lines:["扫码进群领资料","公众号回复「提取码」"], build:buildQr},
     quote:{name:"金句引用", lines:["真正拉开差距的\n不是刷了多少题","—— 某省考状元复盘"], build:buildQuote},
     stat:{name:"数据卡片组", lines:["三个月的复盘结果","86% 坚持复盘的人","62 平均提分","3 倍 上岸概率"], build:buildStat},
     cmp:{name:"左右对比", lines:["两种复习方式","只看视频教程 | 动手改一遍配置","记住结论 | 记住推理过程"], build:buildCmp},
@@ -4765,6 +5202,22 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     num:[
       "86%\n的人在第 2 步就放弃了",
       "3 倍\n复盘者的上岸概率"
+    ],
+    stars:[
+      "这个软件值得装吗\n界面 4.5\n稳定 4\n免费 5",
+      "4.6\n综合评分"
+    ],
+    quiz:[
+      "遇到 config 报错，第一步该做什么？\n*先备份再改\n直接改配置\n删掉重装",
+      "行测做不完，最该先砍哪块？\n*数量关系\n常识判断\n资料分析"
+    ],
+    stepper:[
+      "下载安装包\n改好配置文件\n重启后生效",
+      "看真题\n整错题\n再复盘"
+    ],
+    qr:[
+      "扫码进群，领全套资料\n公众号「大学生情报局」回复「资料」",
+      "扫码加我，问题随时问\n每天更新考公真题"
     ],
     prog:[
       "备考进度\n行测 71\n申论 66\n面试 0",
@@ -4837,7 +5290,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -5308,6 +5761,93 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
             pk2.appendChild(rm);
           }
           c.appendChild(pk2);
+        }
+      }
+
+      if (sc.type==="compare"){
+        var cpb=document.createElement("div"); cpb.className="pick";
+        function cpPick(which, label, tip){
+          var b=document.createElement("button"); b.textContent=label;
+          b.onclick=function(){
+            pickImage(function(data,ar){ sc[which]=data; renderCards(); build(); commit(); }, 1400, 0.82);
+          };
+          return b;
+        }
+        cpb.appendChild(cpPick("imgA","选「之前」的图"));
+        cpb.appendChild(cpPick("imgB","选「之后」的图"));
+        c.appendChild(cpb);
+        var cpt=document.createElement("div");
+        cpt.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 7px 0;line-height:1.55";
+        cpt.textContent=(sc.imgA?"已选之前图 · ":"未选之前图 · ")+(sc.imgB?"已选之后图":"未选之后图");
+        c.appendChild(cpt);
+      }
+
+      if (sc.type==="stars" || sc.type==="quiz" || sc.type==="stepper" || sc.type==="compare" || sc.type==="mockup" || sc.type==="qr"){
+        function nRow(){ var r=document.createElement("div"); r.className="row"; return r; }
+        function nLab(t){ var sp=document.createElement("span"); sp.textContent=t; return sp; }
+        function nSel(opts, cur, onch){
+          var sl=document.createElement("select");
+          sl.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+          opts.forEach(function(o){
+            var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1];
+            if (String(cur==null?"":cur)===o[0]) op.selected=true;
+            sl.appendChild(op);
+          });
+          sl.onchange=function(){ onch(this.value); };
+          return sl;
+        }
+        function nTxt(val, ph, onch){
+          var inp=document.createElement("input"); inp.type="text";
+          inp.value=(val&&val!=="null")?val:""; inp.placeholder=ph||"";
+          inp.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+          inp.onchange=function(){ onch(this.value); };
+          return inp;
+        }
+        if (sc.type==="stars"){
+          var sr1=nRow(); sr1.appendChild(nLab("小数位"));
+          sr1.appendChild(nSel([["1","1 位（4.6）"],["0","整数（5）"]], (sc.dec===0?"0":"1"), function(v){ sc.dec=(v==="1"?1:0); build(); commit(); }));
+          c.appendChild(sr1);
+        }
+        if (sc.type==="quiz"){
+          var qz1=nRow(); qz1.appendChild(nLab("正确项"));
+          qz1.appendChild(nSel([["1","A / 第 1 项"],["2","B / 第 2 项"],["3","C / 第 3 项"],["4","D / 第 4 项"]], String(sc.ans||1), function(v){ sc.ans=Number(v); build(); commit(); }));
+          c.appendChild(qz1);
+          var qz2=nRow(); qz2.appendChild(nLab("揭晓答案"));
+          qz2.appendChild(nSel([["1","显示（打勾）"],["0","不显示"]], (sc.reveal===0?"0":"1"), function(v){ sc.reveal=(v==="1"?1:0); build(); commit(); }));
+          c.appendChild(qz2);
+          var qzt=document.createElement("div");
+          qzt.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 6px 0;line-height:1.55";
+          qzt.textContent="选项行首加 * 会自动识别为正确答案";
+          c.appendChild(qzt);
+        }
+        if (sc.type==="stepper"){
+          var _sn=Math.max(1,Math.min(5,lines(sc).length));
+          addRng("到第几步", 0, 5, 1, (sc.cur==null?_sn:sc.cur), function(v){ sc.cur=v; }, function(v){ return v==0?"还没开始":v+" 步"; });
+          addRng("点大小", 0.7, 1.8, 0.05, (sc.ph||1), function(v){ sc.ph=v; }, function(v){ return Number(v).toFixed(2); });
+        }
+        if (sc.type==="compare"){
+          addRng("起始位置", 0, 100, 1, (sc.from==null?6:sc.from), function(v){ sc.from=v; }, function(v){ return v+"%"; });
+          addRng("结束位置", 0, 100, 1, (sc.to==null?58:sc.to), function(v){ sc.to=v; }, function(v){ return v+"%"; });
+          var cp1=nRow(); cp1.appendChild(nLab("左标签"));
+          cp1.appendChild(nTxt(sc.tl, "之前", function(v){ sc.tl=v; build(); commit(); }));
+          c.appendChild(cp1);
+          var cp2=nRow(); cp2.appendChild(nLab("右标签"));
+          cp2.appendChild(nTxt(sc.tr, "之后", function(v){ sc.tr=v; build(); commit(); }));
+          c.appendChild(cp2);
+        }
+        if (sc.type==="mockup"){
+          var mk1=nRow(); mk1.appendChild(nLab("外壳"));
+          mk1.appendChild(nSel([["browser","浏览器窗口"],["phone","手机外框"],["none","只要圆角阴影"]], sc.mode||"browser", function(v){ sc.mode=v; build(); commit(); }));
+          c.appendChild(mk1);
+          if ((sc.mode||"browser")==="browser"){
+            var mk2=nRow(); mk2.appendChild(nLab("地址栏"));
+            mk2.appendChild(nTxt(sc.url, "app.example.com", function(v){ sc.url=v; build(); commit(); }));
+            c.appendChild(mk2);
+          }
+          addRng("宽度", 0.4, 1.0, 0.02, (sc.mw||0.84), function(v){ sc.mw=v; }, function(v){ return Math.round(v*100)+"%"; });
+        }
+        if (sc.type==="qr"){
+          addRng("二维码大小", 0.16, 0.6, 0.01, (sc.qs||0.34), function(v){ sc.qs=v; }, function(v){ return Math.round(v*100)+"%"; });
         }
       }
 
@@ -6950,6 +7490,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     {k:"claim", n:"断言标题", g:"开场", u:"破题用。一句话把结论砸出来，第二行小字补解释，最快让人愿意看下去。", s:"你以为它考算术\n其实考的是你敢不敢放弃"},
     {k:"num", n:"大数字", g:"开场", u:"用一个数字压住整个画面，冲击力最强。适合「86% 的人都卡在这」。", s:"86%\n的人在第 2 步就放弃了"},
     {k:"prog", n:"进度条", g:"数据", u:"多条进度条或单个大圆环，数值从 0 涨上去，讲「到什么程度了」最直观。", s:"备考进度\n行测 71\n申论 66\n面试 0"},
+    {k:"stars", n:"星级评分", g:"数据", u:"5 颗星按分数点亮（支持半星），单条是大号总评卡，多条是逐项打分表，测评/吐槽都用得上。", s:"这个软件值得装吗\n界面 4.5\n稳定 4\n免费 5"},
+    {k:"quiz", n:"选择题", g:"讲解", u:"题干 + 3~4 个选项，选项逐条飞入，最后正确项高亮打勾、错项变灰。考公刷题、误区纠错最好用。", s:"遇到 config 报错，第一步该做什么？\n*先备份再改\n直接改配置\n删掉重装"},
+    {k:"stepper", n:"步骤条", g:"结构", u:"①②③ 横向流程，连线长到当前步、走过的打勾、当前步发光，讲「现在走到哪一步」清楚。", s:"下载安装包\n改好配置文件\n重启后生效"},
+    {k:"compare", n:"前后对比滑屏", g:"图片", u:"两张图叠在一起，中间一条滑杆从左扫到右揭开「之后」，改造前后、新旧界面、化妆前后都抓眼。", s:"之前\n之后"},
+    {k:"mockup", n:"设备窗口框", g:"图片", u:"把截图套进浏览器窗口或手机外框，配圆点红绿灯和地址栏，软件演示立刻像真产品。", s:""},
+    {k:"qr", n:"二维码引流卡", g:"图片", u:"白底圆角二维码 + 两行文案，片尾引流到公众号/群。", s:"扫码进群，领全套资料\n公众号「大学生情报局」回复「资料」"},
     {k:"quote", n:"金句引用", g:"开场", u:"借一句话立观点，带署名更可信。适合给整条片子定调。", s:"真正拉开差距的\n不是刷了多少题\n而是复盘了没有\n—— 某省考状元"},
     {k:"icon", n:"图标网格", g:"开场", u:"emoji + 文字排成网格，做步骤或清单时比纯列表活泼。", s:"🖥 打开官网下载\n⚙ 改好配置文件\n🔁 重启后生效\n✅ 完成"},
     {k:"bars", n:"数据对比", g:"数据", u:"两三个对象比高低。柱子带数字和标签，一眼看出差距。", s:"同样刷 3000 题，差别在这\n只刷题 62\n复盘+刷题 86"},
@@ -7102,7 +7648,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var base=/^(image|zoom|mark|split)$/.test(sc.type)?1700:700;
     var rows=txt.split("\n").filter(function(x){ return x.trim(); }).length||1;
     var d;
-    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars)$/.test(sc.type)){
+    if (/^(list|flow|icon|rank|funnel|cal|chat|code|tbl|cmp|stat|pie|line|bars|stars|quiz|stepper)$/.test(sc.type)){
       d=800+rows*850+n*25;
     } else {
       d=base+n*(1000/cps);
@@ -7123,6 +7669,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function guessType(sp){
     var t=String(sp).replace(/\s/g,"");
+    if (/[A-DＡ-Ｄ][、.．)）].{1,60}[A-DＡ-Ｄ][、.．)）]/.test(sp)) return "quiz";
+    if (/[①②③④].{1,20}[②③④]/.test(t)) return "stepper";
     if (/[0-9]+(\.[0-9]+)?(%|％|倍|万|亿|元|块|分钟|小时|天|人|题|个)/.test(t) && t.length<=26) return "num";
     if (/^[「“"]/.test(t) && /[」”"]$/.test(t) && t.length<=38) return "quote";
     return "claim";
