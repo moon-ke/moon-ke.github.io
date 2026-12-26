@@ -136,6 +136,21 @@
   .num{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 9%}
   .num .v{font-weight:900;color:#f4f9ff;letter-spacing:-.02em;line-height:1}
   .num .d{color:#9fb2c6;line-height:1.5;margin-top:34px}
+
+  /* 10 自由图层 */
+  .free{position:absolute;inset:0}
+  .fitem{position:absolute;transform:translate(-50%,-50%);cursor:move}
+  .fin{display:block;will-change:transform}
+  .fin img{display:block;width:100%;height:auto;border-radius:8px}
+  .fin.txt{line-height:1.35;white-space:pre-wrap}
+  body.editing .fitem.on .fin{outline:2px dashed #4d9fff;outline-offset:7px}
+  .items{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+  .itm{display:flex;align-items:center;gap:7px;padding:4px 6px;border:1px solid var(--line2);border-radius:4px;font-size:11px;color:#9fb0c2;cursor:pointer;background:#12181f}
+  .itm img{width:30px;height:22px;object-fit:cover;border-radius:2px}
+  .itm.on{border-color:#4d9fff;color:#dbe9f8}
+  .itm span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .itm i{font-style:normal;color:#7a8794;padding:0 3px}
+  .itm i:hover{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -166,6 +181,20 @@
     <div class="btns" style="margin-top:9px">
       <button id="btnEdit" class="pri">拖动：开</button>
       <button id="btnLayReset">重置布局</button>
+    </div>
+    <div id="selBox" style="display:none;border-top:1px solid var(--line);margin-top:11px;padding-top:11px">
+      <h2 style="margin-bottom:9px">选中元素 <b id="vSel" style="color:#8fa6bd;font-weight:500"></b></h2>
+      <textarea id="stx" style="width:100%;min-height:46px;margin-bottom:8px" placeholder="文字内容"></textarea>
+      <div class="layrow"><span>左右</span><input type="range" id="sx" min="-10" max="110" step="0.5"><b id="vsx"></b></div>
+      <div class="layrow"><span>上下</span><input type="range" id="sy" min="-10" max="110" step="0.5"><b id="vsy"></b></div>
+      <div class="layrow"><span>宽度</span><input type="range" id="sw" min="5" max="100" step="0.5"><b id="vsw"></b></div>
+      <div class="layrow" id="rowFs"><span>字号</span><input type="range" id="sfs" min="1.5" max="14" step="0.1"><b id="vsfs"></b></div>
+      <div class="layrow" id="rowC"><span>颜色</span><input type="color" id="scl" style="height:22px;flex:1;border:none;background:none;padding:0"></div>
+      <div class="btns" style="grid-template-columns:1fr 1fr 1fr">
+        <button id="btnFront">上移</button>
+        <button id="btnBack">下移</button>
+        <button id="btnDelEl">删除</button>
+      </div>
     </div>
     <p style="margin-top:9px;font-size:11px;color:#5b6673;line-height:1.6">开「拖动」后直接在画面里拖当前镜头，滚轮缩放。滑杆调左右、上下、整体大小、字号。</p>
   </div>
@@ -227,7 +256,7 @@
     ]
   };
 
-  var T = {t:0, playing:false, last:0, raf:0, k:1, edit:true};
+  var T = {t:0, playing:false, last:0, raf:0, k:1, edit:true, sel:null};
   var anims = [], curSI = 0, sceneEls = [], sceneLays = [];
   function ensureLay(sc){ if(!sc.lay) sc.lay={ox:0,oy:0,s:1,fs:1,cx:0,cy:0}; return sc.lay; }
   function fsOf(sc){ return (sc.lay && sc.lay.fs) || 1; }
@@ -603,6 +632,40 @@
     });
   }
 
+  /* ---------- 镜头 10 自由图层 ---------- */
+  function buildFree(el, sc, L2){
+    var box=document.createElement("div"); box.className="free";
+    var items=sc.items||[];
+    items.forEach(function(it,i){
+      var host=document.createElement("div"); host.className="fitem";
+      host.dataset.i=i;
+      host.style.left=(it.x==null?50:it.x)+"%";
+      host.style.top=(it.y==null?50:it.y)+"%";
+      if (T.sel && T.sel.si===curSI && T.sel.ii===i) host.classList.add("on");
+
+      var fin=document.createElement("div"); fin.className="fin";
+      if (it.k==="img"){
+        fin.style.width=((it.w||60)/100*L2.W)+"px";
+        var im=document.createElement("img"); im.src=it.src; fin.appendChild(im);
+      } else {
+        fin.classList.add("txt");
+        fin.style.width=((it.w||70)/100*L2.W)+"px";
+        fin.style.fontSize=Math.round((it.fs||4.6)/100*L2.W)+"px";
+        fin.style.color=it.c||"#eaf3ff";
+        fin.style.textAlign=it.al||"center";
+        fin.textContent=it.text||"";
+      }
+      host.appendChild(fin); box.appendChild(host);
+
+      addAnim(fin, 60+i*110, 460, function(p){
+        var e=outExpo(p);
+        fin.style.opacity=e;
+        fin.style.transform="translateY("+((1-e)*18).toFixed(1)+"px) scale("+(0.96+0.04*e).toFixed(3)+")";
+      });
+    });
+    el.appendChild(box);
+  }
+
   /* ---------- 类型表 ---------- */
   var TYPES = {
     claim:{name:"断言标题", lines:["你以为它考算术","其实考的是你敢不敢放弃"], build:buildClaim},
@@ -613,9 +676,10 @@
     list:{name:"要点清单", lines:["第一条要点","第二条要点","第三条要点"], build:buildList},
     timeline:{name:"时间线", lines:["2023 开始做这件事","2024 有了第一个结果","2025 扩展到全站"], build:buildTimeline},
     fml:{name:"逐行推导", lines:["第一行结论","第二行推导 【关键项】","第三行收口"], build:buildFml},
-    num:{name:"大数字", lines:["86%","的人在第 2 步就放弃了"], build:buildNum}
+    num:{name:"大数字", lines:["86%","的人在第 2 步就放弃了"], build:buildNum},
+    free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
   };
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","free"];
 
   /* ---------- 构建 ---------- */
   function build(){
@@ -750,6 +814,47 @@
       });
       c.appendChild(top);
 
+      if (sc.type==="free"){
+        sc.items=sc.items||[];
+        var fbar=document.createElement("div"); fbar.className="pick";
+        var b1=document.createElement("button"); b1.textContent="+ 图片";
+        b1.onclick=function(){
+          pickImage(function(data, ar){
+            sc.items.push({k:"img", src:data, ar:ar, x:50, y:44, w:64});
+            T.sel={si:i, ii:sc.items.length-1};
+            renderCards(); build(); save();
+          }, 1200, 0.8);
+        };
+        var b2=document.createElement("button"); b2.textContent="+ 文字";
+        b2.onclick=function(){
+          sc.items.push({k:"txt", text:"双击面板改文字", x:50, y:76, w:78, fs:4.6, c:"#eaf3ff", al:"center"});
+          T.sel={si:i, ii:sc.items.length-1};
+          renderCards(); build(); save();
+        };
+        fbar.appendChild(b1); fbar.appendChild(b2); c.appendChild(fbar);
+
+        var lst=document.createElement("div"); lst.className="items";
+        sc.items.forEach(function(it,ii){
+          var row2=document.createElement("div"); row2.className="itm";
+          if (T.sel && T.sel.si===i && T.sel.ii===ii) row2.classList.add("on");
+          if (it.k==="img"){ var im2=document.createElement("img"); im2.src=it.src; row2.appendChild(im2); }
+          var sp2=document.createElement("span");
+          sp2.textContent=(it.k==="img"?"图片 ":"文字 ")+((it.text||"").slice(0,10)||"");
+          row2.appendChild(sp2);
+          var x2=document.createElement("i"); x2.textContent="×";
+          x2.onclick=function(ev){
+            ev.stopPropagation();
+            sc.items.splice(ii,1);
+            if (T.sel && T.sel.si===i && T.sel.ii===ii) T.sel=null;
+            renderCards(); build(); save();
+          };
+          row2.appendChild(x2);
+          row2.onclick=function(){ T.sel={si:i, ii:ii}; renderCards(); build(); syncLayUI(); };
+          lst.appendChild(row2);
+        });
+        if (sc.items.length) c.appendChild(lst);
+      }
+
       if (TYPES[sc.type].img){
         if (sc.type==="image"){
           var arr=sc.imgs||(sc.src?[{src:sc.src,ar:sc.ar}]:[]);
@@ -803,6 +908,7 @@
       }
 
       var ta=document.createElement("textarea");
+      if (sc.type==="free"){ ta.style.display="none"; }
       ta.value=sc.text||"";
       ta.placeholder = (sc.type==="image"||sc.type==="zoom")?"说明文字（可留空）":
                        (sc.type==="bars")?"第一行标题，之后每行「标签 数值」":
@@ -842,6 +948,7 @@
   }
 
   /* ---------- 布局：拖动 / 滚轮 / 滑杆 ---------- */
+  var vsx=$("vsx"), vsy=$("vsy"), vsw=$("vsw"), vsfs=$("vsfs"), vSel=$("vSel");
   var lx=$("lx"), ly=$("ly"), ls=$("ls"), lf=$("lf"), lcx=$("lcx"), lcy=$("lcy"),
       vx=$("vx"), vy=$("vy"), vs=$("vs"), vf=$("vf"), vcx=$("vcx"), vcy=$("vcy"), vCur=$("vCur");
 
@@ -876,6 +983,21 @@
     lcx.disabled=noCap; lcy.disabled=noCap;
     lcx.style.opacity=noCap?0.35:1; lcy.style.opacity=noCap?0.35:1;
     document.body.classList.toggle("editing", !!T.edit);
+    var o=curItem();
+    selBox.style.display=o?"block":"none";
+    if (o){
+      var it=o.it;
+      vSel.textContent=(it.k==="img"?"图片 ":"文字 ")+(o.ii+1);
+      if (ae!==sx){ sx.value=it.x; vsx.textContent=Math.round(it.x*10)/10+"%"; }
+      if (ae!==sy){ sy.value=it.y; vsy.textContent=Math.round(it.y*10)/10+"%"; }
+      if (ae!==sw){ sw.value=it.w; vsw.textContent=Math.round(it.w)+"%"; }
+      if (ae!==sfs){ sfs.value=it.fs||4.6; vsfs.textContent=Number(it.fs||4.6).toFixed(1); }
+      stx.style.display=(it.k==="txt")?"block":"none";
+      if (ae!==stx) stx.value=it.text||"";
+      $("rowFs").style.display=(it.k==="txt")?"flex":"none";
+      $("rowC").style.display=(it.k==="txt")?"flex":"none";
+      $("scl").value=it.c||"#eaf3ff";
+    }
   }
 
   lx.oninput=ly.oninput=ls.oninput=function(){
@@ -902,27 +1024,114 @@
   };
   lf.onchange=save;
 
-  var drag=null;
+  function curItem(){
+    var si=curIdx(), sc=S.scenes[si];
+    if (!sc || sc.type!=="free" || !T.sel || T.sel.si!==si) return null;
+    var it=(sc.items||[])[T.sel.ii];
+    return it?{si:si, ii:T.sel.ii, it:it}:null;
+  }
+  function applyItem(o){
+    var lay=sceneLays[o.si]; if(!lay) return;
+    var host=lay.querySelector('[data-i="'+o.ii+'"]'); if(!host) return;
+    var fin=host.firstChild, it=o.it;
+    host.style.left=it.x+"%"; host.style.top=it.y+"%";
+    fin.style.width=Math.round((it.w||60)/100*W)+"px";
+    if (it.k==="txt"){
+      fin.style.fontSize=Math.round((it.fs||4.6)/100*W)+"px";
+      fin.style.color=it.c||"#eaf3ff";
+      fin.style.textAlign=it.al||"center";
+      fin.textContent=it.text||"";
+    }
+  }
+  var sx=$("sx"), sy=$("sy"), sw=$("sw"), sfs=$("sfs"), selBox=$("selBox");
+  [["sx","x"],["sy","y"],["sw","w"],["sfs","fs"]].forEach(function(pr){
+    var el=$(pr[0]);
+    el.oninput=function(){
+      var o=curItem(); if(!o) return;
+      o.it[pr[1]]=Number(el.value);
+      applyItem(o); syncLayUI();
+    };
+    el.onchange=save;
+  });
+  var stx=$("stx");
+  stx.oninput=function(){
+    var o=curItem(); if(!o) return;
+    o.it.text=this.value; applyItem(o);
+  };
+  stx.onchange=save;
+  $("scl").oninput=function(){
+    var o=curItem(); if(!o) return;
+    o.it.c=this.value; applyItem(o);
+  };
+  $("scl").onchange=save;
+  $("btnDelEl").onclick=function(){
+    var o=curItem(); if(!o) return;
+    S.scenes[o.si].items.splice(o.ii,1); T.sel=null;
+    renderCards(); build(); save();
+  };
+  $("btnFront").onclick=function(){
+    var o=curItem(); if(!o) return;
+    var a=S.scenes[o.si].items;
+    if (o.ii<a.length-1){ var t=a[o.ii]; a[o.ii]=a[o.ii+1]; a[o.ii+1]=t; T.sel.ii=o.ii+1; renderCards(); build(); save(); }
+  };
+  $("btnBack").onclick=function(){
+    var o=curItem(); if(!o) return;
+    var a=S.scenes[o.si].items;
+    if (o.ii>0){ var t=a[o.ii]; a[o.ii]=a[o.ii-1]; a[o.ii-1]=t; T.sel.ii=o.ii-1; renderCards(); build(); save(); }
+  };
+
+  var drag=null, dragItem=null;
   stage.addEventListener("pointerdown", function(e){
     if (!T.edit || e.button!==0) return;
-    var i=curIdx(), l=ensureLay(S.scenes[i]);
+    var i=curIdx(), sc=S.scenes[i], l=ensureLay(sc);
+    var host=(e.target && e.target.closest)?e.target.closest("[data-i]"):null;
+    if (sc.type==="free" && host && sceneLays[i] && sceneLays[i].contains(host)){
+      e.preventDefault();
+      var ii=Number(host.dataset.i), it=(sc.items||[])[ii];
+      if (!it) return;
+      T.sel={si:i, ii:ii};
+      dragItem={si:i, ii:ii, x:e.clientX, y:e.clientY, ox:it.x, oy:it.y};
+      try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+      var hs=sceneLays[i].querySelectorAll(".fitem");
+      for (var q=0;q<hs.length;q++) hs[q].classList.toggle("on", Number(hs[q].dataset.i)===ii);
+      syncLayUI(); renderCards();
+      return;
+    }
     drag={i:i, x:e.clientX, y:e.clientY, ox:l.ox, oy:l.oy, l:l};
     try{ stage.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
   });
   stage.addEventListener("pointermove", function(e){
+    if (dragItem){
+      var it2=(S.scenes[dragItem.si].items||[])[dragItem.ii];
+      if (!it2) return;
+      var kk=T.k||1;
+      it2.x=cl(dragItem.ox+(e.clientX-dragItem.x)/kk/W*100,-12,112);
+      it2.y=cl(dragItem.oy+(e.clientY-dragItem.y)/kk/H*100,-12,112);
+      applyItem({si:dragItem.si, ii:dragItem.ii, it:it2});
+      syncLayUI();
+      return;
+    }
     if (!drag) return;
     var dx=(e.clientX-drag.x)/(T.k||1), dy=(e.clientY-drag.y)/(T.k||1);
     drag.l.ox=cl(drag.ox+dx/W*100,-60,60);
     drag.l.oy=cl(drag.oy+dy/H*100,-60,60);
     applyLay(drag.i); syncLayUI();
   });
-  function endDrag(){ if(drag){ drag=null; save(); } }
+  function endDrag(){ if(drag||dragItem){ drag=null; dragItem=null; save(); } }
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("wheel", function(e){
     if (!T.edit) return;
     e.preventDefault();
+    var o=curItem();
+    if (o){
+      o.it.w=cl(Number((o.it.w*(1-e.deltaY*0.0016)).toFixed(2)),5,100);
+      applyItem(o); syncLayUI();
+      if (T.wt) clearTimeout(T.wt);
+      T.wt=setTimeout(save,300);
+      return;
+    }
     var i=curIdx(), l=ensureLay(S.scenes[i]);
     l.s=cl(Number((l.s*(1-e.deltaY*0.0012)).toFixed(3)),0.3,2.4);
     applyLay(i); syncLayUI();
