@@ -1043,6 +1043,22 @@
         srg.onchange=commit;
         srow.appendChild(ssp); srow.appendChild(srg); srow.appendChild(ssv);
         c.appendChild(srow);
+
+        var cv=document.createElement("button");
+        cv.className="addbtn"; cv.style.marginTop="8px";
+        cv.textContent="转为自由摆位（每张可单独拖）";
+        cv.onclick=function(){
+          var arr=(sc.imgs||[]).slice(), nn=arr.length;
+          var pos = (nn===2)?[[29,50],[71,50]]:(nn===3)?[[50,30],[26,72],[74,72]]:[[28,28],[72,28],[28,72],[72,72]];
+          sc.items = arr.map(function(it,ix){
+            var pp=pos[ix]||[50,50];
+            return {k:"img", src:it.src, ar:it.ar||1.4, x:pp[0], y:pp[1], w:(nn===3&&ix===0)?62:38, t0:ix*140, fx:"up"};
+          });
+          sc.type="free"; delete sc.imgs; delete sc.src; delete sc.ar; delete sc.stagger;
+          T.sel=null;
+          renderCards(); build(); render(); commit();
+        };
+        c.appendChild(cv);
       }
       cards.appendChild(c);
     });
