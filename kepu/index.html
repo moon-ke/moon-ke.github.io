@@ -2752,7 +2752,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var area=document.createElement("div"); area.className="area"; area.style.height=A+"px";
     area.style.marginTop=Math.round(L2.W*F*0.068*1.55)+"px";
     area.style.alignItems="stretch";
-    area.style.gap=(items.length>5?"2.5%":"6%");
+    area.style.gap=(sc.pitch==null?(items.length>5?2.5:6):sc.pitch)+"%";
     area.style.paddingLeft="8.5%";
     if (span>0 && sc.grid!==0){
       var st1=nicStep(span,4);
@@ -2785,7 +2785,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var nm=document.createElement("div"); nm.className="bnum";
       nm.style.cssText="position:absolute;left:-22%;right:-22%;text-align:center;font-weight:800;line-height:1;white-space:nowrap;color:#eaf3ff;font-size:"
         +Math.round(L2.W*F*0.068)+"px";
-      nm.textContent="0"+(it.unit||"");
+      nm.textContent="0"+(it.unit||sc.unit||"");
+      if (sc.val===0) nm.style.display="none";
       col.appendChild(bar); col.appendChild(nm);
 
       var lb=document.createElement("div"); lb.className="lb";
@@ -2796,7 +2797,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       col.appendChild(lb);
       area.appendChild(col);
 
-      var at=280+i*200;
+      var at=280+i*(sc.gap==null?200:sc.gap);
       addAnim(bar, at, 780, function(p){
         var e=outExpo(p);
         bar.style.height=(hh*e).toFixed(3)+"%";
@@ -2806,7 +2807,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       });
       addAnim(nm, at, 780, function(p){
         var e=outCubic(clamp01(p*1.1));
-        nm.textContent=(Math.round(v*e*10)/10)+(it.unit||"");
+        nm.textContent=(Math.round(v*e*10)/10)+(it.unit||sc.unit||"");
       });
       addAnim(lb, at+340, 380, function(p){ lb.style.opacity=outCubic(p); });
     });
@@ -2822,7 +2823,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       bl.style.cssText="position:absolute;left:0;right:0;height:0;border-top:2px dashed rgba(255,255,255,.55);bottom:"+(bp*100).toFixed(3)+"%";
       var bt2=document.createElement("span");
       bt2.textContent="基准 "+baseV;
-      bt2.style.cssText="position:absolute;left:0;top:-1.45em;font-size:"+Math.round(L2.W*F*0.028)
+      bt2.style.cssText="position:absolute;right:0;top:-1.55em;font-size:"+Math.round(L2.W*F*0.028)
         +"px;color:#dbe8f6;background:rgba(10,16,22,.78);padding:1px 7px;border-radius:3px;white-space:nowrap";
       bl.appendChild(bt2); area.appendChild(bl);
     }
@@ -3603,7 +3604,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       var frac=Math.max(0,it.v)/sum, L=frac*C;
       var col=pal[i%pal.length];
       var c=sv("circle",{cx:CX,cy:CY,r:R,fill:"none",stroke:col,"stroke-width":RW});
-      c.setAttribute("transform","rotate(-90 "+CX+" "+CY+")");
+      c.setAttribute("transform","rotate("+((sc.a0==null?0:parseFloat(sc.a0)||0)-90)+" "+CX+" "+CY+")");
       c.style.strokeDasharray="0 "+C.toFixed(2);
       c.style.strokeDashoffset=(-off).toFixed(2);
       svg.appendChild(c);
@@ -4911,6 +4912,49 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           c.appendChild(r6);
         }
 
+        if (sc.type==="bars"){
+          var b1=rowOf(); b1.appendChild(lab("数值"));
+          b1.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.val===0?"0":"1"), function(v){ if (Number(v)===0) sc.val=0; else delete sc.val; build(); commit(); }));
+          c.appendChild(b1);
+          var b2=rowOf(); b2.appendChild(lab("单位"));
+          b2.appendChild(txtIn(sc.unit, "如 分 / 小时（数据行没写单位时补上）", function(v){ if (v) sc.unit=v; else delete sc.unit; build(); commit(); }));
+          c.appendChild(b2);
+          var b3=rowOf(); b3.appendChild(lab("柱间距"));
+          b3.appendChild(selBox([["","默认"],["4","紧凑"],["10","宽松"]], (sc.pitch==null?"":(sc.pitch<=5?"4":"10")), function(v){ if (v) sc.pitch=Number(v); else delete sc.pitch; build(); commit(); }));
+          c.appendChild(b3);
+          var b4=rowOf(); b4.appendChild(lab("刻度线"));
+          b4.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.grid===0?"0":"1"), function(v){ if (Number(v)===0) sc.grid=0; else delete sc.grid; build(); commit(); }));
+          c.appendChild(b4);
+        }
+        if (sc.type==="pie"){
+          var p1=rowOf(); p1.appendChild(lab("起始角"));
+          p1.appendChild(selBox([["0","12 点起"],["90","3 点起"],["180","6 点起"],["270","9 点起"]], String(sc.a0||0), function(v){ if (Number(v)===0) delete sc.a0; else sc.a0=Number(v); build(); commit(); }));
+          c.appendChild(p1);
+        }
+        if (sc.type==="split"){
+          var s1=rowOf(); s1.appendChild(lab("图片位置"));
+          s1.appendChild(selBox([["left","在左"],["right","在右"]], (sc.side==="right"?"right":"left"), function(v){ if (v==="right") sc.side="right"; else delete sc.side; build(); commit(); }));
+          c.appendChild(s1);
+          var s2=rowOf(); s2.appendChild(lab("图片宽度"));
+          s2.appendChild(selBox([["36","36%"],["40","40%"],["46","46%"],["52","52%"]], String(sc.iw||46), function(v){ if (Number(v)===46) delete sc.iw; else sc.iw=Number(v); build(); commit(); }));
+          c.appendChild(s2);
+        }
+        if (sc.type==="rank"){
+          var k1=rowOf(); k1.appendChild(lab("序号"));
+          k1.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.no===0?"0":"1"), function(v){ if (Number(v)===0) sc.no=0; else delete sc.no; build(); commit(); }));
+          c.appendChild(k1);
+        }
+        if (sc.type==="code"){
+          var c1=rowOf(); c1.appendChild(lab("行号"));
+          c1.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.ln===0?"0":"1"), function(v){ if (Number(v)===0) sc.ln=0; else delete sc.ln; build(); commit(); }));
+          c.appendChild(c1);
+        }
+        if (sc.type==="funnel"){
+          var f1=rowOf(); f1.appendChild(lab("转化率"));
+          f1.appendChild(selBox([["1","显示"],["0","隐藏"]], (sc.rate===0?"0":"1"), function(v){ if (Number(v)===0) sc.rate=0; else delete sc.rate; build(); commit(); }));
+          c.appendChild(f1);
+        }
+
         var LIM={list:5,timeline:5,chat:6,cal:6,funnel:6,fml:6,stat:6};
         var n2=lines(sc).length;
         if (LIM[sc.type] && n2>LIM[sc.type]){
@@ -4989,8 +5033,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           vr.appendChild(vsp); vr.appendChild(vin); c.appendChild(vr);
         }
         if (sc.type==="quote") addSel("引号",[["1","显示"],["0","隐藏"]],(sc.qm===0?"0":"1"),function(v){ sc.qm=Number(v); });
-        if (["stat","cmp","quote","tbl","icon"].indexOf(sc.type)>=0)
-          addRng("节奏",60,500,10,(sc.gap==null?180:sc.gap),function(v){sc.gap=v;},function(v){return v+"ms";});
+        if (["stat","cmp","quote","tbl","icon","list","timeline","flow","funnel","chat","cal","rank","mark","code","term","bars"].indexOf(sc.type)>=0)
+          addRng("节奏",60,500,10,(sc.gap==null?(sc.type==="bars"?200:180):sc.gap),function(v){sc.gap=v;},function(v){return v+"ms";});
         if (sc.type==="tbl") {
           var tr2=document.createElement("div"); tr2.className="row";
           var tsp=document.createElement("span"); tsp.textContent="表标题";
@@ -6803,7 +6847,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   });
   window.addEventListener("resize", resize);
 
-  window.__kepu={get S(){return S;}, analyze:analyzeBuf, splitLines:splitLines, build:build, render:render, save:commit, commit:commit, undo:undo, redo:redo, histLen:function(){return hidx;}, peek:function(i){return hist[i]?JSON.parse(hist[i]).scenes[0].dur:null;}, hsize:function(){return hist.length;}, T:T, exportMp4:exportMp4, mp4ok:MP4_OK};
+  window.__kepu={get S(){return S;}, renderCards:function(){ renderCards(); }, analyze:analyzeBuf, splitLines:splitLines, build:build, render:render, save:commit, commit:commit, undo:undo, redo:redo, histLen:function(){return hidx;}, peek:function(i){return hist[i]?JSON.parse(hist[i]).scenes[0].dur:null;}, hsize:function(){return hist.length;}, T:T, exportMp4:exportMp4, mp4ok:MP4_OK};
 
   (function(){
     var m=location.hash.match(/^#d=(.+)$/);
