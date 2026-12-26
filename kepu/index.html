@@ -874,7 +874,12 @@
             renderCards(); build(); save();
           };
           row2.appendChild(x2);
-          row2.onclick=function(){ T.sel={si:i, ii:ii}; renderCards(); build(); syncLayUI(); };
+          row2.onclick=function(){
+            T.sel={si:i, ii:ii};
+            T.playing=false;
+            T.t=sceneStart(i)+Math.max(200, Math.min(sc.dur-160, sc.dur*0.85));
+            renderCards(); build(); render(); syncLayUI();
+          };
           lst.appendChild(row2);
         });
         if (sc.items.length) c.appendChild(lst);
@@ -991,6 +996,11 @@
   var lx=$("lx"), ly=$("ly"), ls=$("ls"), lf=$("lf"), lcx=$("lcx"), lcy=$("lcy"),
       vx=$("vx"), vy=$("vy"), vs=$("vs"), vf=$("vf"), vcx=$("vcx"), vcy=$("vcy"), vCur=$("vCur");
 
+  function sceneStart(i){
+    var a=0;
+    for (var j=0;j<i;j++) a+=S.scenes[j].dur;
+    return a;
+  }
   function curIdx(){
     var acc=0;
     for (var i=0;i<S.scenes.length;i++){
@@ -1155,6 +1165,12 @@
       syncLayUI(); renderCards();
       return;
     }
+    if (sc.type==="free" && T.sel && T.sel.si===i){
+      T.sel=null;
+      var on=sceneLays[i].querySelectorAll(".fitem.on");
+      for (var z=0;z<on.length;z++) on[z].classList.remove("on");
+      syncLayUI();
+    }
     drag={i:i, x:e.clientX, y:e.clientY, ox:l.ox, oy:l.oy, l:l};
     try{ stage.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
@@ -1247,7 +1263,10 @@
     else if (e.key==="ArrowLeft"){ T.t=Math.max(0,T.t-40); T.playing=false; render(); }
     else if (e.key==="h"||e.key==="H") $("btnPure").click();
     else if (e.key==="f"||e.key==="F") $("btnFull").click();
-    else if (e.key==="Escape" && document.body.classList.contains("pure")) $("btnPure").click();
+    else if (e.key==="Escape"){
+      if (document.body.classList.contains("pure")) $("btnPure").click();
+      else { var ci=curIdx(); if (T.sel && sceneLays[ci]){ T.sel=null; var on2=sceneLays[ci].querySelectorAll(".fitem.on"); for (var z2=0;z2<on2.length;z2++) on2[z2].classList.remove("on"); syncLayUI(); } }
+    }
   });
   window.addEventListener("resize", resize);
 
