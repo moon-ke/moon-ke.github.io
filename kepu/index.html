@@ -188,6 +188,20 @@
   body.rec .fitem.on .fin{outline:none!important}
   body.rec .stageWrap{box-shadow:none}
   body.rec.editing .stage{cursor:none}
+
+  /* 放映提示条 */
+  .showtip{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-70px);z-index:99;
+    padding:10px 18px;border-radius:999px;background:rgba(20,26,34,.94);border:1px solid #2a3542;
+    color:#dbe8f6;font-size:13px;line-height:1.5;text-align:center;pointer-events:none;
+    transition:transform .35s ease,opacity .35s ease;opacity:0;max-width:86vw}
+  .showtip.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+  /* 窄屏：面板在上，画面在下 */
+  @media (max-width:820px){
+    body{flex-direction:column}
+    .panel{width:100%;flex:0 0 54vh;border-right:none;border-bottom:1px solid var(--line)}
+    .viewport{flex:1;min-height:0}
+  }
 </style>
 </head>
 <body>
@@ -315,6 +329,7 @@
       <button id="btnFull">全屏 (F)</button>
       <button id="btnReset">回到开头</button>
     </div>
+    <button id="btnShow" style="width:100%;margin-top:6px;padding:9px 0;font-size:12px;font-family:var(--font);color:#cfe0f2;background:#12171d;border:1px solid var(--line2);border-radius:5px;cursor:pointer">纯净放映（手机录屏用）</button>
     <button id="btnRec" style="width:100%;margin-top:6px;padding:10px 0;font-size:12.5px;font-family:var(--font);color:#04222b;background:linear-gradient(180deg,#6fd3a0,#3fae7b);border:none;border-radius:5px;cursor:pointer;font-weight:700">录制导出视频</button>
     <p style="margin-top:7px;font-size:10.5px;color:#5b6673;line-height:1.6">弹窗里选「此标签页」并勾选「分享标签页音频」，画面干净、不带面板，录完直接下载。</p>
   </div>
@@ -322,6 +337,7 @@
 
 <audio id="bgm" loop></audio>
 <audio id="vo"></audio>
+<div class="showtip" id="showTip">放映中 · 用手机自带「屏幕录制」录这一段</div>
 <main class="viewport" id="viewport">
   <div class="stageWrap" id="stageWrap">
     <div class="stage" id="stage">
@@ -891,7 +907,10 @@
         T.vot=ts;
         try{ if (Math.abs(vo.currentTime-T.t/1000)>0.26) vo.currentTime=T.t/1000; }catch(e){}
       }
-      if (T.t>=totalDur()){ T.t=totalDur(); T.playing=false; bgmSync(false); voSync(false); }
+      if (T.t>=totalDur()){
+        T.t=totalDur(); T.playing=false; bgmSync(false); voSync(false);
+        if (showing){ showTip.textContent="播完了 · 点一下画面退出放映"; showTip.classList.add("on"); }
+      }
     }
     render();
     T.raf=requestAnimationFrame(loopFn);
@@ -1827,14 +1846,55 @@
     build(); commit();
   };
 
+  /* ---------- 纯净放映（不支持页面录制时的替代） ---------- */
+  var showTip=$("showTip"), showTimer=0, showing=false;
+  function enterShow(tip){
+    showing=true;
+    document.body.classList.add("pure","rec");
+    panel.style.display="none";
+    T.sel=null;
+    resize();
+    if (document.documentElement.requestFullscreen){
+      try{ document.documentElement.requestFullscreen().catch(function(){}); }catch(e){}
+    }
+    T.t=0; T.playing=true; T.last=0; render();
+    bgmSync(true); voSync(true);
+    if (!T.raf) T.raf=requestAnimationFrame(loopFn);
+    showTip.textContent=tip||"放映中 · 用手机自带「屏幕录制」录这一段";
+    showTip.classList.add("on");
+    if (showTimer) clearTimeout(showTimer);
+    showTimer=setTimeout(function(){ showTip.classList.remove("on"); }, 3200);
+  }
+  function exitShow(){
+    if (!showing) return;
+    showing=false;
+    T.playing=false;
+    bgmSync(false); voSync(false);
+    document.body.classList.remove("pure","rec");
+    panel.style.display="block";
+    showTip.classList.remove("on");
+    if (document.fullscreenElement && document.exitFullscreen){ try{ document.exitFullscreen().catch(function(){}); }catch(e){} }
+    resize(); render();
+  }
+  $("btnShow").onclick=function(){
+    if (showing) exitShow(); else enterShow();
+  };
+  // 放映中点画面 / 按 Esc 退出
+  viewport.addEventListener("click", function(e){
+    if (showing && (!e.target || !e.target.closest || !e.target.closest(".showtip"))) exitShow();
+  });
+
   /* ---------- 录制导出 ---------- */
   var recBtn=$("btnRec"), recorder=null, recChunks=[], recTimer=0, recStream=null;
   recBtn.onclick=function(){
     if (recorder){ try{ recorder.stop(); }catch(e){} return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
-      alert("当前环境不支持屏幕录制，请用电脑版 Chrome / Edge 打开本页。"); return;
+    var canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder);
+    if (!canRec){
+      if (confirm("这个浏览器不支持页面内录制。\n（手机浏览器、App 内置浏览器基本都不开放这个能力）\n\n要进入「纯净放映」吗？\n面板会隐藏、从第一帧开始播放，你用手机自带的屏幕录制录下来即可，画面是干净的。")){
+        enterShow();
+      }
+      return;
     }
-    if (!window.MediaRecorder){ alert("当前浏览器不支持 MediaRecorder，请换 Chrome / Edge。"); return; }
     if (!confirm("下一步会弹出共享画面选择：\n1. 选「此标签页 / 当前标签页」\n2. 勾上「同时分享标签页音频」\n\n选好后会自动隐藏面板、从开头播放并录制，播完自动下载。\n（建议先按 F 全屏、把浏览器窗口拉成竖长条，黑边最少）")) return;
     navigator.mediaDevices.getDisplayMedia({video:{frameRate:60}, audio:true}).then(function(st){
       recStream=st; recChunks=[];
@@ -1868,7 +1928,14 @@
           }
         }, 100);
       }, 500);
-    }).catch(function(){});
+    }).catch(function(err){
+      var nm=(err && err.name)||"";
+      if (nm==="NotAllowedError" || nm==="SecurityError" || !nm){
+        // 被策略拦、或用户取消：不弹错误，让用户自己选
+        return;
+      }
+      if (confirm("页面录制没能启动（"+nm+"）。\n要改用「纯净放映 + 系统录屏」吗？")) enterShow();
+    });
   };
   function finishRec(){
     if (recTimer){ clearInterval(recTimer); recTimer=0; }
