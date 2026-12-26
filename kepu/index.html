@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 41 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 50 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -309,6 +309,83 @@
   .mp .mp-lb b{color:#fff;font-size:1.16em}
   .mp .mp-lb em{font-style:normal;color:var(--ac);margin-left:.28em}
   .mp .mp-foot{color:#7f8fa0;font-size:.9em;text-align:center;line-height:1.5;max-width:86%}
+
+  /* ========== 42-50 作者卡/帖子/通知/对错/辟谣/VS/热力/卡堆/套餐 ========== */
+  .au{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.05em;font-size:10px}
+  .au .au-ring{border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.2);background:linear-gradient(150deg,rgba(77,159,255,.4),rgba(255,255,255,.07));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;box-shadow:0 1.2em 3em rgba(0,0,0,.55);flex:0 0 auto}
+  .au .au-ring img{width:100%;height:100%;object-fit:cover;display:block}
+  .au .au-nm{color:#fff;font-weight:900;letter-spacing:.01em;text-align:center}
+  .au .au-ds{color:#a9bccd;text-align:center;line-height:1.65;max-width:82%;font-weight:500}
+  .au .au-follow{background:var(--ac);color:#06121f;font-weight:900;border-radius:99px;padding:.5em 1.7em;box-shadow:0 .7em 1.8em rgba(77,159,255,.35)}
+  .au .au-tags{display:flex;gap:.5em;flex-wrap:wrap;justify-content:center;max-width:84%}
+  .au .au-tag{font-size:.8em;color:#9fb2c5;border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:.16em .7em}
+
+  .po{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .po .po-card{background:#0e141b;border:1px solid rgba(255,255,255,.11);border-radius:1.1em;padding:1.35em 1.45em;box-shadow:0 2.2em 5em rgba(0,0,0,.6)}
+  .po .po-hd{display:flex;align-items:center;gap:.75em}
+  .po .po-av{width:2.7em;height:2.7em;border-radius:50%;flex:0 0 auto;background:linear-gradient(150deg,var(--ac),rgba(255,255,255,.35));display:flex;align-items:center;justify-content:center;font-weight:900;color:#06121f;overflow:hidden}
+  .po .po-av img{width:100%;height:100%;object-fit:cover}
+  .po .po-meta{display:flex;flex-direction:column;gap:.16em;min-width:0}
+  .po .po-nm{font-weight:800;color:#eaf3ff}
+  .po .po-tm{font-size:.78em;color:#6f7f90}
+  .po .po-pf{font-size:.7em;color:#8fb8e6;border:1px solid rgba(120,180,255,.35);border-radius:3px;padding:0 .35em;margin-left:auto;flex:0 0 auto}
+  .po .po-bd{margin-top:.95em;color:#dbe7f4;line-height:1.72;font-weight:500;white-space:pre-wrap}
+  .po .po-ft{margin-top:1.1em;display:flex;gap:2.2em;color:#78889a;font-size:.9em}
+  .po .po-ft b{color:#cfe0f2;font-weight:800;margin-right:.22em}
+
+  .nf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px}
+  .nf .nf-card{background:rgba(30,35,44,.94);border:1px solid rgba(255,255,255,.14);border-radius:1.3em;padding:1em 1.15em;display:flex;gap:.85em;align-items:flex-start;box-shadow:0 2em 4.5em rgba(0,0,0,.65);backdrop-filter:blur(10px)}
+  .nf .nf-ic{width:2.5em;height:2.5em;border-radius:.7em;flex:0 0 auto;background:linear-gradient(150deg,var(--ac),rgba(255,255,255,.4));display:flex;align-items:center;justify-content:center;font-weight:900;color:#06121f}
+  .nf .nf-main{flex:1;min-width:0}
+  .nf .nf-top{display:flex;align-items:baseline;gap:.5em}
+  .nf .nf-app{font-size:.82em;color:#a9bccd;font-weight:700;letter-spacing:.03em}
+  .nf .nf-tm{font-size:.75em;color:#6f7f90;margin-left:auto}
+  .nf .nf-ti{font-weight:900;color:#f2f7ff;margin-top:.24em}
+  .nf .nf-bd{color:#b9c8d8;line-height:1.6;margin-top:.2em;font-weight:500}
+
+  .yn{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:.85em;font-size:10px}
+  .yn .yn-ttl{color:#eaf3ff;font-weight:900;margin-bottom:.5em}
+  .yn .yn-row{display:flex;gap:.8em;align-items:flex-start}
+  .yn .yn-ic{width:1.6em;height:1.6em;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95em;margin-top:.1em}
+  .yn .yn-ic.ok{background:rgba(74,222,128,.16);color:#4ade80;border:1px solid rgba(74,222,128,.45)}
+  .yn .yn-ic.no{background:rgba(255,107,107,.14);color:#ff6b6b;border:1px solid rgba(255,107,107,.45)}
+  .yn .yn-tx{color:#dbe9f8;line-height:1.62;font-weight:600}
+
+  .bu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3em;font-size:10px}
+  .bu .bu-claim{position:relative;color:#eef4fb;font-weight:900;text-align:center;line-height:1.35;max-width:88%}
+  .bu .bu-strike{position:absolute;left:-3%;right:-3%;top:56%;height:.062em;background:#ff5a5a;border-radius:2px;transform:scaleX(0);transform-origin:left center;box-shadow:0 0 .5em rgba(255,90,90,.7)}
+  .bu .bu-seal{position:absolute;right:-1.9em;top:-1.1em;border:.15em solid #ff5a5a;color:#ff5a5a;border-radius:.22em;padding:.12em .42em;font-weight:900;font-size:1em;transform:rotate(-14deg) scale(0);box-shadow:0 0 .8em rgba(255,90,90,.35)}
+  .bu .bu-truth{color:#a9bccd;text-align:center;line-height:1.7;max-width:84%;font-weight:600}
+  .bu .bu-lbl{color:#4ade80;font-weight:900;letter-spacing:.16em;font-size:.86em}
+
+  .vs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .vs .vs-side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;padding:0 3%}
+  .vs .vs-nm{font-weight:900;color:#fff;text-align:center;line-height:1.25}
+  .vs .vs-sub{color:#93a3b4;text-align:center;line-height:1.5;font-weight:500}
+  .vs .vs-mid{width:3.3em;height:3.3em;border-radius:50%;flex:0 0 auto;background:linear-gradient(140deg,var(--ac),#ffffff);color:#06121f;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 2em rgba(77,159,255,.55);letter-spacing:-.02em}
+
+  .hm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;font-size:10px}
+  .hm .hm-ttl{color:#eaf3ff;font-weight:900;text-align:center}
+  .hm .hm-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:.3em}
+  .hm .hm-c{width:1.15em;height:1.15em;border-radius:.22em;background:rgba(255,255,255,.075)}
+  .hm .hm-c.on{background:var(--ac);box-shadow:0 0 .5em rgba(77,159,255,.45)}
+  .hm .hm-cap{color:#8fa0b2;font-size:.92em;text-align:center;line-height:1.5}
+
+  .dk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .dk .dk-card{position:absolute;border-radius:1em;border:1px solid rgba(255,255,255,.14);background:linear-gradient(165deg,#151d26,#0d131a);box-shadow:0 2em 4em rgba(0,0,0,.6);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4em;padding:1.2em;text-align:center}
+  .dk .dk-ti{color:#eef5fd;font-weight:900;line-height:1.35}
+  .dk .dk-sb{color:#93a3b4;line-height:1.5;font-weight:500}
+  .dk .dk-n{position:absolute;left:1em;top:.85em;font-size:.78em;color:var(--ac);font-weight:900;letter-spacing:.1em}
+
+  .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 6%;font-size:10px}
+  .pl .pl-row{display:flex;align-items:stretch;gap:.8em;width:100%}
+  .pl .pl-card{position:relative;flex:1 1 0;min-width:0;border-radius:1em;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.038);padding:1.5em .9em 1.2em;display:flex;flex-direction:column;align-items:center;gap:.42em;margin:.9em 0}
+  .pl .pl-card.on{border-color:var(--ac);background:linear-gradient(170deg,rgba(77,159,255,.16),rgba(255,255,255,.028));box-shadow:0 0 0 1px var(--ac),0 1.4em 3.4em rgba(77,159,255,.22)}
+  .pl .pl-badge{position:absolute;top:-.75em;left:50%;transform:translateX(-50%);background:var(--ac);color:#06121f;border-radius:99px;padding:.14em .8em;font-size:.78em;font-weight:900;white-space:nowrap}
+  .pl .pl-nm{font-weight:800;color:#cfe0f2}
+  .pl .pl-pr{font-weight:900;color:#fff;display:flex;align-items:baseline;gap:.14em;line-height:1}
+  .pl .pl-pr i{font-style:normal;font-size:.48em;color:var(--ac)}
+  .pl .pl-f{color:#93a3b4;line-height:1.65;text-align:center;font-weight:500}
 
   /* ========== 27 进度条 / 28 星级 / 29 选择 / 30 步骤条 ========== */
   .str{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 9%;gap:2.4%}
@@ -678,7 +755,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 41 镜头</h1>
+    <h1>科普动画生成器 · 50 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -5447,6 +5524,451 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     }
   }
 
+  /* ---------- 42 作者介绍卡 ---------- */
+  function buildAuthor(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var name=rows[0]||"大学生情报局", desc=rows[1]||"", tags=rows[2]||"";
+    var box=document.createElement("div"); box.className="au";
+    box.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+    var av=Math.round(L2.W*0.22*(sc.avs||1));
+    var ring=document.createElement("div"); ring.className="au-ring";
+    ring.style.width=av+"px"; ring.style.height=av+"px";
+    ring.style.fontSize=Math.round(av*0.36)+"px";
+    if (sc.src){ var im=document.createElement("img"); im.src=sc.src; ring.appendChild(im); }
+    else ring.textContent=String(name).slice(0,1);
+    box.appendChild(ring);
+    var nm=document.createElement("div"); nm.className="au-nm";
+    nm.style.fontSize=Math.round(L2.W*0.056*F)+"px";
+    nm.innerHTML=rich(name);
+    box.appendChild(nm);
+    if (desc){
+      var ds=document.createElement("div"); ds.className="au-ds";
+      ds.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+      ds.innerHTML=rich(desc);
+      box.appendChild(ds);
+    }
+    if (tags){
+      var tw=document.createElement("div"); tw.className="au-tags";
+      tw.style.fontSize=Math.round(L2.W*0.028*F)+"px";
+      tags.split(/[|｜、,\s]+/).filter(function(x){ return x; }).forEach(function(t){
+        var c=document.createElement("span"); c.className="au-tag"; c.textContent=t; tw.appendChild(c);
+      });
+      box.appendChild(tw);
+    }
+    if (sc.fol!==0){
+      var fb=document.createElement("div"); fb.className="au-follow";
+      fb.style.fontSize=Math.round(L2.W*0.036*F)+"px";
+      fb.textContent=sc.folTxt||"+ 关注";
+      box.appendChild(fb);
+    }
+    el.appendChild(box);
+    ring.style.opacity="0";
+    addAnim(ring, 60, 620, function(p){
+      var e=outExpo(p);
+      ring.style.opacity=e;
+      ring.style.transform="scale("+(0.72+0.28*e).toFixed(3)+")";
+    });
+    nm.style.opacity="0";
+    addAnim(nm, 260, 520, function(p){
+      var e=outExpo(p); nm.style.opacity=e;
+      nm.style.transform="translateY("+((1-e)*14).toFixed(1)+"px)";
+    });
+    if (desc){
+      var ds2=box.querySelector(".au-ds");
+      ds2.style.opacity="0";
+      addAnim(ds2, 380, 500, function(p){
+        var e=outExpo(p); ds2.style.opacity=e;
+        ds2.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+      });
+    }
+    if (sc.fol!==0){
+      var fb2=box.querySelector(".au-follow");
+      fb2.style.opacity="0";
+      addAnim(fb2, 520, 520, function(p){
+        var e=outExpo(p); fb2.style.opacity=e;
+        fb2.style.transform="scale("+(0.7+0.3*e).toFixed(3)+")";
+      });
+    }
+  }
+
+  /* ---------- 43 社交帖子卡 ---------- */
+  function buildPost(el, sc, L2){
+    var F=fsOf(sc);
+    var raw=(sc.text||"").split("\n").map(function(x){ return x.trim(); }).filter(function(x){ return x!==""; });
+    var head=raw[0]||"@网友", bodyLines=[], foot="";
+    if (raw.length>1 && /\d/.test(raw[raw.length-1]) && /(赞|收藏|评论|转发|like)/.test(raw[raw.length-1])) foot=raw.pop();
+    bodyLines=raw.slice(1);
+    var nm=head.replace(/^@/,""), tm="";
+    var m=head.match(/^(.*?)[\s·•]+(.+)$/);
+    if (m){ nm=m[1].replace(/^@/,""); tm=m[2]; }
+    var box=document.createElement("div"); box.className="po";
+    box.style.fontSize=Math.round(L2.W*0.0305*F)+"px";
+    var card=document.createElement("div"); card.className="po-card";
+    card.style.width=Math.round(L2.W*0.85)+"px";
+    var hd=document.createElement("div"); hd.className="po-hd";
+    var av=document.createElement("div"); av.className="po-av";
+    if (sc.src){ var im=document.createElement("img"); im.src=sc.src; av.appendChild(im); }
+    else av.textContent=String(nm).slice(0,1);
+    var meta=document.createElement("div"); meta.className="po-meta";
+    var nmEl=document.createElement("div"); nmEl.className="po-nm"; nmEl.textContent=nm;
+    meta.appendChild(nmEl);
+    if (tm){
+      var tmEl=document.createElement("div"); tmEl.className="po-tm"; tmEl.textContent=tm;
+      meta.appendChild(tmEl);
+    }
+    hd.appendChild(av); hd.appendChild(meta);
+    if (sc.pf!==0){
+      var pf=document.createElement("div"); pf.className="po-pf"; pf.textContent=sc.pf||"小红书";
+      hd.appendChild(pf);
+    }
+    card.appendChild(hd);
+    var bd=document.createElement("div"); bd.className="po-bd";
+    bd.style.fontSize=Math.round(L2.W*0.0335*F)+"px";
+    bd.innerHTML=rich(bodyLines.join("\n"));
+    card.appendChild(bd);
+    if (foot){
+      var ft=document.createElement("div"); ft.className="po-ft";
+      ft.style.fontSize=Math.round(L2.W*0.026*F)+"px";
+      var parts=foot.split(/\s+/).filter(function(x){ return x; });
+      parts.forEach(function(pp){
+        var mm=pp.match(/^([\d.]+[万亿]?)(.*)$/);
+        var sp=document.createElement("span");
+        if (mm) sp.innerHTML="<b>"+mm[1]+"</b>"+esc(mm[2]);
+        else sp.textContent=pp;
+        ft.appendChild(sp);
+      });
+      card.appendChild(ft);
+    }
+    box.appendChild(card);
+    el.appendChild(box);
+    card.style.opacity="0";
+    addAnim(card, 60, 620, function(p){
+      var e=outExpo(p);
+      card.style.opacity=e;
+      card.style.transform="translateY("+((1-e)*Math.round(L2.H*0.03)).toFixed(1)+"px) scale("+(0.95+0.05*e).toFixed(3)+")";
+    });
+  }
+
+  /* ---------- 44 通知横幅 ---------- */
+  function buildNotif(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var app=rows[0]||"微信", ti=rows[1]||"你有一条新消息", bd=rows[2]||"", tm=rows[3]||"刚刚";
+    var box=document.createElement("div"); box.className="nf";
+    box.style.fontSize=Math.round(L2.W*0.031*F)+"px";
+    var card=document.createElement("div"); card.className="nf-card";
+    card.style.width=Math.round(L2.W*0.86)+"px";
+    var ic=document.createElement("div"); ic.className="nf-ic";
+    ic.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+    ic.textContent=String(app).slice(0,1);
+    var main=document.createElement("div"); main.className="nf-main";
+    var top=document.createElement("div"); top.className="nf-top";
+    var ap=document.createElement("div"); ap.className="nf-app"; ap.textContent=app;
+    var tmEl=document.createElement("div"); tmEl.className="nf-tm"; tmEl.textContent=tm;
+    top.appendChild(ap); top.appendChild(tmEl);
+    var tt=document.createElement("div"); tt.className="nf-ti";
+    tt.style.fontSize=Math.round(L2.W*0.036*F)+"px"; tt.innerHTML=rich(ti);
+    main.appendChild(top); main.appendChild(tt);
+    if (bd){
+      var b2=document.createElement("div"); b2.className="nf-bd";
+      b2.style.fontSize=Math.round(L2.W*0.029*F)+"px"; b2.innerHTML=rich(bd);
+      main.appendChild(b2);
+    }
+    card.appendChild(ic); card.appendChild(main);
+    box.appendChild(card);
+    el.appendChild(box);
+    card.style.opacity="0";
+    addAnim(card, 40, 560, function(p){
+      var e=outExpo(p);
+      card.style.opacity=Math.min(1,p*1.6);
+      card.style.transform="translateY("+((1-e)*-Math.round(L2.H*0.05)).toFixed(1)+"px) scale("+(0.96+0.04*e).toFixed(3)+")";
+    });
+    addAnim(card, 900, 900, function(p){
+      if (p<=0) return;
+      card.style.transform="translateY("+((1-Math.min(1,p*1.1))*-Math.round(L2.H*0.05)).toFixed(1)+"px) scale(1)";
+    });
+  }
+
+  /* ---------- 45 对错清单 ---------- */
+  function buildYesNo(el, sc, L2){
+    var F=fsOf(sc);
+    var rows=(sc.text||"").split("\n").map(function(x){ return x.trim(); }).filter(function(x){ return x!==""; });
+    var box=document.createElement("div"); box.className="yn";
+    box.style.fontSize=Math.round(L2.W*0.034*F)+"px";
+    var ttl="";
+    if (rows.length && !/^[+\-✓✗√×]/.test(rows[0])) ttl=rows.shift();
+    if (ttl){
+      var tc=document.createElement("div"); tc.className="yn-ttl";
+      tc.style.fontSize=Math.round(L2.W*0.05*F)+"px";
+      tc.innerHTML=rich(ttl);
+      box.appendChild(tc);
+      tc.style.opacity="0";
+      addAnim(tc, 20, 460, function(p){ tc.style.opacity=outExpo(p); });
+    }
+    rows.slice(0,8).forEach(function(l, i){
+      var ok=/^[+✓√]/.test(l) || /^(要|该|对|推荐)/.test(l);
+      var no=/^[-✗×]/.test(l);
+      var tx=l.replace(/^[+\-✓✗√×]\s*/,"");
+      var r=document.createElement("div"); r.className="yn-row";
+      var ic=document.createElement("div"); ic.className="yn-ic "+(no?"no":"ok");
+      ic.textContent=no?"✕":"✓";
+      var t=document.createElement("div"); t.className="yn-tx"; t.innerHTML=rich(tx);
+      t.style.fontSize=Math.round(L2.W*0.034*F)+"px";
+      r.appendChild(ic); r.appendChild(t);
+      box.appendChild(r);
+      r.style.opacity="0";
+      addAnim(r, 120+i*110, 480, function(p){
+        var e=outExpo(p);
+        r.style.opacity=e;
+        r.style.transform="translateX("+((1-e)*-26).toFixed(1)+"px)";
+      });
+      ic.style.transform="scale(0)";
+      addAnim(ic, 200+i*110, 380, function(p){
+        ic.style.transform="scale("+(0.4+0.6*outExpo(p)).toFixed(3)+")";
+      });
+    });
+    el.appendChild(box);
+  }
+
+  /* ---------- 46 辟谣划掉卡 ---------- */
+  function buildBust(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var claim=rows[0]||"多喝热水就能治百病", truth=rows.slice(1).join("　");
+    var box=document.createElement("div"); box.className="bu";
+    box.style.fontSize=Math.round(L2.W*0.034*F)+"px";
+    var cw=document.createElement("div"); cw.className="bu-claim";
+    cw.style.fontSize=Math.round(L2.W*0.058*F)+"px";
+    cw.innerHTML=rich(claim);
+    var strike=document.createElement("i"); strike.className="bu-strike";
+    cw.appendChild(strike);
+    var seal=document.createElement("div"); seal.className="bu-seal";
+    seal.style.fontSize=Math.round(L2.W*0.042*F)+"px";
+    seal.textContent=sc.seal||"假的";
+    cw.appendChild(seal);
+    box.appendChild(cw);
+    if (truth){
+      var lb=document.createElement("div"); lb.className="bu-lbl";
+      lb.style.fontSize=Math.round(L2.W*0.026*F)+"px";
+      lb.textContent="真相";
+      var tr=document.createElement("div"); tr.className="bu-truth";
+      tr.style.fontSize=Math.round(L2.W*0.037*F)+"px";
+      tr.innerHTML=rich(truth);
+      box.appendChild(lb); box.appendChild(tr);
+      lb.style.opacity="0"; tr.style.opacity="0";
+      addAnim(lb, 900, 380, function(p){ lb.style.opacity=outExpo(p); });
+      addAnim(tr, 960, 460, function(p){
+        var e=outExpo(p); tr.style.opacity=e;
+        tr.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
+      });
+    }
+    el.appendChild(box);
+    cw.style.opacity="0";
+    addAnim(cw, 40, 520, function(p){
+      var e=outExpo(p); cw.style.opacity=e;
+      cw.style.transform="scale("+(0.94+0.06*e).toFixed(3)+")";
+    });
+    addAnim(strike, 520, 420, function(p){
+      strike.style.transform="scaleX("+outCubic(p).toFixed(3)+")";
+    });
+    addAnim(seal, 780, 420, function(p){
+      var e=outExpo(p);
+      seal.style.transform="rotate(-14deg) scale("+(0.2+1.15*e-0.15*e*e).toFixed(3)+")";
+      seal.style.opacity=Math.min(1,p*2.4);
+    });
+  }
+
+  /* ---------- 47 VS 对决 ---------- */
+  function buildVersus(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var a=rows[0]||"方案 A", b=rows[1]||"方案 B";
+    function split(x){
+      var m=String(x).match(/^(.*?)\s*[|｜]\s*(.+)$/);
+      return m ? {n:m[1].trim(), s:m[2].trim()} : {n:x, s:""};
+    }
+    var A=split(a), B=split(b);
+    var box=document.createElement("div"); box.className="vs";
+    box.style.fontSize=Math.round(L2.W*0.033*F)+"px";
+    function side(o, dir){
+      var w=document.createElement("div"); w.className="vs-side";
+      var n=document.createElement("div"); n.className="vs-nm";
+      n.style.fontSize=Math.round(L2.W*0.062*F)+"px";
+      n.innerHTML=rich(o.n);
+      w.appendChild(n);
+      if (o.s){
+        var s2=document.createElement("div"); s2.className="vs-sub";
+        s2.style.fontSize=Math.round(L2.W*0.032*F)+"px";
+        s2.innerHTML=rich(o.s);
+        w.appendChild(s2);
+      }
+      w.style.opacity="0";
+      addAnim(w, 60, 560, function(p){
+        var e=outExpo(p);
+        w.style.opacity=e;
+        w.style.transform="translateX("+((1-e)*dir*Math.round(L2.W*0.10)).toFixed(1)+"px)";
+      });
+      return w;
+    }
+    var mid=document.createElement("div"); mid.className="vs-mid";
+    mid.style.fontSize=Math.round(L2.W*0.036*F)+"px";
+    mid.textContent="VS";
+    box.appendChild(side(A,-1)); box.appendChild(mid); box.appendChild(side(B,1));
+    el.appendChild(box);
+    mid.style.opacity="0";
+    addAnim(mid, 420, 520, function(p){
+      var e=outExpo(p);
+      mid.style.opacity=Math.min(1,p*1.8);
+      mid.style.transform="rotate("+(-40*(1-e)).toFixed(1)+"deg) scale("+(0.4+0.6*e).toFixed(3)+")";
+    });
+  }
+
+  /* ---------- 48 打卡热力日历 ---------- */
+  function buildHeat(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var ttl=rows[0]||"", cap=rows[1]||"";
+    var cols=cl(Math.round(sc.cols||14), 6, 26);
+    var total=cols*7;
+    var days=cl(Math.round(sc.days==null?Math.round(total*0.72):sc.days), 0, total);
+    var box=document.createElement("div"); box.className="hm";
+    var cell=Math.round(L2.W*0.0445*F);
+    box.style.fontSize=cell+"px";
+    if (ttl){
+      var tt=document.createElement("div"); tt.className="hm-ttl";
+      tt.style.fontSize=Math.round(L2.W*0.05*F)+"px";
+      tt.innerHTML=rich(ttl); box.appendChild(tt);
+    }
+    var grid=document.createElement("div"); grid.className="hm-grid";
+    grid.style.gap=Math.round(cell*0.27)+"px";
+    for (var i=0;i<total;i++){
+      var c=document.createElement("div"); c.className="hm-c";
+      c.style.width=cell+"px"; c.style.height=cell+"px";
+      c.style.borderRadius=Math.round(cell*0.22)+"px";
+      grid.appendChild(c);
+    }
+    box.appendChild(grid);
+    if (cap){
+      var cp=document.createElement("div"); cp.className="hm-cap";
+      cp.style.fontSize=Math.round(L2.W*0.028*F)+"px";
+      cp.innerHTML=rich(cap); box.appendChild(cp);
+    }
+    el.appendChild(box);
+    var cells=grid.children;
+    var span=Math.max(600, (sc.dur||4000)*0.62);
+    for (var k=0;k<days;k++){
+      (function(el2, idx){
+        el2.classList.add("on");
+        el2.style.opacity="0";
+        var at=Math.round(60+idx*(span/Math.max(1,days)));
+        addAnim(el2, at, 220, function(p){
+          var e=outCubic(p);
+          el2.style.opacity=String(e);
+        });
+      })(cells[k], k);
+    }
+  }
+
+  /* ---------- 49 卡片堆叠 ---------- */
+  function buildDeck(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var items=rows.slice(0,5).map(function(l){
+      var m=String(l).match(/^(.*?)\s*[|｜]\s*(.+)$/);
+      return m ? {t:m[1].trim(), s:m[2].trim()} : {t:l, s:""};
+    });
+    if (!items.length) items=[{t:"第一个误区",s:""}];
+    var box=document.createElement("div"); box.className="dk";
+    box.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+    var cw=Math.round(L2.W*0.72), ch=Math.round(L2.H*0.19);
+    var cards=[];
+    items.forEach(function(it, i){
+      var c=document.createElement("div"); c.className="dk-card";
+      c.style.width=cw+"px"; c.style.height=ch+"px";
+      var n=document.createElement("div"); n.className="dk-n";
+      n.style.fontSize=Math.round(L2.W*0.024*F)+"px";
+      n.textContent="0"+(i+1);
+      var t=document.createElement("div"); t.className="dk-ti";
+      t.style.fontSize=Math.round(L2.W*0.052*F)+"px";
+      t.innerHTML=rich(it.t);
+      c.appendChild(n); c.appendChild(t);
+      if (it.s){
+        var s2=document.createElement("div"); s2.className="dk-sb";
+        s2.style.fontSize=Math.round(L2.W*0.03*F)+"px";
+        s2.innerHTML=rich(it.s);
+        c.appendChild(s2);
+      }
+      box.appendChild(c);
+      cards.push(c);
+    });
+    el.appendChild(box);
+    var slot=Math.max(560, Math.round((sc.dur||4000)/Math.max(1,items.length)));
+    cards.forEach(function(c, i){
+      var depth=i;
+      function rest(){
+        c.style.transform="translateY("+(depth*Math.round(L2.H*0.012))+"px) scale("+(1-depth*0.045).toFixed(3)+") rotate("+((depth%2?1:-1)*depth*0.9).toFixed(2)+"deg)";
+        c.style.opacity="1";
+        c.style.zIndex=String(100-depth);
+      }
+      rest();
+      c.style.opacity="0";
+      addAnim(c, 40+i*70, 460, function(p){
+        var e=outExpo(p);
+        c.style.opacity=e;
+        c.style.transform="translateY("+(depth*Math.round(L2.H*0.012)+(1-e)*Math.round(L2.H*0.06))+"px) scale("+(1-depth*0.045+(1-e)*0.06).toFixed(3)+")";
+      });
+      if (i<items.length-1){
+        var at=slot*(i+1);
+        addAnim(c, at, 460, function(p){
+          var e=outCubic(p);
+          c.style.transform="translateY("+(-e*Math.round(L2.H*0.34))+"px) rotate("+(-e*16).toFixed(1)+"deg) scale("+(1-e*0.12).toFixed(3)+")";
+          c.style.opacity=String(1-e*1.05);
+        });
+      }
+    });
+  }
+
+  /* ---------- 50 套餐对比 ---------- */
+  function buildPlans(el, sc, L2){
+    var F=fsOf(sc), rows=lines(sc);
+    var items=rows.filter(function(x){ return x; }).slice(0,3).map(function(l){
+      var p=String(l).split(/\s*[|｜]\s*/);
+      return {n:p[0]||"方案", price:(p[1]||"").replace(/[¥￥]/g,""), fs:p.slice(2)};
+    });
+    if (!items.length) items=[{n:"基础版",price:"0",fs:[]}];
+    var pick=cl(Math.round(sc.pick==null?Math.min(2,items.length):sc.pick), 1, items.length);
+    var box=document.createElement("div"); box.className="pl";
+    box.style.fontSize=Math.round(L2.W*0.028*F)+"px";
+    var row=document.createElement("div"); row.className="pl-row";
+    items.forEach(function(it, i){
+      var c=document.createElement("div"); c.className="pl-card"+(i+1===pick?" on":"");
+      if (i+1===pick && sc.badge!==0){
+        var b=document.createElement("div"); b.className="pl-badge";
+        b.textContent=sc.badge||"推荐";
+        c.appendChild(b);
+      }
+      var n=document.createElement("div"); n.className="pl-nm";
+      n.style.fontSize=Math.round(L2.W*0.032*F)+"px";
+      n.textContent=it.n;
+      var pr=document.createElement("div"); pr.className="pl-pr";
+      pr.style.fontSize=Math.round(L2.W*0.075*F)+"px";
+      var cur=document.createElement("i"); cur.textContent="¥";
+      var num=document.createElement("b"); num.textContent=it.price||"—";
+      pr.appendChild(cur); pr.appendChild(num);
+      c.appendChild(n); c.appendChild(pr);
+      it.fs.forEach(function(f){
+        var fd=document.createElement("div"); fd.className="pl-f";
+        fd.style.fontSize=Math.round(L2.W*0.026*F)+"px";
+        fd.innerHTML=rich(f);
+        c.appendChild(fd);
+      });
+      row.appendChild(c);
+      c.style.opacity="0";
+      addAnim(c, 90+i*120, 560, function(p){
+        var e=outExpo(p);
+        c.style.opacity=e;
+        c.style.transform="translateY("+((1-e)*Math.round(L2.H*0.03)).toFixed(1)+"px)";
+      });
+    });
+    box.appendChild(row);
+    el.appendChild(box);
+  }
+
   /* ---------- 28 星级评分 ---------- */
   var STAR_D="M12 2.2l2.95 6.15 6.75.92-4.9 4.72 1.2 6.72L12 17.5l-6 3.21 1.2-6.72-4.9-4.72 6.75-.92z";
   function starEl(px, fill, ac){
@@ -6149,6 +6671,15 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     grid9:{name:"九宫格拼贴", img:true, lines:["功能全家福"], build:buildGrid9},
     longread:{name:"长文滚动", lines:["# 这位同学的原话","我从大二开始准备，前两个月几乎没有进度。","不是不想学，是每天下班回来已经九点，翻开书就困。","后来我把目标从「今天学三小时」改成「今天只做十道题」。","一个月后，正确率从 52% 到 68%。","变化不是突然发生的，是每天多对一道题。"], build:buildLongread},
     mapcn:{name:"地图省份高亮", lines:["各地报考人数增长","广东 62","江苏 48","河南 41","山东 36"], build:buildMapCn},
+    author:{name:"作者介绍卡", img:true, lines:["大学生情报局","广东高校资源站 · 每天一个实用工具","知识星球 | 考公 | 论文"], build:buildAuthor},
+    post:{name:"社交帖子卡", img:true, lines:["@小陈同学 · 2 小时前","刷了三年才发现第一步就错了，先收藏了","328 赞  96 收藏  41 评论"], build:buildPost},
+    notif:{name:"通知横幅", lines:["微信","你有一条新消息","资料包已经发你了，记得查收","刚刚"], build:buildNotif},
+    yesno:{name:"对错清单", lines:["避坑清单","+ 每天复盘错题","+ 先做套卷再补知识点","- 只刷题不总结","- 熬夜补进度"], build:buildYesNo},
+    bust:{name:"辟谣划掉卡", lines:["多喝热水就能治百病","没有任何证据支持这一点，喝热水只是缓解不适"], build:buildBust},
+    versus:{name:"VS 对决", lines:["自己啃 | 三小时一道题","报班 | 一小时十道题"], build:buildVersus},
+    heat:{name:"打卡热力日历", lines:["连续 100 天打卡","每天十道题，一天没断"], build:buildHeat},
+    deck:{name:"卡片堆叠", lines:["第一个误区 | 以为刷题越多越好","第二个误区 | 只看课不动手","第三个误区 | 错题不复盘"], build:buildDeck},
+    plans:{name:"套餐对比", lines:["基础版 | 0 | 3 个常用功能 | 社区支持","专业版 | 99 | 全部功能 | 优先答疑","旗舰版 | 199 | 一对一陪跑 | 资料全送"], build:buildPlans},
     free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
   };
 
@@ -6301,13 +6832,49 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       "各地报考人数增长\n广东 62\n江苏 48\n河南 41\n山东 36",
       "哪些省份最容易上岸\n西藏 1.2万\n青海 1.8万\n宁夏 2.1万\n海南 2.4万"
     ],
+    author:[
+      "大学生情报局\n广东高校资源站 · 每天一个实用工具\n知识星球 | 考公 | 论文",
+      "小陈同学\n上岸第 2 年，专门写给还在犹豫的人"
+    ],
+    post:[
+      "@小陈同学 · 2 小时前\n刷了三年才发现第一步就错了，先收藏了\n328 赞  96 收藏  41 评论",
+      "@阿May · 昨天 23:41\n有没有人跟我一样，书买了三本一本没翻\n1024 赞  388 收藏  216 评论"
+    ],
+    notif:[
+      "微信\n你有一条新消息\n资料包已经发你了，记得查收\n刚刚",
+      "日历\n今晚 21:00 直播\n讲讲怎么用 30 天把行测拉到 70+\n10 分钟前"
+    ],
+    yesno:[
+      "避坑清单\n+ 每天复盘错题\n+ 先做套卷再补知识点\n- 只刷题不总结\n- 熬夜补进度",
+      "两种做法\n+ 目标切小：今天只做十道\n- 目标定大：今天学三小时"
+    ],
+    bust:[
+      "多喝热水就能治百病\n没有任何证据支持这一点，喝热水只是缓解不适",
+      "考前一周突击最有效\n记忆曲线决定了，突击只能撑三天"
+    ],
+    versus:[
+      "自己啃 | 三小时一道题\n报班 | 一小时十道题",
+      "狂刷题 | 正确率卡在 60%\n精复盘 | 三个月到 86%"
+    ],
+    heat:[
+      "连续 100 天打卡\n每天十道题，一天没断",
+      "今年已经学了 246 天"
+    ],
+    deck:[
+      "第一个误区 | 以为刷题越多越好\n第二个误区 | 只看课不动手\n第三个误区 | 错题不复盘",
+      "第一步 | 先摸清题型分布\n第二步 | 专项突破薄弱项\n第三步 | 限时套卷"
+    ],
+    plans:[
+      "基础版 | 0 | 3 个常用功能 | 社区支持\n专业版 | 99 | 全部功能 | 优先答疑\n旗舰版 | 199 | 一对一陪跑 | 资料全送",
+      "自己学 | 0 | 全靠自律 | 容易半途\n跟练营 | 299 | 每日打卡 | 有人催"
+    ],
     danmu:[
       "标题：这也太真实了\n刷了三年才发现第一步就错了\n收藏了，明天就开始\n求个安装包\n这波讲清楚了\n我也是这么过来的\n已转发给室友\n评论区比视频还精彩",
       "标题：评论区吵翻了\n这方法对我没用\n你那是没坚持\n坚持也没用啊\n先试一个月再说话\n有一说一确实有效"
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","free"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -7070,6 +7637,69 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         mp1.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 4px;line-height:1.6";
         mp1.textContent="每行「省份 数值」，写成全称或简称都行；无数字只高亮。第一行自动当标题。";
         c.appendChild(mp1);
+      }
+
+      if (sc.type==="author"){
+        addRng("头像大小", 0.6, 1.5, 0.02, (sc.avs||1), function(v){ sc.avs=v; }, function(v){ return Number(v).toFixed(2); });
+        var au1=document.createElement("div"); au1.className="row";
+        var au1l=document.createElement("span"); au1l.textContent="关注按钮";
+        var au1s=document.createElement("select");
+        au1s.style.cssText="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:3px 5px;font-size:11px;font-family:var(--font)";
+        [["1","显示"],["0","不显示"]].forEach(function(o2){
+          var op=document.createElement("option"); op.value=o2[0]; op.textContent=o2[1];
+          if (String(sc.fol===0?"0":"1")===o2[0]) op.selected=true;
+          au1s.appendChild(op);
+        });
+        au1s.onchange=function(){ sc.fol=Number(this.value); build(); commit(); renderCards(); };
+        au1.appendChild(au1l); au1.appendChild(au1s); c.appendChild(au1);
+        var au2=document.createElement("div"); au2.className="row";
+        var au2l=document.createElement("span"); au2l.textContent="按钮字";
+        var au2i=document.createElement("input"); au2i.type="text";
+        au2i.value=sc.folTxt||"+ 关注"; au2i.placeholder="+ 关注";
+        au2i.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        au2i.onchange=function(){ sc.folTxt=this.value; build(); commit(); };
+        au2.appendChild(au2l); au2.appendChild(au2i); c.appendChild(au2);
+      }
+      if (sc.type==="post"){
+        var po1=document.createElement("div"); po1.className="row";
+        var po1l=document.createElement("span"); po1l.textContent="平台角标";
+        var po1i=document.createElement("input"); po1i.type="text";
+        po1i.value=(sc.pf==null?"小红书":sc.pf); po1i.placeholder="留空即隐藏";
+        po1i.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        po1i.onchange=function(){ sc.pf=this.value; build(); commit(); };
+        po1.appendChild(po1l); po1.appendChild(po1i); c.appendChild(po1);
+      }
+      if (sc.type==="bust"){
+        var bu1=document.createElement("div"); bu1.className="row";
+        var bu1l=document.createElement("span"); bu1l.textContent="印章字";
+        var bu1i=document.createElement("input"); bu1i.type="text";
+        bu1i.value=sc.seal||"假的"; bu1i.placeholder="假的";
+        bu1i.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        bu1i.onchange=function(){ sc.seal=this.value; build(); commit(); };
+        bu1.appendChild(bu1l); bu1.appendChild(bu1i); c.appendChild(bu1);
+      }
+      if (sc.type==="heat"){
+        addRng("列数", 6, 26, 1, (sc.cols||14), function(v){ sc.cols=v; }, function(v){ return v+" 列"; });
+        var tot2=cl(Math.round(sc.cols||14),6,26)*7;
+        addRng("点亮天数", 0, 182, 1, (sc.days==null?Math.round(tot2*0.72):sc.days), function(v){ sc.days=v; }, function(v){ return v+" 天"; });
+      }
+      if (sc.type==="plans"){
+        addRng("推荐第几列", 1, 3, 1, (sc.pick==null?Math.min(2,3):sc.pick), function(v){ sc.pick=v; }, function(v){ return "第 "+v+" 列"; });
+        var pz1=document.createElement("div"); pz1.className="row";
+        var pz1l=document.createElement("span"); pz1l.textContent="角标字";
+        var pz1i=document.createElement("input"); pz1i.type="text";
+        pz1i.value=sc.badge||"推荐"; pz1i.placeholder="推荐";
+        pz1i.style.cssText="flex:1;min-width:0;background:#0b1015;color:#dbe4ee;border:1px solid var(--line2);border-radius:4px;padding:3px 6px;font-size:11px;font-family:var(--font)";
+        pz1i.onchange=function(){ sc.badge=this.value; build(); commit(); };
+        pz1.appendChild(pz1l); pz1.appendChild(pz1i); c.appendChild(pz1);
+      }
+      if (sc.type==="yesno" || sc.type==="deck" || sc.type==="versus"){
+        var tip2=document.createElement("div");
+        tip2.style.cssText="font-size:10.5px;color:#5b6673;margin:2px 0 4px;line-height:1.6";
+        tip2.textContent=(sc.type==="yesno")?"行首 + 打勾、- 打叉；不带符号的第一行当标题":
+          (sc.type==="deck")?"每行一张卡片，用「标题 | 副标题」分隔；最多 5 张":
+          "每行一方，用「名称 | 副标题」分隔，最多 2 行";
+        c.appendChild(tip2);
       }
 
       if (sc.type==="video"){
