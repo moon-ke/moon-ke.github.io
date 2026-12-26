@@ -159,6 +159,7 @@
       <div class="field">
         <input type="text" id="slogan" placeholder="一天一个实用软件" maxlength="26">
       </div>
+      <label class="sw">显示底部口号<input type="checkbox" id="ckSlog"></label>
       <label class="sw">跟随名字（今天的是 XX）<input type="checkbox" id="ckFollow"></label>
     </div>
 
@@ -236,7 +237,7 @@
     aspect:"v", W:1080, H:1920,
     iconSize:156, gap:30, iconY:900, titleY:690, slogY:1180, titleSize:96, slogSize:44,
     zoom:1.3, dur:3700, moveMs:420, holdMs:0,
-    frame:true, pad0:0.50, arc:0.8, stop:4, glow:true, flash:false, loop:false,
+    frame:true, pad0:0.50, arc:0.8, stop:4, showSlog:false, glow:true, flash:false, loop:false,
     slogan:"一天一个实用软件", follow:false,
     items:[
       {img:null, name:"KuroCat"},
@@ -529,6 +530,7 @@
     var clean = name.replace(/^《|》$/g, "");
     ttlT.textContent = "《" + clean + "》";
     slgT.textContent = S.follow ? ("今天的是 " + clean) : (S.slogan || "一天一个实用软件");
+    slg.style.opacity = S.showSlog ? 1 : 0;
 
     drawFrame(zp);
 
@@ -601,6 +603,7 @@
     $("sTime").max = S.dur;
     $("slogan").value = S.slogan;
     $("ckFollow").checked = S.follow;
+    $("ckSlog").checked = S.showSlog;
     $("ckFrame").checked = S.frame; $("ckGlow").checked = S.glow;
     $("ckFlash").checked = S.flash; $("ckLoop").checked = S.loop;
   }
@@ -621,6 +624,7 @@
 
   $("slogan").addEventListener("input", function(){ S.slogan = this.value.trim(); render(); save(true); });
   $("ckFollow").addEventListener("change", function(){ S.follow = this.checked; render(); save(true); });
+  $("ckSlog").addEventListener("change", function(){ S.showSlog = this.checked; render(); save(true); });
   ["ckFrame","ckGlow","ckFlash","ckLoop"].forEach(function(id){
     $(id).addEventListener("change", function(){
       if (id === "ckFrame") S.frame = this.checked;
@@ -673,7 +677,7 @@
         aspect:S.aspect, iconSize:S.iconSize, gap:S.gap, zoom:S.zoom, titleSize:S.titleSize,
         dur:S.dur, moveMs:S.moveMs, holdMs:S.holdMs, pad0:S.pad0, arc:S.arc, stop:S.stop,
         frame:S.frame, glow:S.glow, flash:S.flash, loop:S.loop,
-        slogan:S.slogan, follow:S.follow, items:S.items
+        slogan:S.slogan, follow:S.follow, showSlog:S.showSlog, items:S.items
       }));
     } catch(e){}
   }
@@ -691,6 +695,7 @@
       S.frame = !!o.frame; S.glow = !!o.glow; S.flash = !!o.flash; S.loop = !!o.loop;
       S.slogan = typeof o.slogan === "string" ? o.slogan : S.slogan;
       S.follow = !!o.follow;
+      if (typeof o.showSlog === 'boolean') S.showSlog = o.showSlog;
       if (Array.isArray(o.items) && o.items.length >= 2) S.items = o.items;
       Array.prototype.forEach.call($("segAspect").children, function(b){
         b.classList.toggle("on", b.dataset.v === S.aspect);
