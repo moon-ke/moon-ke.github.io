@@ -185,6 +185,12 @@
     <div id="selBox" style="display:none;border-top:1px solid var(--line);margin-top:11px;padding-top:11px">
       <h2 style="margin-bottom:9px">选中元素 <b id="vSel" style="color:#8fa6bd;font-weight:500"></b></h2>
       <textarea id="stx" style="width:100%;min-height:46px;margin-bottom:8px" placeholder="文字内容"></textarea>
+      <div class="layrow"><span>出现</span><input type="range" id="st0" min="0" max="6000" step="50" value="0"><b id="vst0">0ms</b></div>
+      <div class="layrow"><span>消失</span><input type="range" id="st1" min="0" max="6000" step="50" value="0"><b id="vst1">不消失</b></div>
+      <div class="layrow"><span>入场</span><select id="sfx" style="flex:1;background:#12181f;color:#cfe0f2;border:1px solid var(--line2);border-radius:4px;padding:4px 6px;font-size:11.5px;font-family:var(--font)">
+        <option value="fade">淡入</option><option value="up">从下往上</option><option value="down">从上往下</option>
+        <option value="left">从左滑入</option><option value="right">从右滑入</option><option value="zoom">缩放弹出</option>
+      </select></div>
       <div class="layrow"><span>左右</span><input type="range" id="sx" min="-10" max="110" step="0.5"><b id="vsx"></b></div>
       <div class="layrow"><span>上下</span><input type="range" id="sy" min="-10" max="110" step="0.5"><b id="vsy"></b></div>
       <div class="layrow"><span>宽度</span><input type="range" id="sw" min="5" max="100" step="0.5"><b id="vsw"></b></div>
@@ -463,8 +469,13 @@
       var ims=frame.querySelectorAll("img");
       for (var q=0;q<ims.length;q++){
         (function(img, idx){
-          addAnim(img, 60+idx*90, Math.max(600,sc.dur), function(p){
-            img.style.transform="scale("+(1.0+0.05*outCubic(p)).toFixed(4)+")";
+          addAnim(img, 0, Math.max(400,sc.dur), function(p){
+            var lt=p*(sc.dur||1);
+            var gap=(sc.stagger==null?120:sc.stagger);
+            var d0=60+idx*gap;
+            var e=outExpo(clamp01((lt-d0)/520));
+            img.style.opacity=e;
+            img.style.transform="scale("+(1.0+0.05*outCubic(clamp01((lt-d0)/Math.max(700,sc.dur)))).toFixed(4)+")";
           });
         })(ims[q], q);
       }
@@ -657,10 +668,24 @@
       }
       host.appendChild(fin); box.appendChild(host);
 
-      addAnim(fin, 60+i*110, 460, function(p){
-        var e=outExpo(p);
-        fin.style.opacity=e;
-        fin.style.transform="translateY("+((1-e)*18).toFixed(1)+"px) scale("+(0.96+0.04*e).toFixed(3)+")";
+      addAnim(fin, 0, Math.max(400, sc.dur), function(p){
+        var lt=p*(sc.dur||1);
+        var t0=Number(it.t0)||0, t1=Number(it.t1)||0, DIN=470, DOUT=260;
+        if (lt<t0){ fin.style.opacity=0; return; }
+        var e=outExpo(clamp01((lt-t0)/DIN));
+        var op=e, tx=0, ty=0, sc2=1;
+        var fx=it.fx||"fade";
+        if (fx==="up") ty=(1-e)*24;
+        else if (fx==="down") ty=-(1-e)*24;
+        else if (fx==="left") tx=(1-e)*70;
+        else if (fx==="right") tx=-(1-e)*70;
+        else if (fx==="zoom") sc2=0.9+0.1*e;
+        if (t1>0 && lt>t1){
+          var eo=clamp01((lt-t1)/DOUT);
+          op=op*(1-eo); sc2=sc2*(1-0.05*eo);
+        }
+        fin.style.opacity=op.toFixed(3);
+        fin.style.transform="translate("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px) scale("+sc2.toFixed(3)+")";
       });
     });
     el.appendChild(box);
@@ -820,14 +845,14 @@
         var b1=document.createElement("button"); b1.textContent="+ 图片";
         b1.onclick=function(){
           pickImage(function(data, ar){
-            sc.items.push({k:"img", src:data, ar:ar, x:50, y:44, w:64});
+            sc.items.push({k:"img", src:data, ar:ar, x:50, y:44, w:64, t0:sc.items.length*200, fx:"up"});
             T.sel={si:i, ii:sc.items.length-1};
             renderCards(); build(); save();
           }, 1200, 0.8);
         };
         var b2=document.createElement("button"); b2.textContent="+ 文字";
         b2.onclick=function(){
-          sc.items.push({k:"txt", text:"双击面板改文字", x:50, y:76, w:78, fs:4.6, c:"#eaf3ff", al:"center"});
+          sc.items.push({k:"txt", text:"在这里改文字", x:50, y:76, w:78, fs:4.6, c:"#eaf3ff", al:"center", t0:sc.items.length*200, fx:"up"});
           T.sel={si:i, ii:sc.items.length-1};
           renderCards(); build(); save();
         };
@@ -925,6 +950,20 @@
       rg.oninput=function(){ sc.dur=+this.value; sv.textContent=sc.dur+"ms"; build(); save(); };
       row.appendChild(sp); row.appendChild(rg); row.appendChild(sv);
       c.appendChild(row);
+
+      if (sc.type==="image" && (sc.imgs||[]).length>1){
+        var srow=document.createElement("div"); srow.className="row";
+        var ssp=document.createElement("span"); ssp.textContent="错峰";
+        var srg=document.createElement("input");
+        srg.type="range"; srg.min=0; srg.max=800; srg.step=20;
+        srg.value=(sc.stagger==null?120:sc.stagger);
+        var ssv=document.createElement("b"); ssv.style.color="#8fa6bd";
+        ssv.textContent=srg.value+"ms";
+        srg.oninput=function(){ sc.stagger=Number(this.value); ssv.textContent=this.value+"ms"; };
+        srg.onchange=save;
+        srow.appendChild(ssp); srow.appendChild(srg); srow.appendChild(ssv);
+        c.appendChild(srow);
+      }
       cards.appendChild(c);
     });
   }
@@ -992,6 +1031,10 @@
       if (ae!==sy){ sy.value=it.y; vsy.textContent=Math.round(it.y*10)/10+"%"; }
       if (ae!==sw){ sw.value=it.w; vsw.textContent=Math.round(it.w)+"%"; }
       if (ae!==sfs){ sfs.value=it.fs||4.6; vsfs.textContent=Number(it.fs||4.6).toFixed(1); }
+      st0.max=sc.dur; st1.max=sc.dur;
+      if (ae!==st0){ st0.value=it.t0||0; vst0.textContent=(it.t0||0)+"ms"; }
+      if (ae!==st1){ st1.value=it.t1||0; vst1.textContent=(it.t1?it.t1+"ms":"不消失"); }
+      if (ae!==sfx) sfx.value=it.fx||"fade";
       stx.style.display=(it.k==="txt")?"block":"none";
       if (ae!==stx) stx.value=it.text||"";
       $("rowFs").style.display=(it.k==="txt")?"flex":"none";
@@ -1053,12 +1096,27 @@
     };
     el.onchange=save;
   });
-  var stx=$("stx");
+  var stx=$("stx"), st0=$("st0"), st1=$("st1"), sfx=$("sfx"), vst0=$("vst0"), vst1=$("vst1");
+  st0.oninput=function(){
+    var o=curItem(); if(!o) return;
+    o.it.t0=Number(this.value);
+    vst0.textContent=o.it.t0+"ms";
+  };
+  st1.oninput=function(){
+    var o=curItem(); if(!o) return;
+    o.it.t1=Number(this.value);
+    vst1.textContent=o.it.t1?(o.it.t1+"ms"):"不消失";
+  };
   stx.oninput=function(){
     var o=curItem(); if(!o) return;
     o.it.text=this.value; applyItem(o);
   };
   stx.onchange=save;
+  sfx.onchange=function(){
+    var o=curItem(); if(!o) return;
+    o.it.fx=this.value; save();
+  };
+  [st0,st1].forEach(function(el){ el.onchange=save; });
   $("scl").oninput=function(){
     var o=curItem(); if(!o) return;
     o.it.c=this.value; applyItem(o);
