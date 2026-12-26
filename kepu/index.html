@@ -441,6 +441,39 @@
   .libbtn{float:right;font-size:10.5px;padding:2px 9px;border-radius:999px;cursor:pointer;font-weight:400;
     border:1px solid rgba(77,159,255,.45);background:rgba(77,159,255,.14);color:#bcd8ff}
   .libbtn:hover{background:rgba(77,159,255,.26)}
+
+  /* ========== 口播稿转分镜 ========== */
+  .scr-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(780px,92vw);max-height:88vh;background:linear-gradient(180deg,#111821,#0b1118);
+    border:1px solid rgba(255,255,255,.1);border-radius:15px;display:flex;flex-direction:column;
+    overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.7)}
+  .scr-hd{padding:15px 18px 11px;border-bottom:1px solid rgba(255,255,255,.08);position:relative}
+  .scr-hd h3{margin:0 0 3px;font-size:15.5px;color:#e6eef8;font-weight:700}
+  .scr-hd p{margin:0;font-size:11.5px;color:#6b7c8f;line-height:1.6}
+  .scr-bd{padding:13px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  #scrT{width:100%;min-height:150px;max-height:34vh;resize:vertical;background:#080c11;border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;color:#dbe7f3;padding:11px 12px;font:13px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;outline:none}
+  #scrT:focus{border-color:rgba(77,159,255,.5)}
+  .scr-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#8ea2b6}
+  .scr-bar input[type=number]{width:56px;background:#0a1017;border:1px solid rgba(255,255,255,.1);border-radius:6px;
+    color:#dbe7f3;padding:4px 6px;font-size:12px;outline:none}
+  .scr-bar label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .scr-info{margin-left:auto;color:#5f7183}
+  .scr-prev{border-top:1px solid rgba(255,255,255,.07);padding-top:9px;max-height:190px;overflow:auto;
+    display:flex;flex-direction:column;gap:5px}
+  .scr-prev .pv{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#c3d4e4;line-height:1.55}
+  .scr-prev .pv b{flex:0 0 auto;font-size:10px;font-weight:600;padding:1px 7px;border-radius:999px;
+    background:rgba(77,159,255,.16);color:#9fc7f5}
+  .scr-prev .pv i{flex:0 0 52px;font-style:normal;color:#5f7183;font-size:11px;text-align:right}
+  .scr-prev .pv span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scr-ft{padding:12px 18px 15px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px;align-items:center}
+  .scr-ft button{cursor:pointer;border-radius:9px;font-size:13px;padding:9px 18px;border:1px solid rgba(77,159,255,.45);
+    background:rgba(77,159,255,.18);color:#cfe4ff}
+  .scr-ft button:hover{background:rgba(77,159,255,.3)}
+  .scr-ft button.ghost{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#9fb0c3}
+  .scriptbtn{width:100%;margin:0 0 10px 0;background:rgba(77,159,255,.13);border:1px dashed rgba(77,159,255,.5);
+    color:#bcd8ff;border-radius:8px;padding:9px 0;font-size:12px;cursor:pointer}
+  .scriptbtn:hover{background:rgba(77,159,255,.22)}
 </style>
 </head>
 <body>
@@ -533,6 +566,7 @@
 
   <div class="sec">
     <h2>镜头 <button class="libbtn" id="btnLib">镜头库 26 · 按场景挑 ▸</button></h2>
+    <button class="scriptbtn" id="btnScript">📝 粘贴口播稿 → 自动生成分镜</button>
     <div id="cards"></div>
     <button class="addbtn" id="btnAdd">+ 加一个镜头</button>
   </div>
@@ -2575,7 +2609,19 @@
                        (sc.type==="code")?"第一行 # 标题（可省），下面是代码原文":
                        (sc.type==="cal")?"每行「日期 事件」，如 3/15 报名开始":
                        (sc.type==="mark")?"图片下方说明（可留空），编号点用按钮加":"每行一条";
-      ta.oninput=function(){ sc.text=this.value; build(); commit(); };
+      ta.oninput=function(){
+        sc.text=this.value;
+        if (sc.auto){
+          sc.dur=autoDur(sc);
+          var cd=this.closest(".card");
+          if (cd){
+            var r2=cd.querySelector(".durrg"), l2=cd.querySelector(".durlb");
+            if (r2) r2.value=cl(sc.dur,1200,9000);
+            if (l2) l2.textContent=sc.dur+"ms";
+          }
+        }
+        build(); commit();
+      };
       c.appendChild(ta);
 
       if (SAMPLES[sc.type] && SAMPLES[sc.type].length){
@@ -2677,9 +2723,17 @@
       var sp=document.createElement("span"); sp.textContent="时长";
       var rg=document.createElement("input");
       rg.type="range"; rg.min=1200; rg.max=9000; rg.step=100; rg.value=sc.dur;
-      var sv=document.createElement("b"); sv.textContent=sc.dur+"ms"; sv.style.color="#8fa6bd";
-      rg.oninput=function(){ sc.dur=+this.value; sv.textContent=sc.dur+"ms"; build(); commit(); };
+      rg.className="durrg";
+      var sv=document.createElement("b"); sv.className="durlb"; sv.textContent=sc.dur+"ms"; sv.style.color="#8fa6bd";
+      rg.oninput=function(){ sc.auto=0; ab.style.cssText=ABOFF; sp.textContent="时长"; sc.dur=+this.value; sv.textContent=sc.dur+"ms"; build(); commit(); };
       row.appendChild(sp); row.appendChild(rg); row.appendChild(sv);
+      var ABON="flex:0 0 auto;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.4px;border-radius:4px;padding:1px 5px;cursor:pointer;background:rgba(77,159,255,.24);color:#bcd8ff";
+      var ABOFF="flex:0 0 auto;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.4px;border-radius:4px;padding:1px 5px;cursor:pointer;background:rgba(255,255,255,.05);color:#556373";
+      var ab=document.createElement("i"); ab.textContent="AUTO"; ab.title="按时长字数自动算，改文案会跟着变";
+      ab.style.cssText=(sc.auto?"":"margin-left:2px;")+(sc.auto?ABON:ABOFF);
+      ab.onclick=function(){ sc.auto=sc.auto?0:1; if (sc.auto){ sc.dur=autoDur(sc); } renderCards(); build(); commit(); };
+      row.appendChild(ab);
+      if (sc.auto){ sp.textContent="时长·自动"; sv.textContent=sc.dur+"ms"; }
       c.appendChild(row);
 
       var trRow=document.createElement("div"); trRow.className="row";
@@ -3833,6 +3887,130 @@
     libUse(b.getAttribute("data-k"), b.className==="add", b);
   });
 
+  /* ---------- 口播稿 → 自动分镜 ---------- */
+  function autoDur(sc){
+    var n=String(sc.text||"").replace(/\s/g,"").length;
+    var cps=S.cps||4.5;
+    var base=/^(image|zoom|mark|split)$/.test(sc.type)?1700:700;
+    var d=base+n*(1000/cps);
+    return cl(Math.round(d/100)*100,base+600,8600);
+  }
+  function cutSent(t){
+    var res=[], buf="";
+    for (var i=0;i<t.length;i++){
+      var ch=t[i]; buf+=ch;
+      if ("。！？!?；;…".indexOf(ch)>=0){
+        while (i+1<t.length && "。！？!?；;…，,".indexOf(t[i+1])>=0){ buf+=t[i+1]; i++; }
+        if (buf.trim()) res.push(buf.trim()); buf="";
+      }
+    }
+    if (buf.trim()) res.push(buf.trim());
+    return res;
+  }
+  function guessType(sp){
+    var t=String(sp).replace(/\s/g,"");
+    if (/[0-9]+(\.[0-9]+)?(%|％|倍|万|亿|元|块|分钟|小时|天|人|题|个)/.test(t) && t.length<=26) return "num";
+    if (/^[「“"]/.test(t) && /[」”"]$/.test(t) && t.length<=38) return "quote";
+    return "claim";
+  }
+  var STEP_RE=/^(第[一二三四五六七八九十]步?|首先|其次|然后|接着|最后|再)[，,：:、\s]*/;
+  function scriptToScenes(txt, cps, addIn){
+    var sents=[]; String(txt||"").split(/\n+/).forEach(function(ln){
+      ln=ln.trim(); if (!ln) return;
+      cutSent(ln).forEach(function(x){ if (x) sents.push(x); });
+    });
+    var merged=[];
+    sents.forEach(function(x){
+      var core=x.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g,"").length;
+      if (merged.length && core<5) merged[merged.length-1]+=x;
+      else merged.push(x);
+    });
+    var out=[];
+    for (var i=0;i<merged.length;i++){
+      var s2=merged[i];
+      if (STEP_RE.test(s2)){
+        var grp=[], j=i;
+        while (j<merged.length && grp.length<5 && STEP_RE.test(merged[j])){
+          grp.push(merged[j].replace(STEP_RE,"").replace(/[。！？；，,、\s]+$/,"")); j++;
+        }
+        if (grp.length>=2){
+          out.push({type:"flow", text:grp.join("\n")});
+          i=j-1; continue;
+        }
+      }
+      var gt=guessType(s2);
+      if (gt==="num"){
+        var mt=s2.match(/[0-9]+(\.[0-9]+)?\s*(%|％|倍|万|亿|元|块|分钟|小时|天|人|题|个)?/);
+        if (mt){
+          var at=s2.indexOf(mt[0]);
+          var numv=mt[0].replace(/\s+/g,"");
+          var rest=(s2.slice(0,at)+s2.slice(at+mt[0].length)).replace(/^[，,、：:\s]+/,"").replace(/[。！？；]+$/,"").trim();
+          out.push({type:"num", text:numv+(rest?"\n"+rest:"")});
+          continue;
+        }
+      }
+      out.push({type:gt, text:s2});
+    }
+    var res=out.map(function(o){
+      var n=o.text.replace(/\s/g,"").length;
+      var d=700+n*(1000/(cps||4.5));
+      if (o.type==="image"||o.type==="zoom") d+=700;
+      return {type:o.type, text:o.text, dur:cl(Math.round(d/100)*100,1400,8600), auto:1};
+    });
+    if (addIn) res.unshift({type:"claim", text:addIn, dur:cl(Math.round((700+addIn.length*(1000/(cps||4.5)))/100)*100,1800,4000), auto:1});
+    return res;
+  }
+  var scrEl=document.createElement("div");
+  scrEl.className="lib"; scrEl.id="scr";
+  scrEl.innerHTML='<div class="scr-box">'
+    +'<div class="scr-hd"><h3>口播稿 → 自动分镜</h3>'
+    +'<p>把稿子整段粘进来。按句号/问号/感叹号切句，一句一镜，时长按字数自动算（改文案会自动跟着变）。</p>'
+    +'<button class="lib-x" id="scrX">×</button></div>'
+    +'<div class="scr-bd"><textarea id="scrT" placeholder="例：\n90% 的人不是不会，是根本没时间做完。\n第一步，先摸清题型；然后，专项突破；最后，限时套卷。\n86% 的人在第 2 步就放弃了。"></textarea>'
+    +'<div class="scr-bar"><span>语速</span><input id="scrCps" type="number" min="2" max="8" step="0.5" value="4.5"><span>字/秒</span>'
+    +'<label><input type="checkbox" id="scrRep"> 替换现有镜头</label>'
+    +'<span class="scr-info" id="scrInfo">0 句</span></div>'
+    +'<div class="scr-prev" id="scrPrev"></div></div>'
+    +'<div class="scr-ft"><button id="scrGo">生成分镜</button>'
+    +'<button class="ghost" id="scrCancel">取消</button></div></div>';
+  document.body.appendChild(scrEl);
+
+  var scrCache=[];
+  function scrBuild(){
+    var cps=parseFloat($("scrCps").value)||4.5;
+    scrCache=scriptToScenes($("scrT").value, cps);
+    var total=0;
+    scrCache.forEach(function(x){ total+=x.dur; });
+    $("scrInfo").textContent=scrCache.length+" 句 · 预计 "+(total/1000).toFixed(1)+" 秒";
+    $("scrPrev").innerHTML=scrCache.length? scrCache.map(function(x,i){
+      var nm=(TYPES[x.type]&&TYPES[x.type].name)||x.type;
+      var one=x.text.replace(/\n/g," / ");
+      return '<div class="pv" title="'+libEsc(one)+'"><b>'+nm+'</b><span>'+libEsc(one)+'</span><i>'+(x.dur/1000).toFixed(1)+'s</i></div>';
+    }).join("") : '<div style="color:#5b6673;font-size:12px;padding:6px 0">粘一段稿子，这里会实时预览切成几镜</div>';
+  }
+  function openScr(){
+    scrEl.classList.add("on");
+    $("scrT").value=""; $("scrRep").checked=false;
+    S.cps=S.cps||4.5; $("scrCps").value=S.cps;
+    scrBuild(); setTimeout(function(){ try{$("scrT").focus();}catch(e){} },60);
+  }
+  function closeScr(){ scrEl.classList.remove("on"); }
+  $("btnScript").onclick=openScr;
+  $("scrX").onclick=closeScr;
+  $("scrCancel").onclick=closeScr;
+  scrEl.addEventListener("click", function(e){ if (e.target===scrEl) closeScr(); });
+  $("scrT").addEventListener("input", scrBuild);
+  $("scrCps").addEventListener("input", function(){ S.cps=parseFloat(this.value)||4.5; scrBuild(); });
+  $("scrGo").onclick=function(){
+    if (!scrCache.length){ alert("先粘一段口播稿。"); return; }
+    var rep=$("scrRep").checked;
+    if (rep && S.scenes.length && !confirm("会替换掉现有的 "+S.scenes.length+" 个镜头（可按 Ctrl+Z 撤销），继续？")) return;
+    if (rep) S.scenes=scrCache.slice();
+    else S.scenes=S.scenes.concat(scrCache);
+    T.t=0; T.playing=false;
+    renderCards(); build(); commit(); closeScr();
+  };
+
   $("btnAdd").onclick=function(){
     var k=TYPE_KEYS[S.scenes.length % TYPE_KEYS.length];
     S.scenes.push({type:k, dur:3200, text:TYPES[k].lines.join("\n")});
@@ -3866,6 +4044,7 @@
     if ((e.ctrlKey||e.metaKey) && (e.key==="y"||e.key==="Y")){ e.preventDefault(); redo(); return; }
     if ((e.ctrlKey||e.metaKey) && (e.key==="d"||e.key==="D")){ e.preventDefault(); dupSel(); return; }
     if (e.key==="k"||e.key==="K"){ e.preventDefault(); if (libEl.classList.contains("on")) closeLib(); else openLib(); return; }
+    if (e.key==="Escape"){ if (libEl.classList.contains("on")) closeLib(); if (scrEl.classList.contains("on")) closeScr(); return; }
     if (e.code==="Space"){
       e.preventDefault();
       if (T.t>=totalDur()) play();
