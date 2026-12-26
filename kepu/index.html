@@ -4948,7 +4948,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           }
           var sp2=document.createElement("span");
           var kn=(it.k==="img")?"图片 ":((it.k==="ptr")?("指示 "+(PTR_NAME[it.shape||"arrow"]||"")+" "):"文字 ");
-          sp2.textContent=kn+((it.text||"").slice(0,10)||"");
+          var dim=(it.k==="txt")?(" · "+Number(it.fs||4.6).toFixed(1)+"号"):(" · "+Math.round(it.w||60)+(it.k==="img"&&it.h?("×"+Math.round(it.h)):"%"));
+          sp2.textContent=kn+((it.text||"").slice(0,10)||"")+dim;
           row2.appendChild(sp2);
           var x2=document.createElement("i"); x2.textContent="×";
           x2.onclick=function(ev){
@@ -4968,6 +4969,27 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           lst.appendChild(row2);
         });
         if (sc.items.length) c.appendChild(lst);
+
+        var selIt=(T.sel && T.sel.si===i)? sc.items[T.sel.ii] : null;
+        if (selIt){
+          var fz=document.createElement("div");
+          fz.style.cssText="font-size:10.5px;color:#6f8296;margin:2px 0 5px 0;line-height:1.55";
+          fz.textContent=(selIt.k==="txt")
+            ? "缩放：滚轮改大小 / 下方字号滑杆；位置可拖或滑杆调"
+            : "缩放：滚轮 / 拖四角 / 下方「宽」滑杆，三者都等比不变形";
+          c.appendChild(fz);
+          if (selIt.k==="img"){
+            var rst=document.createElement("div"); rst.className="pick";
+            var rbtn=document.createElement("button");
+            rbtn.textContent=(selIt.h||selIt.mask)?"恢复原始比例（去拉伸/裁切）":"按原始比例铺满整宽";
+            rbtn.onclick=function(){
+              if (selIt.h||selIt.mask){ delete selIt.h; delete selIt.mask; }
+              else { selIt.w=100; }
+              build(); renderCards(); commit();
+            };
+            rst.appendChild(rbtn); c.appendChild(rst);
+          }
+        }
 
         if (sc.items.length>1){
           var frow=document.createElement("div"); frow.className="row";
@@ -6297,7 +6319,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         var diry=(dragH.pos.indexOf("t")>=0)?-1:1;
         var dxh=(e.clientX-dragH.x)/kk, dyh=(e.clientY-dragH.y)/kk;
         it3.w=cl(Math.round((dragH.w0+dirx*dxh/W*200)*10)/10, 3, 130);
-        if (it3.k==="img" && (dragH.h0 || Math.abs(dyh)>6)){
+        if (it3.k==="img"){
+          /* 图片保持比例缩放：没锁高就只改宽（高度自动），锁过高就按同比例缩放 */
+          if (dragH.h0){
+            var rto=(it3.w||60)/(dragH.w0||60);
+            it3.h=cl(Math.round(dragH.h0*rto*10)/10, 3, 150);
+          }
+        } else if (it3.h){
           it3.h=cl(Math.round((dragH.h0+diry*dyh/H*200)*10)/10, 3, 150);
         }
       }
