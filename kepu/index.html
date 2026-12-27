@@ -711,6 +711,7 @@
   .bw{position:absolute;inset:0}
   .bw svg{position:absolute;inset:0;overflow:visible}
   .bw .bhit{stroke:transparent;stroke-width:26;fill:none;pointer-events:stroke;cursor:move}
+  body.pure .noexp, body.rec .noexp, body.rec .bhd, body.pure .bhd{display:none !important}
   .bhd{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
     background:#fff;border:2px solid #4d9fff;box-shadow:0 1px 6px rgba(0,0,0,.6);display:none;z-index:20;cursor:grab}
   body.edit .bhd{display:block}
@@ -6821,7 +6822,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         nodes[i]={main:ap, hit:ha};
       }
       else if (o.k==="right"){
-        var Lr=(o.s||0.032)*W2, xr=o.x*W2, yr=o.y*H2, dr=o.dir||0;
+        var Lr=(o.s||0.032)*W2, xr=o.x*W2, yr=o.y*H2, dr=cl(Math.round(o.dir||0),0,3);
         var v1=[[1,0],[1,0],[-1,0],[-1,0]][dr], v2=[[0,-1],[0,1],[0,1],[0,-1]][dr];
         var rp_d="M"+(xr+v1[0]*Lr).toFixed(1)+" "+(yr+v1[1]*Lr).toFixed(1)+
                  " L"+(xr+v1[0]*Lr+v2[0]*Lr).toFixed(1)+" "+(yr+v1[1]*Lr+v2[1]*Lr).toFixed(1)+
@@ -6913,9 +6914,10 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         tx.style.lineHeight=String(o.lh||1.5);
         tx.style.color=shColor(o,ac);
         tx.innerHTML=rich(o.t||"");
+        tx.style.whiteSpace="pre-wrap";
         tx.ondblclick=function(ev){
           ev.stopPropagation();
-          T.bsel=i; renderCards(); build();
+          T.bsel=i; T.bselSi=curIdx(); renderCards(); build();
           setTimeout(function(){
             var tis=document.querySelectorAll(".bdtin");
             var t2=tis[i];
@@ -6931,7 +6933,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     /* 元素消失时间：off 毫秒之后淡出（0/空 = 一直显示到镜头结束） */
     list.forEach(function(o,i){
       var nd=nodes[i]; if (!nd || !nd.main) return;
-      if (!o.off) return;
+      if (!o.off || Number(o.off)<=Number(o.at||0)) return;
       var els=[nd.main].concat(nd.extra||[]);
       els.forEach(function(el2){
         addAnim(el2, o.off, 420, function(pp){
@@ -6951,7 +6953,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     sc._boardNodes=nodes;
     sc._boardBox=box;
     /* 端点手柄：只给当前选中的那个元素画，画面才干净 */
-    if (sc===S.scenes[T.sel]) buildBdHandles(sc);
+    if (sc===S.scenes[curSI]) buildBdHandles(sc);
   }
   function syncBoardDrag(si, qi){
     var sc=S.scenes[si], o=(sc.sh||[])[qi], nodes=sc._boardNodes||[], nd=nodes[qi];
@@ -7115,7 +7117,10 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var sc=S.scenes[si]; if (!sc || sc.type!=="board" || !sc._boardBox) return;
     var old=sc._boardBox.querySelector(".bdsel"); if (old) old.remove();
     var qi=T.bsel; if (qi==null || qi<0) return;
+    if (T.bselSi!=null && T.bselSi>=0 && T.bselSi!==si) return;
     var nd=(sc._boardNodes||[])[qi]; if (!nd || !nd.main) return;
+    buildBdHandles(sc);
+    if ((sc.sh||[])[qi] && (sc.sh||[])[qi].k==="func") return;
     var m=nd.main;
     if (!m.getBoundingClientRect) return;
     var r=m.getBoundingClientRect(), br=sc._boardBox.getBoundingClientRect();
@@ -7124,7 +7129,6 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var fx=((r.left-br.left-pad)/br.width*100), fy=((r.top-br.top-pad)/br.height*100);
     var fw=((r.width+pad*2)/br.width*100), fh=((r.height+pad*2)/br.height*100);
     if (fw<2) { fw=4; fx-=1; } if (fh<2){ fh=4; fy-=1; }
-    buildBdHandles(sc);
     var fr=document.createElement("div");
     fr.className="bdsel noexp";
     fr.style.cssText="position:absolute;left:"+fx.toFixed(2)+"%;top:"+fy.toFixed(2)+"%;width:"+fw.toFixed(2)+"%;height:"+fh.toFixed(2)+"%;border:2px dashed rgba(77,159,255,.95);border-radius:6px;pointer-events:none;z-index:21;box-shadow:0 0 0 1px rgba(0,0,0,.35)";
@@ -7133,7 +7137,8 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
   function markBdRow(){
     var rows=document.querySelectorAll(".bdrow");
     for (var i=0;i<rows.length;i++){
-      var on=(Number(rows[i].dataset.sh)===T.bsel);
+      var rsi=rows[i].dataset.si;
+      var on=(Number(rows[i].dataset.sh)===T.bsel && (rsi==null || T.bselSi==null || Number(rsi)===T.bselSi));
       rows[i].style.background=(on?"rgba(77,159,255,.16)":"#0d131a");
       rows[i].style.borderColor=(on?"rgba(77,159,255,.85)":"#1d252e");
       if (on){ try{ rows[i].scrollIntoView({block:"nearest"}); }catch(e){} }
@@ -8408,7 +8413,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     document.body.classList.toggle("aspect-h", S.aspect==="h");
     renderTL();
     render(); resize(); syncLayUI();
-    try{ paintBdSel(T.sel); markBdRow(); }catch(e){}
+    try{ paintBdSel(curIdx()); markBdRow(); }catch(e){}
   }
 
   function render(){
@@ -8910,6 +8915,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         }
       }
 
+      if (!TYPES[sc.type]){ try{ return; }catch(e){ return; } }
       if (TYPES[sc.type].img){
         if (sc.type==="image"){
           var arr=sc.imgs||(sc.src?[{src:sc.src,ar:sc.ar}]:[]);
@@ -9563,7 +9569,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
             }
             o.at=(sc.sh.length? (240+sc.sh.length*420) : 240);
             sc.sh.push(o);
-            T.bsel=sc.sh.length-1;
+            T.bsel=sc.sh.length-1; T.bselSi=i;
             renderCards(); build(); commit();
             if (b[0]==="text"){
               var tis=document.querySelectorAll(".bdtin");
@@ -9579,19 +9585,24 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           lst.style.cssText="display:flex;flex-direction:column;gap:3px;margin-top:6px";
           sc.sh.forEach(function(o,qi){
             var r4=document.createElement("div");
-            r4.className="bdrow"; r4.dataset.sh=String(qi);
-            r4.style.cssText="display:flex;align-items:center;gap:4px;background:"+((T.bsel===qi)?"rgba(77,159,255,.16)":"#0d131a")+";border:1px solid "+((T.bsel===qi)?"rgba(77,159,255,.85)":"#1d252e")+";border-radius:6px;padding:2px 5px;cursor:pointer";
+            r4.className="bdrow"; r4.dataset.sh=String(qi); r4.dataset.si=String(i);
+            r4.style.cssText="display:flex;align-items:center;gap:4px;background:"+((T.bsel===qi && (T.bselSi==null||T.bselSi===i))?"rgba(77,159,255,.16)":"#0d131a")+";border:1px solid "+((T.bsel===qi && (T.bselSi==null||T.bselSi===i))?"rgba(77,159,255,.85)":"#1d252e")+";border-radius:6px;padding:2px 5px;cursor:pointer";
             r4.onclick=function(ev){
               if (ev.target && (ev.target.tagName==="INPUT"||ev.target.tagName==="SELECT"||ev.target.tagName==="BUTTON")) return;
-              T.bsel=qi; paintBdSel(i); markBdRow();
-              if ((o.at||0) > T.t){ T.t=Math.min(totalDur(), (o.at||0)+80); render(); }
+              T.bsel=qi; T.bselSi=i;
+              /* 点哪行就跳到那行的镜头 + 它的出现时间，跨镜头也能对上 */
+              var acc0=0; for (var kk2=0;kk2<i;kk2++) acc0+=(S.scenes[kk2].dur||3000);
+              var tgt=acc0 + Math.min((sc.dur||3000)-1, Math.max(((o.at||0)+90), 90));
+              if (Math.abs(T.t-tgt)>2){ T.t=tgt; render(); }
+              paintBdSel(i); markBdRow();
               var spv=(document.getElementById("panel")||{}).scrollTop||0;
               renderCards();
               var pn=document.getElementById("panel"); if (pn) pn.scrollTop=spv;
             };
             var nm=document.createElement("span");
             nm.style.cssText="flex:1;font-size:11px;color:#93a8bd;order:1";
-            nm.textContent=(qi+1)+". "+(SHDEF[o.k]||o.k)+((o.off|0)>0 ? "  "+((o.at|0)||240)+"→"+(o.off|0) : "");
+            nm.textContent=(qi+1)+". "+(SHDEF[o.k]||o.k)+((o.off|0)>0 ? "  "+((o.at==null?240:o.at)|0)+"→"+(o.off|0) : "");
+            if ((o.at||0) >= (sc.dur||3000)){ nm.textContent+="  ⚠超出镜头时长"; nm.style.color="#ff8a8a"; }
             if (o.k==="func"){
               nm.style.flex="0 0 auto";
               r4.appendChild(nm);
@@ -9605,14 +9616,16 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
               nm.style.flex="0 0 auto"; nm.style.color="#8fb7df";
               r4.appendChild(nm);
               r4.style.flexWrap="wrap";
-              var ti=document.createElement("input");
+              var ti=document.createElement("textarea");
               ti.className="bdtin"; ti.value=(o.t||"");
-              ti.placeholder="在这里写文字";
+              ti.placeholder="在这里写文字（回车可换行）";
+              ti.rows=1;
               ti.style.cssText="order:2;flex:1 1 100%;width:100%;font-size:11px;background:#0a1017;color:#eaf3ff;border:1px solid #1d2b3a;border-radius:4px;padding:3px 5px;margin:1px 0 2px";
               ti.oninput=function(){
                 o.t=this.value;
                 var sc2=S.scenes[i], nd=(sc2._boardNodes||[])[qi];
-                if (nd && nd.main) nd.main.innerHTML=rich(o.t||"");
+                if (nd && nd.main){ nd.main.innerHTML=rich(o.t||""); nd.main.style.whiteSpace="pre-wrap"; }
+                this.rows=Math.min(4, Math.max(1, this.value.split("\n").length));
                 paintBdSel(i);
               };
               ti.onchange=function(){ build(); commit(); };
@@ -9655,7 +9668,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
                 var j=qi+ud[1];
                 if (j<0||j>=sc.sh.length) return;
                 var tmp=sc.sh[qi]; sc.sh[qi]=sc.sh[j]; sc.sh[j]=tmp;
-                T.bsel=j; renderCards(); build(); commit();
+                T.bsel=j; T.bselSi=curIdx(); renderCards(); build(); commit();
               };
               r4.appendChild(mb);
             });
@@ -9667,13 +9680,13 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
               ["x","y","x1","y1","cx","cy"].forEach(function(kk){ if (typeof c2[kk]==="number") c2[kk]=cl(c2[kk]+0.03,0,1); });
               ["x2","y2","x3","y3"].forEach(function(kk){ if (typeof c2[kk]==="number") c2[kk]=cl(c2[kk]+0.03,0,1); });
               c2.at=(o.at==null?240:o.at)+200;
-              sc.sh.push(c2); renderCards(); build(); commit();
+              sc.sh.push(c2); T.bsel=sc.sh.length-1; T.bselSi=i; renderCards(); build(); commit();
             };
             r4.appendChild(cpb);
             var dx=document.createElement("button");
             dx.textContent="×";
             dx.style.cssText="flex:0 0 18px;order:9;font-size:12px;color:#8d9aa8;background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
-            dx.onclick=function(){ sc.sh.splice(qi,1); renderCards(); build(); commit(); };
+            dx.onclick=function(){ sc.sh.splice(qi,1); T.bsel=null; T.bselSi=-1; renderCards(); build(); commit(); };
             r4.appendChild(dx);
             lst.appendChild(r4);
           });
@@ -11198,7 +11211,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         var bqi=Number(host.dataset.sh);
         var bo=(bsc.sh||[])[bqi];
         if (bo){
-          T.bsel=bqi; paintBdSel(bsi); markBdRow();
+          T.bsel=bqi; T.bselSi=bsi; paintBdSel(bsi); markBdRow();
           if (T._bdselPrev!==bqi){
             T._bdselPrev=bqi;
             var spv=(document.getElementById("panel")||{}).scrollTop||0;
@@ -11220,7 +11233,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (!T.edit) return;
     var i=curIdx(), sc=S.scenes[i], l=ensureLay(sc);
     if (sc && sc.type==="board"){
-      T.bsel=null; paintBdSel(i); markBdRow();
+      T.bsel=null; T.bselSi=-1; paintBdSel(i); markBdRow();
       try{ renderCards(); }catch(e){}
       return;
     }
@@ -11542,7 +11555,9 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var fps=30, dt=1000/fps;
     var total=totalDur();
     var frames=Math.max(2, Math.round(total/dt));
-    var keepT=T.t;
+    var keepT=T.t, keepEdit=T.edit, keepBsel=T.bsel;
+    T.edit=false; T.bsel=null;
+    document.body.classList.add("pure");
     T.playing=false;
 
     var target=new Mp4Muxer.ArrayBufferTarget();
@@ -11589,7 +11604,8 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     }catch(e2){ fail=e2.message; }
     try{ enc.close(); }catch(e3){}
     stage.style.transform=oldTf;
-    T.t=keepT;
+    T.t=keepT; T.edit=keepEdit; T.bsel=keepBsel;
+    if (!document.body.classList.contains("rec")) document.body.classList.remove("pure");
     try{
       Array.prototype.forEach.call(stage.querySelectorAll("video[data-si]"), function(v){
         if (v.__img) v.__img.style.display="none";
@@ -11708,6 +11724,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       recorder.onstop=finishRec;
       var vt=st.getVideoTracks()[0];
       if (vt) vt.onended=function(){ if (recorder && recorder.state!=="inactive"){ try{ recorder.stop(); }catch(e){} } };
+      T.edit=false; T.bsel=null;
       document.body.classList.add("pure","rec");
       panel.style.display="none";
       resize();
@@ -12611,7 +12628,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         if (e.key==="Delete" || e.key==="Backspace"){
           e.preventDefault();
           bs2.sh.splice(T.bsel,1);
-          T.bsel=Math.min(T.bsel, bs2.sh.length-1);
+          T.bsel=(bs2.sh.length? Math.min(T.bsel, bs2.sh.length-1) : null); T.bselSi=(T.bsel==null?-1:curIdx());
           renderCards(); build(); commit(); return;
         }
         if (e.key.indexOf("Arrow")===0){
