@@ -6740,7 +6740,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         else { var len=Math.hypot((o.x2-o.x1)*W2,(o.y2-o.y1)*H2); drawIn(p,len,at,Math.min(900,Math.max(300,len*0.85))); }
         // 命中层
         var hp=sv("path",{d:d}); hp.setAttribute("class","bhit"); hp.dataset.sh=i;
-        box.appendChild(hp);
+        svg.appendChild(hp);
         nodes[i]={main:p, hit:hp};
       }
       else if (o.k==="circle"){
@@ -6751,7 +6751,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         else drawIn(cc, 2*Math.PI*o.r*W2, at, 900);
         var hc=sv("circle",{cx:(o.cx*W2).toFixed(1),cy:(o.cy*H2).toFixed(1),r:(o.r*W2).toFixed(1)});
         hc.setAttribute("class","bhit"); hc.style.pointerEvents="all"; hc.style.fill="transparent"; hc.dataset.sh=i;
-        box.appendChild(hc);
+        svg.appendChild(hc);
         nodes[i]={main:cc, hit:hc};
       }
       else if (o.k==="rect"){
@@ -6765,7 +6765,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         else drawIn(r1, 2*(rw+rh), at, 800);
         var hr=sv("rect",{x:rx.toFixed(1),y:ry.toFixed(1),width:rw.toFixed(1),height:rh.toFixed(1)});
         hr.setAttribute("class","bhit"); hr.style.pointerEvents="all"; hr.style.fill="transparent"; hr.dataset.sh=i;
-        box.appendChild(hr);
+        svg.appendChild(hr);
         nodes[i]={main:r1, hit:hr};
       }
       else if (o.k==="tri"){
@@ -6780,7 +6780,8 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         if (o.dash){ t1.setAttribute("stroke-dasharray","12 10"); finish(t1); }
         else drawIn(t1, tl, at, 900);
         var ht=sv("path",{d:dt}); ht.setAttribute("class","bhit"); ht.dataset.sh=i;
-        box.appendChild(ht);
+        ht.style.pointerEvents="all"; ht.style.fill="transparent";
+        svg.appendChild(ht);
         nodes[i]={main:t1, hit:ht};
       }
       else if (o.k==="arc"||o.k==="angle"){
@@ -6816,9 +6817,16 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           lt2.style.opacity="0";
           addAnim(lt2,at+320,360,function(pp){ lt2.style.opacity=String(outCubic(pp)); });
         }
-        var ha=sv("circle",{cx:(o.cx*W2).toFixed(1),cy:(o.cy*H2).toFixed(1),r:Math.max(14,R*0.1)});
+        var ha=sv("circle",{cx:(o.cx*W2).toFixed(1),cy:(o.cy*H2).toFixed(1),r:Math.max(16,R*0.14)});
         ha.setAttribute("fill","transparent"); ha.setAttribute("class","bhit"); ha.style.pointerEvents="all"; ha.dataset.sh=i;
-        box.appendChild(ha);
+        svg.appendChild(ha);
+        /* 弧线本身也能点中 */
+        var arcH=sv("path",{d:"M"+(o.cx*W2+R*Math.cos(o.a1*Math.PI/180)).toFixed(1)+" "+(o.cy*H2+R*Math.sin(o.a1*Math.PI/180)).toFixed(1)+
+          " A"+R.toFixed(1)+" "+R.toFixed(1)+" 0 "+((Math.abs(o.a2-o.a1)>180)?1:0)+" "+((o.a2>o.a1)?1:0)+" "+
+          (o.cx*W2+R*Math.cos(o.a2*Math.PI/180)).toFixed(1)+" "+(o.cy*H2+R*Math.sin(o.a2*Math.PI/180)).toFixed(1)});
+        arcH.setAttribute("class","bhit"); arcH.dataset.sh=i;
+        arcH.style.fill="none"; arcH.style.stroke="transparent"; arcH.style.strokeWidth="28"; arcH.style.pointerEvents="stroke";
+        svg.appendChild(arcH);
         nodes[i]={main:ap, hit:ha};
       }
       else if (o.k==="right"){
@@ -6834,7 +6842,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         drawIn(rp, Lr*3, at, 500);
         var hr2=sv("circle",{cx:xr.toFixed(1),cy:yr.toFixed(1),r:Math.max(15,Lr*0.9)});
         hr2.setAttribute("fill","transparent"); hr2.setAttribute("class","bhit"); hr2.style.pointerEvents="all"; hr2.dataset.sh=i;
-        box.appendChild(hr2);
+        svg.appendChild(hr2);
         nodes[i]={main:rp, hit:hr2};
       }
       else if (o.k==="tick"){
@@ -6853,7 +6861,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         }
         var ht2=sv("line",{x1:tx1.toFixed(1),y1:ty1.toFixed(1),x2:tx2.toFixed(1),y2:ty2.toFixed(1)});
         ht2.setAttribute("class","bhit"); ht2.dataset.sh=i;
-        box.appendChild(ht2);
+        svg.appendChild(ht2);
         nodes[i]={main:null, hit:ht2};
       }
       else if (o.k==="func"){
@@ -6875,7 +6883,11 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           fp.setAttribute("fill","none"); fp.setAttribute("stroke",col); fp.setAttribute("stroke-width",wd); fp.setAttribute("stroke-linecap","round");
           svg.appendChild(fp);
           drawIn(fp, W2*2.2, at, 1100);
-          nodes[i]={main:fp, hit:null};
+          var fh=sv("path",{d:dd});
+          fh.setAttribute("class","bhit"); fh.dataset.sh=i;
+          fh.style.fill="none"; fh.style.stroke="transparent"; fh.style.strokeWidth="26"; fh.style.pointerEvents="stroke";
+          svg.appendChild(fh);
+          nodes[i]={main:fp, hit:fh};
         }
       }
       else if (o.k==="dot"){
@@ -6902,7 +6914,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         }
         var hd2=sv("circle",{cx:(o.x*W2).toFixed(1),cy:(o.y*H2).toFixed(1),r:Math.max(16,dr*2)});
         hd2.setAttribute("fill","transparent"); hd2.setAttribute("class","bhit"); hd2.style.pointerEvents="all"; hd2.dataset.sh=i;
-        box.appendChild(hd2);
+        svg.appendChild(hd2);
         nodes[i]={main:g, hit:hd2, extra:(lt?[lt]:[])};
       }
       else if (o.k==="text"){
