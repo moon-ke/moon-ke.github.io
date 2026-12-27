@@ -426,10 +426,11 @@
   .pipbox.br{right:3.2%;bottom:6.5%;--po:100% 100%}
   .pipbox .pipin{position:absolute;left:0;top:0;transform-origin:top left}
   .svw{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 6.5%;gap:.55em;font-size:10px}
+  .svw>*{flex:0 0 auto}
   .svw .sv-q{border-left:.2em solid var(--ac);padding:.55em 0 .55em 1em;color:#dbe9f8;font-weight:800;line-height:1.6;background:linear-gradient(90deg,rgba(77,159,255,.10),rgba(77,159,255,0));margin-bottom:.35em;transition:font-size .55s cubic-bezier(.2,.8,.2,1),margin-bottom .55s cubic-bezier(.2,.8,.2,1)}
-  .svw .sv-steps{display:none;flex-direction:column;gap:.55em;width:100%}
+  .svw .sv-steps{display:none;flex-direction:column;gap:.55em;width:100%;flex:0 0 auto}
   .svw .sv-steps.on{display:flex}
-  .svw .sv-step{position:relative;display:flex;align-items:flex-start;gap:.8em;padding:.48em .8em;border-radius:.55em;color:#8496a8;line-height:1.68;font-weight:600;opacity:0}
+  .svw .sv-step{position:relative;display:flex;align-items:flex-start;gap:.8em;padding:.48em .8em;border-radius:.55em;color:#8496a8;line-height:1.68;font-weight:600;opacity:0;flex:0 0 auto;width:100%;box-sizing:border-box}
   .svw .sv-step.show{opacity:.42}
   .svw .sv-step.on{opacity:1;color:#eef5fd;background:rgba(77,159,255,.13);box-shadow:inset 0 0 0 1px rgba(77,159,255,.34)}
   .svw .sv-step.done{opacity:.74;color:#9fb2c4}
@@ -6553,10 +6554,27 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     box.appendChild(stepsBox);
 
     var start = q ? qHold : 140;
-    var avail = Math.max(700, sc.dur-start-420);
+    /* 步数多到挤不下（每步不足 320ms）→ 自动把这个镜头拉长，保证每一步都露得出来（上限 9s） */
+    var perStep = sc.stepMs || 900;
+    var needed = start + steps.length*perStep + 640;
+    var tight = steps.length && (sc.dur-start-420)/steps.length < 320;
+    if (tight && needed > sc.dur + 60){
+      var want = Math.min(9000, Math.round(needed/100)*100);
+      if (want > sc.dur + 60){
+        sc.dur = want;
+        if (!T.quietDur){ toast("这个镜头有 "+steps.length+" 步，已自动把时长拉到 "+(want/1000).toFixed(1)+"s，让每一步都露得出来"); T.quietDur=1; setTimeout(function(){T.quietDur=0;},1500); }
+        setTimeout(function(){
+          var r=document.querySelector(".card .durrg"), l=document.querySelector(".card .durlb");
+          if (r) r.value=cl(sc.dur,1200,9000);
+          if (l) l.textContent=sc.dur+"ms";
+          renderTL();
+        },0);
+      }
+    }
+    var avail = Math.max(600, sc.dur-start-420);
     var step = Math.round(avail/Math.max(1,steps.length));
     if (sc.stepMs) step = Math.min(step, sc.stepMs);
-    step = Math.max(380, step);
+    step = Math.max(200, step);
 
     var sArr=[];
     steps.forEach(function(st,i){
@@ -6574,7 +6592,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         var eq=outExpo(clamp01(lt/520));
         qe.style.opacity=eq.toFixed(3);
         qe.style.transform="translateY("+((1-eq)*10).toFixed(1)+"px)";
-        var big=Math.round(L2.W*0.044*F), sml=Math.round(L2.W*0.031*F);
+        var big=Math.round(L2.W*0.044*F*fitK), sml=Math.round(L2.W*0.031*F*fitK);
         qe.style.fontSize=(lt>=qHold-40?sml:big)+"px";
         var on=lt>=qHold-40;
         if (on!==stepsBox.classList.contains("on")) stepsBox.classList.toggle("on",on);
@@ -6593,6 +6611,13 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       }
     });
     el.appendChild(box);
+    /* 行数多 → 按行数估算字号，整屏装得下 */
+    var nSt=steps.length;
+    var unit = (q?2.3:0) + nSt*2.64 + Math.max(0,nSt-1)*0.55;
+    var baseFs = Math.round(L2.W*0.037*F);
+    var fs2 = Math.min(baseFs, Math.max(15, Math.floor(L2.H*0.90/unit)));
+    var fitK = fs2/baseFs;
+    if (fitK<0.999) box.style.fontSize=fs2+"px";
   }
 
   /* ============ 58 几何变换 ============ */
