@@ -6910,8 +6910,18 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         tx.style.left=(o.x*100).toFixed(2)+"%";
         tx.style.top=(o.y*100).toFixed(2)+"%";
         tx.style.fontSize=Math.round((o.size||0.042)*W2)+"px";
+        tx.style.lineHeight=String(o.lh||1.5);
         tx.style.color=shColor(o,ac);
         tx.innerHTML=rich(o.t||"");
+        tx.ondblclick=function(ev){
+          ev.stopPropagation();
+          T.bsel=i; renderCards(); build();
+          setTimeout(function(){
+            var tis=document.querySelectorAll(".bdtin");
+            var t2=tis[i];
+            if (t2){ t2.scrollIntoView({block:"center"}); t2.focus(); t2.select(); }
+          },60);
+        };
         box.appendChild(tx);
         tx.style.opacity="0";
         addAnim(tx,at,420,function(pp){ tx.style.opacity=String(outCubic(pp)); });
@@ -6995,6 +7005,35 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (o.k==="tick") return [{x:o.x1,y:o.y1},{x:o.x2,y:o.y2}];
     if (o.k==="func") return [];
     return [];
+  }
+  /* 白板选中：画面上一个虚线框 + 面板行高亮 */
+  function paintBdSel(si){
+    si=(si==null?curIdx():si);
+    var sc=S.scenes[si]; if (!sc || sc.type!=="board" || !sc._boardBox) return;
+    var old=sc._boardBox.querySelector(".bdsel"); if (old) old.remove();
+    var qi=T.bsel; if (qi==null || qi<0) return;
+    var nd=(sc._boardNodes||[])[qi]; if (!nd || !nd.main) return;
+    var m=nd.main;
+    if (!m.getBoundingClientRect) return;
+    var r=m.getBoundingClientRect(), br=sc._boardBox.getBoundingClientRect();
+    if (!br.width) return;
+    var pad=18;
+    var fx=((r.left-br.left-pad)/br.width*100), fy=((r.top-br.top-pad)/br.height*100);
+    var fw=((r.width+pad*2)/br.width*100), fh=((r.height+pad*2)/br.height*100);
+    if (fw<2) { fw=4; fx-=1; } if (fh<2){ fh=4; fy-=1; }
+    var fr=document.createElement("div");
+    fr.className="bdsel noexp";
+    fr.style.cssText="position:absolute;left:"+fx.toFixed(2)+"%;top:"+fy.toFixed(2)+"%;width:"+fw.toFixed(2)+"%;height:"+fh.toFixed(2)+"%;border:2px dashed rgba(77,159,255,.95);border-radius:6px;pointer-events:none;z-index:21;box-shadow:0 0 0 1px rgba(0,0,0,.35)";
+    sc._boardBox.appendChild(fr);
+  }
+  function markBdRow(){
+    var rows=document.querySelectorAll(".bdrow");
+    for (var i=0;i<rows.length;i++){
+      var on=(Number(rows[i].dataset.sh)===T.bsel);
+      rows[i].style.background=(on?"rgba(77,159,255,.16)":"#0d131a");
+      rows[i].style.borderColor=(on?"rgba(77,159,255,.85)":"#1d252e");
+      if (on){ try{ rows[i].scrollIntoView({block:"nearest"}); }catch(e){} }
+    }
   }
 
   /* ============ 60 空白（只留背景） ============ */
@@ -8265,6 +8304,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     document.body.classList.toggle("aspect-h", S.aspect==="h");
     renderTL();
     render(); resize(); syncLayUI();
+    try{ paintBdSel(T.sel); markBdRow(); }catch(e){}
   }
 
   function render(){
@@ -9393,9 +9433,19 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           bb.style.cssText="padding:5px 0;font-size:10.5px;font-family:var(--font);color:#a9c4e0;background:#12171d;border:1px solid #232c36;border-radius:6px;cursor:pointer";
           bb.onclick=function(){
             var o=shDefaults(b[0]);
+            /* 新加的图形错开位置，避免全叠在中心看不清 */
+            var off=(sc.sh.length%4)*0.045;
+            ["x","x1","x2","x3","cx"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+off,0,1); });
+            ["y","y1","y2","y3","cy"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+off*0.8,0,1); });
             o.at=(sc.sh.length? (240+sc.sh.length*420) : 240);
             sc.sh.push(o);
+            T.bsel=sc.sh.length-1;
             renderCards(); build(); commit();
+            if (b[0]==="text"){
+              var tis=document.querySelectorAll(".bdtin");
+              var last=tis[tis.length-1];
+              if (last){ last.scrollIntoView({block:"center"}); last.focus(); last.select(); }
+            }
           };
           bg.appendChild(bb);
         });
@@ -9405,9 +9455,18 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           lst.style.cssText="display:flex;flex-direction:column;gap:3px;margin-top:6px";
           sc.sh.forEach(function(o,qi){
             var r4=document.createElement("div");
-            r4.style.cssText="display:flex;align-items:center;gap:4px;background:#0d131a;border:1px solid #1d252e;border-radius:6px;padding:2px 5px";
+            r4.className="bdrow"; r4.dataset.sh=String(qi);
+            r4.style.cssText="display:flex;align-items:center;gap:4px;background:"+((T.bsel===qi)?"rgba(77,159,255,.16)":"#0d131a")+";border:1px solid "+((T.bsel===qi)?"rgba(77,159,255,.85)":"#1d252e")+";border-radius:6px;padding:2px 5px;cursor:pointer";
+            r4.onclick=function(ev){
+              if (ev.target && (ev.target.tagName==="INPUT"||ev.target.tagName==="SELECT"||ev.target.tagName==="BUTTON")) return;
+              T.bsel=qi; paintBdSel(i); markBdRow();
+              if ((o.at||0) > T.t){ T.t=Math.min(totalDur(), (o.at||0)+80); render(); }
+              var spv=(document.getElementById("panel")||{}).scrollTop||0;
+              renderCards();
+              var pn=document.getElementById("panel"); if (pn) pn.scrollTop=spv;
+            };
             var nm=document.createElement("span");
-            nm.style.cssText="flex:1;font-size:11px;color:#93a8bd";
+            nm.style.cssText="flex:1;font-size:11px;color:#93a8bd;order:1";
             nm.textContent=(qi+1)+". "+(SHDEF[o.k]||o.k);
             if (o.k==="func"){
               nm.style.flex="0 0 auto";
@@ -9418,17 +9477,33 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
               ex.title="y = ？可写 x*x、sin(x)、sqrt(x)、2x+1";
               ex.onchange=function(){ o.expr=this.value; build(); commit(); };
               r4.appendChild(ex);
+            } else if (o.k==="text"){
+              nm.style.flex="0 0 auto"; nm.style.color="#8fb7df";
+              r4.appendChild(nm);
+              r4.style.flexWrap="wrap";
+              var ti=document.createElement("input");
+              ti.className="bdtin"; ti.value=(o.t||"");
+              ti.placeholder="在这里写文字";
+              ti.style.cssText="order:2;flex:1 1 100%;width:100%;font-size:11px;background:#0a1017;color:#eaf3ff;border:1px solid #1d2b3a;border-radius:4px;padding:3px 5px;margin:1px 0 2px";
+              ti.oninput=function(){
+                o.t=this.value;
+                var sc2=S.scenes[i], nd=(sc2._boardNodes||[])[qi];
+                if (nd && nd.main) nd.main.innerHTML=rich(o.t||"");
+                paintBdSel(i);
+              };
+              ti.onchange=function(){ build(); commit(); };
+              r4.appendChild(ti);
             } else {
               r4.appendChild(nm);
             }
             var tin=document.createElement("input");
             tin.type="number"; tin.value=String(o.at==null?240:o.at);
-            tin.style.cssText="width:56px;font-size:10.5px;background:#0a1017;color:#a9bccd;border:1px solid #1d252e;border-radius:4px;padding:1px 3px";
+            tin.style.cssText="width:52px;order:3;font-size:10.5px;background:#0a1017;color:#a9bccd;border:1px solid #1d252e;border-radius:4px;padding:1px 3px";
             tin.title="这个图形第几毫秒画出来";
             tin.onchange=function(){ o.at=Number(this.value)||0; build(); commit(); };
             r4.appendChild(tin);
             var csel=document.createElement("select");
-            csel.style.cssText="flex:0 0 44px;font-size:10.5px;background:#0a1017;color:#a9bccd;border:1px solid #1d252e;border-radius:4px";
+            csel.style.cssText="flex:0 0 44px;order:4;font-size:10.5px;background:#0a1017;color:#a9bccd;border:1px solid #1d252e;border-radius:4px";
             [[1,"主色"],[2,"白"],[3,"黄"],[4,"绿"]].forEach(function(cc){
               var op2=document.createElement("option"); op2.value=cc[0]; op2.textContent=cc[1];
               if ((o.c||1)===cc[0]) op2.selected=true; csel.appendChild(op2);
@@ -9437,20 +9512,32 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
             r4.appendChild(csel);
             var dchk=document.createElement("button");
             dchk.textContent=o.dash?"虚":"实";
-            dchk.style.cssText="flex:0 0 26px;font-size:10px;color:"+(o.dash?"#ffc85c":"#8d9aa8")+";background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer";
+            dchk.style.cssText="flex:0 0 26px;order:5;font-size:10px;color:"+(o.dash?"#ffc85c":"#8d9aa8")+";background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer";
             dchk.onclick=function(){ o.dash=o.dash?0:1; renderCards(); build(); commit(); };
             r4.appendChild(dchk);
             if (o.k==="tri"||o.k==="rect"){
               var fbb=document.createElement("button");
               fbb.textContent=o.fill?"填充":"空心";
               fbb.title="切换半透明填充";
-              fbb.style.cssText="flex:0 0 30px;font-size:10px;color:"+(o.fill?"#7fd0a0":"#8d9aa8")+";background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
+              fbb.style.cssText="flex:0 0 30px;order:7;font-size:10px;color:"+(o.fill?"#7fd0a0":"#8d9aa8")+";background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
               fbb.onclick=function(){ o.fill=o.fill?0:1; renderCards(); build(); commit(); };
               r4.appendChild(fbb);
             }
+            [["↑",-1],["↓",1]].forEach(function(ud){
+              var mb=document.createElement("button");
+              mb.textContent=ud[0]; mb.title=(ud[1]<0?"往上盖一层":"往下挪一层");
+              mb.style.cssText="flex:0 0 15px;order:6;font-size:10px;line-height:1;color:#7f8d9b;background:#141b23;border:1px solid #1d252e;border-radius:3px;cursor:pointer;padding:0";
+              mb.onclick=function(){
+                var j=qi+ud[1];
+                if (j<0||j>=sc.sh.length) return;
+                var tmp=sc.sh[qi]; sc.sh[qi]=sc.sh[j]; sc.sh[j]=tmp;
+                T.bsel=j; renderCards(); build(); commit();
+              };
+              r4.appendChild(mb);
+            });
             var cpb=document.createElement("button");
             cpb.textContent="⧉"; cpb.title="复制这个图形";
-            cpb.style.cssText="flex:0 0 20px;font-size:11px;color:#8d9aa8;background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
+            cpb.style.cssText="flex:0 0 20px;order:8;font-size:11px;color:#8d9aa8;background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
             cpb.onclick=function(){
               var c2=JSON.parse(JSON.stringify(o));
               ["x","y","x1","y1","cx","cy"].forEach(function(kk){ if (typeof c2[kk]==="number") c2[kk]=cl(c2[kk]+0.03,0,1); });
@@ -9461,7 +9548,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
             r4.appendChild(cpb);
             var dx=document.createElement("button");
             dx.textContent="×";
-            dx.style.cssText="flex:0 0 18px;font-size:12px;color:#8d9aa8;background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
+            dx.style.cssText="flex:0 0 18px;order:9;font-size:12px;color:#8d9aa8;background:#141b23;border:1px solid #1d252e;border-radius:4px;cursor:pointer;padding:0";
             dx.onclick=function(){ sc.sh.splice(qi,1); renderCards(); build(); commit(); };
             r4.appendChild(dx);
             lst.appendChild(r4);
@@ -9472,6 +9559,76 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         btip2.style.cssText="font-size:10.5px;color:#5b6673;line-height:1.55;margin:4px 0 6px";
         btip2.textContent="画面里拖图形可整体挪，拖白色圆点改端点；「数字」是这个图形第几毫秒画出来，按 300~600 排节奏";
         bwrap.appendChild(btip2);
+        /* ---- 选中元素的详细设置 ---- */
+        if (T.bsel!=null && T.bsel>=0 && (sc.sh||[])[T.bsel]){
+          (function(){
+            var o=(sc.sh||[])[T.bsel];
+            var pr=document.createElement("div");
+            pr.style.cssText="background:#0a1017;border:1px solid rgba(77,159,255,.45);border-radius:7px;padding:7px 8px;margin:2px 0 6px";
+            var hd=document.createElement("div");
+            hd.style.cssText="font-size:10.5px;color:#7fb2e5;margin-bottom:5px;letter-spacing:.5px";
+            hd.textContent="◤ 选中 "+(T.bsel+1)+". "+(SHDEF[o.k]||o.k)+" · 详细设置";
+            pr.appendChild(hd);
+            var rebuildSoon=function(){ if (T.wt) clearTimeout(T.wt); T.wt=setTimeout(function(){ build(); commit(); },200); };
+            function row2(lab, node){
+              var r=document.createElement("div");
+              r.style.cssText="display:flex;align-items:center;gap:6px;margin:3px 0";
+              var lb=document.createElement("span"); lb.textContent=lab;
+              lb.style.cssText="flex:0 0 40px;font-size:10.5px;color:#8d9aa8";
+              r.appendChild(lb); r.appendChild(node); return r;
+            }
+            function rng(min,max,step,val,cb){
+              var i=document.createElement("input");
+              i.type="range"; i.min=min; i.max=max; i.step=step; i.value=val;
+              i.style.cssText="flex:1;accent-color:#4d9fff;height:14px";
+              var v=document.createElement("span");
+              v.style.cssText="flex:0 0 42px;font-size:10px;color:#a9bccd;text-align:right";
+              v.textContent=val;
+              i.oninput=function(){ v.textContent=this.value; cb(Number(this.value)); };
+              i.onchange=function(){ build(); commit(); };
+              var w=document.createElement("div");
+              w.style.cssText="display:flex;align-items:center;gap:4px;flex:1";
+              w.appendChild(i); w.appendChild(v);
+              return w;
+            }
+            function txt(val,ph,cb){
+              var i=document.createElement("input");
+              i.value=val; i.placeholder=ph;
+              i.style.cssText="flex:1;font-size:11px;background:#0d131a;color:#eaf3ff;border:1px solid #1d2b3a;border-radius:5px;padding:3px 5px";
+              i.oninput=function(){ cb(this.value); rebuildSoon(); };
+              return i;
+            }
+            var k=o.k;
+            if (k==="text"){
+              pr.appendChild(row2("字号", rng(16,72,1, Math.round((o.size||0.042)*1080), function(v){ o.size=v/1080; })));
+              pr.appendChild(row2("行距", rng(1.1,2.2,0.05,(o.lh||1.5), function(v){ o.lh=v; })));
+            }
+            if (k==="dot"){
+              pr.appendChild(row2("字母", txt(o.lab||"", "A / B / M", function(v){ o.lab=v; })));
+              pr.appendChild(row2("点大小", rng(4,26,1, Math.round((o.r||0.008)*1080), function(v){ o.r=v/1080; })));
+            }
+            if (k==="line"||k==="arrow"||k==="rect"||k==="tri"||k==="circle"||k==="arc"||k==="angle"||k==="tick"||k==="func"||k==="right"){
+              pr.appendChild(row2("线宽", rng(1,12,0.5,(o.w||3.2), function(v){ o.w=v; })));
+            }
+            if (k==="circle") pr.appendChild(row2("半径", rng(30,500,2, Math.round((o.r||0.16)*1080), function(v){ o.r=v/1080; })));
+            if (k==="angle"||k==="arc"){
+              pr.appendChild(row2("起始角", rng(0,360,1,(o.a1==null?200:o.a1), function(v){ o.a1=v; })));
+              pr.appendChild(row2("结束角", rng(0,360,1,(o.a2==null?340:o.a2), function(v){ o.a2=v; })));
+              pr.appendChild(row2("半径", rng(30,420,2, Math.round((o.r||0.16)*1080), function(v){ o.r=v/1080; })));
+            }
+            if (k==="angle"){
+              pr.appendChild(row2("角标注", txt(o.lab==null?"":o.lab, "留空=自动度数，或写 ∠1", function(v){ o.lab=v; })));
+            }
+            if (k==="tick") pr.appendChild(row2("杠数", rng(1,4,1,(o.n||1), function(v){ o.n=v; })));
+            if (k==="right") pr.appendChild(row2("朝向", rng(0,3,1,(o.dir||0), function(v){ o.dir=v; })));
+            if (k==="func"){
+              pr.appendChild(row2("表达式", txt(o.expr||"", "x*x / sin(x) / 2x+1", function(v){ o.expr=v; })));
+              pr.appendChild(row2("格子比例", rng(30,120,5,(o.unit||60), function(v){ o.unit=v; })));
+            }
+            if (!pr.querySelector("input")) { var em=document.createElement("div"); em.style.cssText="font-size:10.5px;color:#5b6673"; em.textContent="这个图形没有额外数值参数，拖画面里的圆点改形状"; pr.appendChild(em); }
+            bwrap.appendChild(pr);
+          })();
+        }
         c.appendChild(bwrap);
       }
 
@@ -10903,6 +11060,14 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         var bqi=Number(host.dataset.sh);
         var bo=(bsc.sh||[])[bqi];
         if (bo){
+          T.bsel=bqi; paintBdSel(bsi); markBdRow();
+          if (T._bdselPrev!==bqi){
+            T._bdselPrev=bqi;
+            var spv=(document.getElementById("panel")||{}).scrollTop||0;
+            renderCards();
+            var pn=document.getElementById("panel"); if (pn) pn.scrollTop=spv;
+            paintBdSel(bsi);
+          }
           var rcb=stage.getBoundingClientRect();
           dragBd={si:bsi, qi:bqi, hp:bhd?Number(bhd.dataset.hp):-1, el:host,
                   x:e.clientX, y:e.clientY, w:rcb.width, h:rcb.height,
@@ -12294,6 +12459,34 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if ((e.ctrlKey||e.metaKey) && (e.key==="d"||e.key==="D")){ e.preventDefault(); dupSel(); return; }
     if (e.key==="k"||e.key==="K"){ e.preventDefault(); if (libEl.classList.contains("on")) closeLib(); else openLib(); return; }
     if (e.key==="Escape"){ if (libEl.classList.contains("on")) closeLib(); if (scrEl.classList.contains("on")) closeScr(); return; }
+    /* 选中白板图形：Delete 删、方向键微调 */
+    var ae=document.activeElement, inField=ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+    if (!inField && T.bsel!=null && T.bsel>=0){
+      var bs2=S.scenes[curIdx()];
+      var bo3=(bs2 && bs2.type==="board") ? (bs2.sh||[])[T.bsel] : null;
+      if (bo3){
+        if (e.key==="Delete" || e.key==="Backspace"){
+          e.preventDefault();
+          bs2.sh.splice(T.bsel,1);
+          T.bsel=Math.min(T.bsel, bs2.sh.length-1);
+          renderCards(); build(); commit(); return;
+        }
+        if (e.key.indexOf("Arrow")===0){
+          e.preventDefault();
+          var stp=(e.shiftKey?0.02:0.004);
+          var bump=function(o2){
+            if (typeof o2.x==="number"){ if(e.key==="ArrowLeft")o2.x=cl(o2.x-stp,0,1); if(e.key==="ArrowRight")o2.x=cl(o2.x+stp,0,1); if(e.key==="ArrowUp")o2.y=cl(o2.y-stp,0,1); if(e.key==="ArrowDown")o2.y=cl(o2.y+stp,0,1); }
+            if (typeof o2.cx==="number"){ if(e.key==="ArrowLeft")o2.cx=cl(o2.cx-stp,0,1); if(e.key==="ArrowRight")o2.cx=cl(o2.cx+stp,0,1); if(e.key==="ArrowUp")o2.cy=cl(o2.cy-stp,0,1); if(e.key==="ArrowDown")o2.cy=cl(o2.cy+stp,0,1); }
+            if (typeof o2.x1==="number"){ if(e.key==="ArrowLeft"){o2.x1=cl(o2.x1-stp,0,1);o2.x2=cl(o2.x2-stp,0,1);} if(e.key==="ArrowRight"){o2.x1=cl(o2.x1+stp,0,1);o2.x2=cl(o2.x2+stp,0,1);} if(e.key==="ArrowUp"){o2.y1=cl(o2.y1-stp,0,1);o2.y2=cl(o2.y2-stp,0,1);} if(e.key==="ArrowDown"){o2.y1=cl(o2.y1+stp,0,1);o2.y2=cl(o2.y2+stp,0,1);} }
+          };
+          bump(bo3);
+          build();
+          if (T.wt) clearTimeout(T.wt);
+          T.wt=setTimeout(commit,400);
+          return;
+        }
+      }
+    }
     /* 选中贴纸：Delete 删除，方向键微调 */
     var skSel=document.querySelector(".stk-i.sel");
     if (skSel){
