@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>科普动画生成器 · 59 镜头 + 配音字幕 + 录制</title>
+<title>科普动画生成器 · 60 镜头 + 配音字幕 + 录制</title>
 <style>
   :root{
     --bg:#08090b; --panel:#0d1116; --line:#1b222b; --line2:#232c36;
@@ -708,6 +708,11 @@
   }
 
   /* ========== 镜头库浮层 ========== */
+  .blk-tip{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:#7b8fa3;font-size:19px;line-height:1.9;font-weight:700;letter-spacing:.04em;
+    pointer-events:none;border:1px dashed rgba(255,255,255,.06);border-radius:12px;margin:6%}
+  .blk-tip span{font-size:15px;font-weight:400;color:#5e7186}
+  body.edit .blk-tip{display:flex}
   /* ===== 贴纸/图案层（每个镜头都能挂动物人物物品logo） ===== */
   .stkw{position:absolute;inset:0;pointer-events:none;z-index:40}
   .stk-i{position:absolute;line-height:1;display:flex;align-items:center;justify-content:center;
@@ -836,7 +841,7 @@
 
 <aside class="panel" id="panel">
   <div class="ph">
-    <h1>科普动画生成器 · 59 镜头</h1>
+    <h1>科普动画生成器 · 60 镜头</h1>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
@@ -6647,6 +6652,14 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (fitK<0.999) box.style.fontSize=fs2+"px";
   }
 
+  /* ============ 60 空白（只留背景） ============ */
+  function buildBlank(el, sc, L2){
+    var tip=document.createElement("div");
+    tip.className="blk-tip noexp";
+    tip.innerHTML="空白镜头 · 只留背景<br><span>可以贴图案、靠字幕说话</span>";
+    el.appendChild(tip);
+  }
+
   /* ============ 58 几何变换 ============ */
   function buildXform(el, sc, L2){
     var F=fsOf(sc), rows=lines(sc);
@@ -7520,7 +7533,8 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     solve:{name:"解题板", lines:["求 x² − 5x + 6 = 0 的解","先看能不能因式分解","x² − 5x + 6 = (x−2)(x−3)","所以 x = 2 或 x = 3"], build:buildSolve},
     xform:{name:"几何变换", lines:["平移","形状、大小都不变，只是位置变了"], build:buildXform},
     param:{name:"动点轨迹", lines:["动点在抛物线上滑动","y=x^2"], build:buildParam},
-    free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree}
+    free:{name:"自由图层 · 随便摆", free:true, lines:[""], build:buildFree},
+    blank:{name:"空白 · 只留背景", lines:[], build:buildBlank}
   };
 
   /* ---------- 各镜头示例库（点「填入示例」循环切换） ---------- */
@@ -7757,7 +7771,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     ]
   };
 
-  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","geo","func","solid","proof","sim","figr","solve","xform","param","free"];
+  var TYPE_KEYS=["claim","bars","flow","image","zoom","list","timeline","fml","num","prog","stars","quiz","stepper","compare","mockup","qr","mind","video","quote","stat","cmp","line","pie","tbl","icon","split","rank","funnel","term","chat","code","cal","mark","cta","price","cnt","danmu","grid9","longread","mapcn","author","post","notif","yesno","bust","versus","heat","deck","plans","geo","func","solid","proof","sim","figr","solve","xform","param","free","blank"];
 
 
   /* ---------- 转场样式引擎 ---------- */
@@ -8938,6 +8952,13 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
 
       var ta=document.createElement("textarea");
       if (sc.type==="free"){ ta.style.display="none"; }
+      if (sc.type==="blank"){
+        ta.style.display="none";
+        var btip=document.createElement("div");
+        btip.style.cssText="font-size:11px;color:#5b6673;line-height:1.6;margin:4px 0 6px";
+        btip.textContent="空白镜头不出任何内容：只留背景色/渐变，用来做呼吸、纯贴纸画面，或干脆让字幕自己说话。";
+        c.appendChild(btip);
+      }
       ta.value=sc.text||"";
       ta.placeholder = (sc.type==="image"||sc.type==="zoom")?"说明文字（可留空）":
                        (sc.type==="bars")?"第一行标题，之后每行「标签 数值」":
