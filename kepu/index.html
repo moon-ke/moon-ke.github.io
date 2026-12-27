@@ -97,15 +97,15 @@
   .claim .sub{color:#9fb2c6;line-height:1.5;margin-top:22px}
 
   /* 2 柱状 */
-  .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 8% 7.5%}
+  .bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:2% 8% 5%}
   .bars .bt{text-align:center;color:#a9bbcd;letter-spacing:.04em}
-  .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:96px}
+  .bars .area{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6%;margin-top:96px;flex:0 0 auto}
   .bars .col{position:relative;flex:1;max-width:230px;height:100%}
   .bars .bnum{position:absolute;left:-40%;right:-40%;bottom:0;top:auto;height:auto;text-align:center;
     font-weight:800;color:#eaf3ff;line-height:1;white-space:nowrap}
   .bars .bar{position:absolute;left:0;right:0;bottom:0;height:100%;border-radius:4px 4px 0 0;transform-origin:bottom center;transform:scaleY(0);background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(0,0,0,.30)),var(--ac)}
   .bars .col.alt .bar{background:linear-gradient(180deg,#ffd479,#e0a028)}
-  .bars .lb{position:absolute;left:-30%;right:-30%;bottom:-88px;color:#c2d2e2;text-align:center;line-height:1.3;font-weight:500}
+  .bars .blabs{flex:0 0 auto}
 
   /* 3 流程 */
   .flow{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:0 8%}
@@ -3222,10 +3222,11 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var zero=(minV<0)? PADB+(-minV/span)*gH : PADB;
     var A=Math.round(S.aspect==="v"?H*0.30:H*0.42);
 
+    var gapPct=(sc.pitch==null?(items.length>5?3:8):sc.pitch);
     var area=document.createElement("div"); area.className="area"; area.style.height=A+"px";
     area.style.marginTop=Math.round(L2.W*F*0.068*1.55)+"px";
     area.style.alignItems="stretch";
-    area.style.gap=(sc.pitch==null?(items.length>5?2.5:6):sc.pitch)+"%";
+    area.style.gap=gapPct+"%";
     area.style.paddingLeft="8.5%";
     if (span>0 && sc.grid!==0){
       var st1=nicStep(span,4);
@@ -3245,36 +3246,44 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       }
     }
 
+    var lbs=[];
+    /* 数字统一字号：取最长那个数决定，避免 39 比 12676 还大 */
+    var _maxLen=1;
+    items.forEach(function(it){
+      var t2=String(Math.abs(it.value||0)>=1000?Math.round(it.value||0):(it.value||0))+(it.unit||sc.unit||"");
+      if (t2.length>_maxLen) _maxLen=t2.length;
+    });
+    var _uniFs=Math.round(L2.W*F*0.068);
+    if (_maxLen>4) _uniFs=Math.round(_uniFs*Math.min(1,4.2/_maxLen));
+    if (_uniFs<Math.round(L2.W*F*0.032)) _uniFs=Math.round(L2.W*F*0.032);
     items.forEach(function(it,i){
       var col=document.createElement("div"); col.className="col";
       col.style.position="relative";
       var v=it.value||0, hh=(Math.abs(v)/span*gH)*100, neg=v<0;
       var col2=toneColor(it.k, (i%2? (sc.ac2||"#ffd479") : (sc.ac||"#4d9fff")));
       var bar=document.createElement("div");
-      bar.style.cssText="position:absolute;left:13%;right:13%;height:0;"
+      bar.style.cssText="position:absolute;left:16%;right:16%;height:0;"
         +"border-radius:"+(neg?"0 0 4px 4px":"4px 4px 0 0")+";"
         +"background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(0,0,0,.28)),"+col2+";"
         +(neg?("top:"+((1-zero)*100).toFixed(3)+"%"):("bottom:"+(zero*100).toFixed(3)+"%"));
       var nm=document.createElement("div"); nm.className="bnum";
-      nm.style.cssText="position:absolute;left:-22%;right:-22%;text-align:center;font-weight:800;line-height:1;white-space:nowrap;color:#eaf3ff;font-size:"
-        +Math.round(L2.W*F*0.068)+"px";
+      /* 数字按位数自适应：5 位数以上不会压到旁边的列 */
+      nm.style.cssText="position:absolute;left:-14%;right:-14%;text-align:center;font-weight:800;line-height:1;white-space:nowrap;color:#eaf3ff;font-size:"
+        +_uniFs+"px";
       nm.textContent="0"+(it.unit||sc.unit||"");
       if (sc.val===0) nm.style.display="none";
       col.appendChild(bar); col.appendChild(nm);
 
-      var lb=document.createElement("div"); lb.className="lb";
-      lb.style.left="-8%"; lb.style.right="-8%";
-      lb.style.fontSize=Math.round(L2.W*F*0.034)+"px";
-      lb.innerHTML=rich(it.label||"");
-      if (it.k) lb.style.color=toneColor(it.k,"#c2d2e2");
-      col.appendChild(lb);
       area.appendChild(col);
 
       var at=280+i*(sc.gap==null?200:sc.gap);
+      /* 矮柱保底：极小值也留一点可见高度，否则和 0 没区别 */
+      var floorP=Math.max(0,(sc.floor==null?2.2:sc.floor))/100;
+      var hEff=Math.max(hh, (v?floorP*100:0));
       addAnim(bar, at, 780, function(p){
         var e=outExpo(p);
-        bar.style.height=(hh*e).toFixed(3)+"%";
-        var edge=neg? ((1-zero)*100+hh*e) : (zero*100+hh*e);
+        bar.style.height=(hEff*e).toFixed(3)+"%";
+        var edge=neg? ((1-zero)*100+hEff*e) : (zero*100+hEff*e);
         nm.style[neg?"top":"bottom"]=(edge+1.4)+"%";
         nm.style.opacity=outExpo(p);
       });
@@ -3282,7 +3291,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         var e=outCubic(clamp01(p*1.1));
         nm.textContent=(Math.round(v*e*10)/10)+(it.unit||sc.unit||"");
       });
-      addAnim(lb, at+340, 380, function(p){ lb.style.opacity=outCubic(p); });
+      lbs.push({el:null,label:it.label||"",k:it.k,at:at+340});
     });
 
     if (minV<0){
@@ -3301,7 +3310,35 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       bl.appendChild(bt2); area.appendChild(bl);
     }
 
-    box.appendChild(area); el.appendChild(box);
+    /* 标签单独一行：绝不会被柱子或数字压住 */
+    var labw=null;
+    if (lbs.length){
+      labw=document.createElement("div"); labw.className="blabs";
+      labw.style.cssText="display:flex;justify-content:center;gap:"+gapPct+"%;padding-left:8.5%;margin-top:"
+        +Math.round(L2.W*F*0.026)+"px";
+      lbs.forEach(function(o){
+        var d=document.createElement("div");
+        d.style.cssText="flex:1;max-width:230px;text-align:center;line-height:1.35;font-weight:500;color:#c2d2e2;opacity:0;word-break:break-word";
+        d.innerHTML=rich(o.label);
+        if (o.k) d.style.color=toneColor(o.k,"#c2d2e2");
+        labw.appendChild(d);
+        o.el=d;
+      });
+    }
+    box.appendChild(area);
+    if (labw) box.appendChild(labw);
+    el.appendChild(box);
+    /* 进 DOM 后按实际宽度缩字，确保标签最多 2 行 */
+    lbs.forEach(function(o){
+      var d=o.el; if (!d) return;
+      var fs=Math.round(L2.W*F*0.030), lo=Math.round(L2.W*F*0.018);
+      for (var k2=0;k2<9;k2++){
+        d.style.fontSize=fs+"px";
+        if (d.scrollHeight<=fs*1.34*2+3 || fs<=lo) break;
+        fs=Math.max(lo,Math.round(fs*0.92));
+      }
+      addAnim(d, o.at, 400, (function(node){ return function(p){ node.style.opacity=outCubic(p); }; })(d));
+    });
     addAnim(t, 40, 420, function(p){
       var e=outCubic(p); t.style.opacity=e; t.style.transform="translateY("+((1-e)*12).toFixed(1)+"px)";
     });
@@ -9960,6 +9997,23 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           h1.style.cssText="margin-top:5px;font-size:10.5px;color:#6f7f90;line-height:1.5";
           h1.textContent="支持负数（会向下长），行首写 ! + ~ * 可单独给某根柱上色";
           c.appendChild(h1);
+          /* 量级差过大时提醒：不然小值柱子只剩一条线，看着"乱" */
+          (function(){
+            var _vs=[];
+            lines(sc).slice(1).forEach(function(l){
+              var kv=parseKV(toneOf(l).s);
+              if (kv && typeof kv.value==="number" && kv.value>0) _vs.push(kv.value);
+            });
+            if (_vs.length<2) return;
+            var _mx=Math.max.apply(null,_vs), _mn=Math.min.apply(null,_vs);
+            if (!_mn || _mx/_mn<25) return;
+            var hb=document.createElement("div");
+            hb.style.cssText="margin-top:6px;padding:7px 9px;border-radius:5px;background:rgba(255,180,80,.09);"
+              +"border:1px solid rgba(255,180,80,.32);font-size:10.5px;color:#ffcf8a;line-height:1.55";
+            hb.innerHTML="量级差 <b>"+Math.round(_mx/_mn)+" 倍</b>（"+fmtNum(_mn)+" 和 "+fmtNum(_mx)
+              +" 放一起比），小柱子会被压成一条线。<br>想让每个数都看得出大小：拆成两个镜头，或改用「数据卡片组」。";
+            c.appendChild(hb);
+          })();
         }
         if (sc.type==="zoom"){
           addRng("中心X", 0, 100, 1, (sc.zx==null?50:sc.zx), function(v){ sc.zx=v; }, function(v){ return v+"%"; });
