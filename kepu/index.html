@@ -20,6 +20,14 @@
   .ph{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
   .ph h1{font-size:15.5px;font-weight:700;letter-spacing:.05em}
   .ph p{margin-top:7px;font-size:11.5px;color:var(--dim);line-height:1.7}
+  .tnav{margin-top:11px;display:flex;flex-wrap:wrap;gap:7px}
+  .tnav a{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;letter-spacing:.02em;
+    padding:5px 10px;border-radius:6px;text-decoration:none;border:1px solid rgba(77,159,255,.34);
+    background:linear-gradient(180deg,rgba(77,159,255,.15),rgba(77,159,255,.07));color:#a9d3ff;
+    transition:background .15s,border-color .15s,color .15s}
+  .tnav a:hover{background:linear-gradient(180deg,rgba(77,159,255,.28),rgba(77,159,255,.14));border-color:rgba(77,159,255,.7);color:#d9ecff}
+  .tnav a.sub{border-color:var(--line2);background:#0f151c;color:#9db2c7}
+  .tnav a.subMedia:hover{border-color:rgba(140,170,200,.6);color:#d6e4f2}
   .ph .kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line2);border-radius:3px;font-size:10.5px;color:#a8b4c0;background:#12171d;margin:0 1px}
   .sec{padding:14px 20px;border-bottom:1px solid var(--line)}
   .sec h2{font-size:10.5px;font-weight:500;color:var(--dim2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:11px}
@@ -852,6 +860,10 @@
 <aside class="panel" id="panel">
   <div class="ph">
     <h1>科普动画生成器 · 61 镜头</h1>
+    <nav class="tnav">
+      <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/piantou/" target="_blank" rel="noopener">▶ 片头生成器</a>
+      <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/jingtou/" target="_blank" rel="noopener">镜头速查表 61</a>
+    </nav>
     <p>一条时间轴统一编排，可逐帧回看。图片走本地选图，不上传、不外链。<br>
       贴文案 + 选配音 → 自动切字幕；一键录制出干净视频。<br>
       <b style="color:#8fd0ff;font-weight:700">行首标记</b>：<code style="color:#e9f2ff">!</code> 红 · <code style="color:#e9f2ff">+</code> 绿 · <code style="color:#e9f2ff">~</code> 灰 · <code style="color:#e9f2ff">*</code> 黄，后跟空格，整行生效。<br>
