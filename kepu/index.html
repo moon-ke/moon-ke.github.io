@@ -6902,7 +6902,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         var hd2=sv("circle",{cx:(o.x*W2).toFixed(1),cy:(o.y*H2).toFixed(1),r:Math.max(16,dr*2)});
         hd2.setAttribute("fill","transparent"); hd2.setAttribute("class","bhit"); hd2.style.pointerEvents="all"; hd2.dataset.sh=i;
         box.appendChild(hd2);
-        nodes[i]={main:g, hit:hd2};
+        nodes[i]={main:g, hit:hd2, extra:(lt?[lt]:[])};
       }
       else if (o.k==="text"){
         var tx=document.createElement("div");
@@ -6927,6 +6927,25 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         addAnim(tx,at,420,function(pp){ tx.style.opacity=String(outCubic(pp)); });
         nodes[i]={main:tx, hit:null};
       }
+    });
+    /* 元素消失时间：off 毫秒之后淡出（0/空 = 一直显示到镜头结束） */
+    list.forEach(function(o,i){
+      var nd=nodes[i]; if (!nd || !nd.main) return;
+      if (!o.off) return;
+      var els=[nd.main].concat(nd.extra||[]);
+      els.forEach(function(el2){
+        addAnim(el2, o.off, 420, function(pp){
+          if (pp<=0){ el2.style.visibility="visible"; return; }
+          var e2=outCubic(pp);
+          if (T.edit){
+            el2.style.opacity=String(Math.max(0.2, 1-e2));
+            el2.style.visibility="visible";
+          } else {
+            el2.style.opacity=String(1-e2);
+            el2.style.visibility=(pp>=1?"hidden":"visible");
+          }
+        });
+      });
     });
     el.appendChild(box);
     sc._boardNodes=nodes;
@@ -9467,7 +9486,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
             };
             var nm=document.createElement("span");
             nm.style.cssText="flex:1;font-size:11px;color:#93a8bd;order:1";
-            nm.textContent=(qi+1)+". "+(SHDEF[o.k]||o.k);
+            nm.textContent=(qi+1)+". "+(SHDEF[o.k]||o.k)+((o.off|0)>0 ? "  "+((o.at|0)||240)+"→"+(o.off|0) : "");
             if (o.k==="func"){
               nm.style.flex="0 0 auto";
               r4.appendChild(nm);
@@ -9598,6 +9617,20 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
               i.oninput=function(){ cb(this.value); rebuildSoon(); };
               return i;
             }
+            function num(val, ph, cb){
+              var i=document.createElement("input");
+              i.type="number"; i.value=(val==null?"":String(val)); i.placeholder=ph;
+              i.style.cssText="flex:1;font-size:11px;background:#0d131a;color:#ffd28a;border:1px solid #1d2b3a;border-radius:5px;padding:3px 5px";
+              i.oninput=function(){ cb(this.value===""?0:Number(this.value)); };
+              i.onchange=function(){ build(); commit(); };
+              return i;
+            }
+            pr.appendChild(row2("出现", num(o.at, "毫秒，如 240", function(v){ o.at=Math.max(0,v); })));
+            pr.appendChild(row2("消失", num(o.off, "0 = 到镜头结束", function(v){ o.off=Math.max(0,v); })));
+            var hintOff=document.createElement("div");
+            hintOff.style.cssText="font-size:10px;color:#5b6673;margin:-1px 0 3px 46px";
+            hintOff.textContent="消失写 0 或不填 = 一直显示到镜头播完（本镜 "+Math.round(sc.dur||3000)+"ms）";
+            pr.appendChild(hintOff);
             var k=o.k;
             if (k==="text"){
               pr.appendChild(row2("字号", rng(16,72,1, Math.round((o.size||0.042)*1080), function(v){ o.size=v/1080; })));
