@@ -24,6 +24,13 @@
   .ph{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
   .ph h1{font-size:16px;font-weight:700;letter-spacing:.06em}
   .ph p{margin-top:6px;font-size:11.5px;color:var(--dim);line-height:1.65}
+  .tnav{margin-top:10px;display:flex;flex-wrap:wrap;gap:7px}
+  .tnav a{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+    padding:5px 10px;border-radius:6px;text-decoration:none;
+    border:1px solid rgba(56,224,255,.36);
+    background:linear-gradient(180deg,rgba(56,224,255,.14),rgba(56,224,255,.06));color:var(--accent);
+    transition:background .15s,border-color .15s,filter .15s}
+  .tnav a:hover{background:linear-gradient(180deg,rgba(56,224,255,.26),rgba(56,224,255,.12));border-color:rgba(56,224,255,.72);filter:brightness(1.12)}
   .ph .kbd{display:inline-block;padding:1px 5px;border:1px solid var(--line2);border-radius:3px;
            font-size:10.5px;color:#a8b4c0;background:#12171d;margin:0 1px}
 
@@ -135,6 +142,9 @@
   <aside class="panel" id="panel">
     <div class="ph">
       <h1>片头生成器 · 轮换版</h1>
+      <nav class="tnav">
+        <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/kepu/" target="_blank" rel="noopener">科普动画生成器 61 镜头</a>
+      </nav>
       <p>图标从右往左滚，白框框住谁，标题就是谁<br>
          <span class="kbd">空格</span> 播放/重播 &nbsp;<span class="kbd">H</span> 隐藏面板 &nbsp;<span class="kbd">F</span> 全屏</p>
     </div>
