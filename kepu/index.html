@@ -715,7 +715,7 @@
     background:#fff;border:2px solid #4d9fff;box-shadow:0 1px 6px rgba(0,0,0,.6);display:none;z-index:20;cursor:grab}
   body.edit .bhd{display:block}
   .bhd.sq{border-radius:3px;cursor:nwse-resize}
-  .bw .btx{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:800;line-height:1.3;pointer-events:none}
+  .bw .btx{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:800;line-height:1.3;pointer-events:auto;cursor:move}
   .bw .blab{font-weight:900;font-size:.9em}
   .blk-tip{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;color:#7b8fa3;font-size:19px;line-height:1.9;font-weight:700;letter-spacing:.04em;
@@ -6749,7 +6749,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         if (o.dash){ cc.setAttribute("stroke-dasharray","12 10"); finish(cc); }
         else drawIn(cc, 2*Math.PI*o.r*W2, at, 900);
         var hc=sv("circle",{cx:(o.cx*W2).toFixed(1),cy:(o.cy*H2).toFixed(1),r:(o.r*W2).toFixed(1)});
-        hc.setAttribute("class","bhit"); hc.style.pointerEvents="stroke"; hc.dataset.sh=i;
+        hc.setAttribute("class","bhit"); hc.style.pointerEvents="all"; hc.style.fill="transparent"; hc.dataset.sh=i;
         box.appendChild(hc);
         nodes[i]={main:cc, hit:hc};
       }
@@ -6763,7 +6763,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         if (o.dash){ r1.setAttribute("stroke-dasharray","12 10"); finish(r1); }
         else drawIn(r1, 2*(rw+rh), at, 800);
         var hr=sv("rect",{x:rx.toFixed(1),y:ry.toFixed(1),width:rw.toFixed(1),height:rh.toFixed(1)});
-        hr.setAttribute("class","bhit"); hr.style.pointerEvents="stroke"; hr.dataset.sh=i;
+        hr.setAttribute("class","bhit"); hr.style.pointerEvents="all"; hr.style.fill="transparent"; hr.dataset.sh=i;
         box.appendChild(hr);
         nodes[i]={main:r1, hit:hr};
       }
@@ -6906,7 +6906,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
       }
       else if (o.k==="text"){
         var tx=document.createElement("div");
-        tx.className="btx";
+        tx.className="btx bhit"; tx.dataset.sh=String(i);
         tx.style.left=(o.x*100).toFixed(2)+"%";
         tx.style.top=(o.y*100).toFixed(2)+"%";
         tx.style.fontSize=Math.round((o.size||0.042)*W2)+"px";
@@ -6949,25 +6949,9 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     });
     el.appendChild(box);
     sc._boardNodes=nodes;
-    /* 编辑态端点手柄 */
-    if (list.length){
-      var hw=document.createElement("div");
-      hw.className="bwh noexp";
-      hw.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:22";
-      list.forEach(function(o,i){
-        var pts=boardHandles(o);
-        pts.forEach(function(pt,pi){
-          var h=document.createElement("div");
-          h.className="bhd"+(pt.sq?" sq":"");
-          h.dataset.sh=i; h.dataset.hp=pi;
-          h.style.left=(pt.x*100).toFixed(2)+"%";
-          h.style.top=(pt.y*100).toFixed(2)+"%";
-          hw.appendChild(h);
-        });
-      });
-      box.appendChild(hw);
-    }
     sc._boardBox=box;
+    /* 端点手柄：只给当前选中的那个元素画，画面才干净 */
+    if (sc===S.scenes[T.sel]) buildBdHandles(sc);
   }
   function syncBoardDrag(si, qi){
     var sc=S.scenes[si], o=(sc.sh||[])[qi], nodes=sc._boardNodes||[], nd=nodes[qi];
@@ -7025,6 +7009,106 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (o.k==="func") return [];
     return [];
   }
+
+  /* ---------- 新元素自动找空位（避免全叠在画面中央） ---------- */
+  function shBoxPx(o){
+    var W2=1080, H2=1920;
+    var x1,y1,x2,y2;
+    if (o.k==="line"||o.k==="arrow"||o.k==="tick"){
+      x1=Math.min(o.x1,o.x2)*W2; x2=Math.max(o.x1,o.x2)*W2;
+      y1=Math.min(o.y1,o.y2)*H2; y2=Math.max(o.y1,o.y2)*H2;
+      if (x2-x1<12){ x1-=6; x2+=6; } if (y2-y1<12){ y1-=6; y2+=6; }
+    } else if (o.k==="rect"){
+      x1=Math.min(o.x1,o.x2)*W2; x2=Math.max(o.x1,o.x2)*W2;
+      y1=Math.min(o.y1,o.y2)*H2; y2=Math.max(o.y1,o.y2)*H2;
+    } else if (o.k==="tri"){
+      x1=Math.min(o.x1,o.x2,o.x3)*W2; x2=Math.max(o.x1,o.x2,o.x3)*W2;
+      y1=Math.min(o.y1,o.y2,o.y3)*H2; y2=Math.max(o.y1,o.y2,o.y3)*H2;
+    } else if (o.k==="circle"||o.k==="angle"||o.k==="arc"){
+      var rr=(o.r||0.16)*W2;
+      x1=o.cx*W2-rr; x2=o.cx*W2+rr; y1=o.cy*H2-rr; y2=o.cy*H2+rr;
+    } else if (o.k==="dot"){
+      var dd=Math.max(14,(o.r||0.008)*W2*2);
+      x1=o.x*W2-dd; x2=o.x*W2+dd; y1=o.y*H2-dd; y2=o.y*H2+dd;
+    } else if (o.k==="right"){
+      var ss=(o.s||0.032)*W2*2;
+      x1=o.x*W2-ss; x2=o.x*W2+ss; y1=o.y*H2-ss; y2=o.y*H2+ss;
+    } else if (o.k==="text"){
+      var fs=(o.size||0.042)*W2, ls=String(o.t||"").split("\n");
+      var mw=0; ls.forEach(function(L){ mw=Math.max(mw, L.length); });
+      var ww=Math.max(fs*1.2, mw*fs*0.95), hh=Math.max(fs*1.3, ls.length*fs*(o.lh||1.5));
+      x1=o.x*W2-ww/2; x2=o.x*W2+ww/2; y1=o.y*H2-hh/2; y2=o.y*H2+hh/2;
+    } else {
+      return null;
+    }
+    return {x0:x1,y0:y1,x1:x2,y1:y2,w:x2-x1,h:y2-y1,cx:(x1+x2)/2,cy:(y1+y2)/2};
+  }
+  function shShift(o,dx,dy){
+    ["x","x1","x2","x3","cx"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+dx,0,1); });
+    ["y","y1","y2","y3","cy"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+dy,0,1); });
+  }
+  function placeFree(o, list){
+    var self=shBoxPx(o); if (!self) return;
+    var boxes=[], MG=38;
+    (list||[]).forEach(function(q){
+      var b=shBoxPx(q); if (!b) return;
+      b={x0:b.x0-MG,y0:b.y0-MG,x1:b.x1+MG,y1:b.y1+MG};
+      boxes.push(b);
+    });
+    if (!boxes.length) return;
+    self={x0:self.x0-MG,y0:self.y0-MG,x1:self.x1+MG,y1:self.y1+MG,w:self.w+MG*2,h:self.h+MG*2,cx:self.cx,cy:self.cy};
+    var SAFE=0.055;
+    var clampIn=function(bx0,bx1){
+      if (bx0<SAFE*1080) return SAFE*1080-bx0;
+      if (bx1>1080-SAFE*1080) return (1080-SAFE*1080)-bx1;
+      return 0;
+    };
+    var clampInY=function(by0,by1){
+      if (by0<SAFE*1920) return SAFE*1920-by0;
+      if (by1>1920-SAFE*1920) return (1920-SAFE*1920)-by1;
+      return 0;
+    };
+    var bestScore=1e9, bestDX=0, bestDY=0, found=false;
+    for (var gy=0.12; gy<=0.90; gy+=0.065){
+      for (var gx=0.14; gx<=0.87; gx+=0.06){
+        var nx=gx*1080, ny=gy*1920;
+        var dx=(nx-self.cx)/1080, dy=(ny-self.cy)/1920;
+        var bx0=self.x0+dx*1080, by0=self.y0+dy*1920, bx1=self.x1+dx*1080, by1=self.y1+dy*1920;
+        /* 别让元素被画面边缘切掉 */
+        var fx=clampIn(bx0,bx1); bx0+=fx; bx1+=fx; dx+=fx/1080;
+        var fy=clampInY(by0,by1); by0+=fy; by1+=fy; dy+=fy/1920;
+        var ov=0;
+        for (var bi=0;bi<boxes.length;bi++){
+          var b=boxes[bi];
+          var iw=Math.min(bx1,b.x1)-Math.max(bx0,b.x0), ih=Math.min(by1,b.y1)-Math.max(by0,b.y0);
+          if (iw>0 && ih>0) ov+=iw*ih;
+        }
+        var dist=Math.hypot(nx-540, (ny-820)*0.62);
+        var score=ov*4 + dist*0.85;
+        if (score<bestScore){ bestScore=score; bestDX=dx; bestDY=dy; found=true; }
+      }
+    }
+    if (found){ shShift(o,bestDX,bestDY); }
+  }
+  function buildBdHandles(sc){
+    var box=sc && sc._boardBox; if (!box) return;
+    var old=box.querySelector(".bwh"); if (old) old.remove();
+    var qi=T.bsel; if (qi==null || qi<0) return;
+    var o=(sc.sh||[])[qi]; if (!o) return;
+    var pts=boardHandles(o); if (!pts.length) return;
+    var hw=document.createElement("div");
+    hw.className="bwh noexp";
+    hw.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:22";
+    pts.forEach(function(pt,pi){
+      var h=document.createElement("div");
+      h.className="bhd"+(pt.sq?" sq":"");
+      h.dataset.sh=qi; h.dataset.hp=pi;
+      h.style.left=(pt.x*100).toFixed(2)+"%";
+      h.style.top=(pt.y*100).toFixed(2)+"%";
+      hw.appendChild(h);
+    });
+    box.appendChild(hw);
+  }
   /* 白板选中：画面上一个虚线框 + 面板行高亮 */
   function paintBdSel(si){
     si=(si==null?curIdx():si);
@@ -7040,6 +7124,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     var fx=((r.left-br.left-pad)/br.width*100), fy=((r.top-br.top-pad)/br.height*100);
     var fw=((r.width+pad*2)/br.width*100), fh=((r.height+pad*2)/br.height*100);
     if (fw<2) { fw=4; fx-=1; } if (fh<2){ fh=4; fy-=1; }
+    buildBdHandles(sc);
     var fr=document.createElement("div");
     fr.className="bdsel noexp";
     fr.style.cssText="position:absolute;left:"+fx.toFixed(2)+"%;top:"+fy.toFixed(2)+"%;width:"+fw.toFixed(2)+"%;height:"+fh.toFixed(2)+"%;border:2px dashed rgba(77,159,255,.95);border-radius:6px;pointer-events:none;z-index:21;box-shadow:0 0 0 1px rgba(0,0,0,.35)";
@@ -9444,6 +9529,23 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           trow.appendChild(tb);
         });
         bwrap.appendChild(trow);
+        /* 一键分铺：把挤在一起的东西自动散开 */
+        var srow=document.createElement("div");
+        srow.style.cssText="display:flex;gap:5px;margin:-1px 0 5px";
+        var sbtn=document.createElement("button");
+        sbtn.textContent="⟲ 一键散开（把挤一起的图形分开）";
+        sbtn.style.cssText="flex:1;padding:4px 0;font-size:10.5px;font-family:var(--font);color:#8fd8c0;background:rgba(60,200,160,.10);border:1px solid rgba(60,200,160,.32);border-radius:6px;cursor:pointer";
+        sbtn.onclick=function(){
+          var done=[], fx2={rect:1,tri:1,circle:1,line:1,arrow:1,text:1};
+          (sc.sh||[]).forEach(function(o2){
+            if (fx2[o2.k]) placeFree(o2, done);
+            done.push(o2);
+          });
+          T.bsel=null; renderCards(); build(); commit();
+          toast("已把图形散开，位置不满意可按 Ctrl+Z 撤回");
+        };
+        srow.appendChild(sbtn);
+        bwrap.appendChild(srow);
         var bg=document.createElement("div");
         bg.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:4px";
         btns.forEach(function(b){
@@ -9453,9 +9555,12 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           bb.onclick=function(){
             var o=shDefaults(b[0]);
             /* 新加的图形错开位置，避免全叠在中心看不清 */
-            var off=(sc.sh.length%4)*0.045;
-            ["x","x1","x2","x3","cx"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+off,0,1); });
-            ["y","y1","y2","y3","cy"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+off*0.8,0,1); });
+            var freeTypes={rect:1,tri:1,circle:1,line:1,arrow:1,text:1};
+            if (freeTypes[b[0]]){ placeFree(o, sc.sh); }
+            else {
+              var off=(sc.sh.length%3)*0.05;
+              ["x","cx"].forEach(function(kk){ if (typeof o[kk]==="number") o[kk]=cl(o[kk]+off,0,1); });
+            }
             o.at=(sc.sh.length? (240+sc.sh.length*420) : 240);
             sc.sh.push(o);
             T.bsel=sc.sh.length-1;
@@ -11114,6 +11219,11 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     for (var sz2=0;sz2<sl.length;sz2++) sl[sz2].classList.remove("sel");
     if (!T.edit) return;
     var i=curIdx(), sc=S.scenes[i], l=ensureLay(sc);
+    if (sc && sc.type==="board"){
+      T.bsel=null; paintBdSel(i); markBdRow();
+      try{ renderCards(); }catch(e){}
+      return;
+    }
     var hd=(e.target && e.target.dataset && e.target.dataset.hd)?e.target:null;
     if (hd){
       e.preventDefault();
