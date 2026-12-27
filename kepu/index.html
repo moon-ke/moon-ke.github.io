@@ -711,9 +711,23 @@
   /* ===== 贴纸/图案层（每个镜头都能挂动物人物物品logo） ===== */
   .stkw{position:absolute;inset:0;pointer-events:none;z-index:40}
   .stk-i{position:absolute;line-height:1;display:flex;align-items:center;justify-content:center;
-    transform-origin:50% 50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
-  body.edit .stk-i{pointer-events:auto;cursor:move}
-  body.edit .stk-i:hover{outline:2px dashed rgba(77,159,255,.55);outline-offset:6px;border-radius:10px}
+    transform-origin:50% 50%;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5));
+    pointer-events:auto;cursor:move;touch-action:none}
+  .stk-i:hover{outline:1.5px dashed rgba(77,159,255,.5);outline-offset:6px;border-radius:10px}
+  .stk-fr{position:absolute;inset:calc(-6px*var(--hk,1));border:calc(1.5px*var(--hk,1)) solid rgba(77,159,255,.92);
+    border-radius:calc(8px*var(--hk,1));pointer-events:none;display:none}
+  .stk-i.sel .stk-fr{display:block}
+  .stk-hd{position:absolute;width:calc(13px*var(--hk,1));height:calc(13px*var(--hk,1));
+    background:#fff;border:calc(2px*var(--hk,1)) solid #4d9fff;border-radius:calc(3px*var(--hk,1));
+    display:none;z-index:6;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .stk-i.sel .stk-hd{display:block}
+  .stk-hd[data-h="tl"]{left:calc(-7px*var(--hk,1));top:calc(-7px*var(--hk,1));cursor:nwse-resize}
+  .stk-hd[data-h="tr"]{right:calc(-7px*var(--hk,1));top:calc(-7px*var(--hk,1));cursor:nesw-resize}
+  .stk-hd[data-h="bl"]{left:calc(-7px*var(--hk,1));bottom:calc(-7px*var(--hk,1));cursor:nesw-resize}
+  .stk-hd[data-h="br"]{right:calc(-7px*var(--hk,1));bottom:calc(-7px*var(--hk,1));cursor:nwse-resize}
+  .stk-hd[data-h="rot"]{left:50%;top:calc(-30px*var(--hk,1));margin-left:calc(-6.5px*var(--hk,1));border-radius:50%;cursor:grab}
+  .stk-hd[data-h="rot"]:after{content:"";position:absolute;left:50%;top:100%;width:calc(1.5px*var(--hk,1));height:calc(14px*var(--hk,1));
+    background:rgba(77,159,255,.9);transform:translateX(-50%)}
   .stk-i img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
   .stk-i span{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none}
   .stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:4px 0}
@@ -7823,6 +7837,12 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
             d.style.transform=tr(1);
             if (sk.t==="i"){ var im=document.createElement("img"); im.src=sk.v; d.appendChild(im); }
             else { var em=document.createElement("img"); em.src=stkEmoji(sk.v, Math.round(sz)); d.appendChild(em); }
+            var fr=document.createElement("div"); fr.className="stk-fr noexp"; d.appendChild(fr);
+            ["tl","tr","bl","br","rot"].forEach(function(hh){
+              var hd=document.createElement("div");
+              hd.className="stk-hd noexp"; hd.dataset.h=hh;
+              d.appendChild(hd);
+            });
             sw.appendChild(d);
             var anim=sk.a||"pop", at=Number(sk.at)||120;
             addAnim(d, at, anim==="none"?1:520, function(pp){
@@ -8006,6 +8026,8 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     stage.style.marginLeft=(-W/2)+"px"; stage.style.marginTop=(-H/2)+"px";
     T.k=k;
     stage.style.transform="scale("+k+")"; stage.style.transformOrigin="center center";
+    /* 手柄在缩放后的舞台上仍保持等大的屏幕像素 */
+    stage.style.setProperty("--hk", (1/Math.max(0.05,k)).toFixed(3));
     stageWrap.style.position="relative";
     stageWrap.style.width=(W*k)+"px"; stageWrap.style.height=(H*k)+"px";
   }
@@ -8945,6 +8967,10 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
         bAdd.onclick=function(){ openStk(i); };
         row.appendChild(bAdd);
         c.appendChild(row);
+        var tip=document.createElement("div");
+        tip.style.cssText="font-size:10.5px;color:#5b6673;line-height:1.55;margin:-1px 0 7px";
+        tip.textContent="贴上后在画面里：拖它移动 · 拖四角缩放 · 拖顶部圆点旋转 · 滚轮也能缩放 · Delete 删掉";
+        c.appendChild(tip);
         var lst=sc.stk||[];
         if (lst.length){
           var lw=document.createElement("div");
@@ -10326,18 +10352,31 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
 
   var drag=null, dragItem=null, dragH=null, dragSk=null;
   stage.addEventListener("pointerdown", function(e){
-    if (!T.edit || e.button!==0) return;
-    var skEl=(e.target && e.target.closest)?e.target.closest(".stk-i"):null;
-    if (skEl){
-      e.preventDefault();
+    if (e.button!==0) return;
+    /* 贴纸：永远能拖 / 拖角缩放 / 拖圆点旋转 */
+    var skHD=(e.target && e.target.closest)?e.target.closest(".stk-hd"):null;
+    var skEl=skHD?skHD.parentNode:((e.target && e.target.closest)?e.target.closest(".stk-i"):null);
+    if (skEl && skEl.classList && skEl.classList.contains("stk-i")){
+      e.preventDefault(); e.stopPropagation();
       var skSi=Number(skEl.dataset.si), skQi=Number(skEl.dataset.sk);
-      var sk0=(S.scenes[skSi] && S.scenes[skSi].stk || [])[skQi];
+      var scS=S.scenes[skSi], sk0=(scS && scS.stk || [])[skQi];
       if (!sk0) return;
       var rcS=stage.getBoundingClientRect();
-      dragSk={si:skSi, qi:skQi, el:skEl, x:e.clientX, y:e.clientY, x0:sk0.x, y0:sk0.y, w:rcS.width, h:rcS.height};
+      var cxp=rcS.left+sk0.x*rcS.width, cyp=rcS.top+sk0.y*rcS.height;
+      var ds=document.querySelectorAll(".stk-i.sel");
+      for (var dz=0;dz<ds.length;dz++) ds[dz].classList.remove("sel");
+      skEl.classList.add("sel");
+      dragSk={ si:skSi, qi:skQi, el:skEl, x:e.clientX, y:e.clientY, x0:sk0.x, y0:sk0.y,
+               w:rcS.width, h:rcS.height, rc:rcS, cx:cxp, cy:cyp,
+               mode: skHD? (skHD.dataset.h==="rot"?"rot":"scale") : "move",
+               s0:sk0.s||0.16, d0:Math.max(12, Math.hypot(e.clientX-cxp, e.clientY-cyp)),
+               rot0:Number(sk0.rot)||0, a0:Math.atan2(e.clientY-cyp, e.clientX-cxp)*180/Math.PI };
       try{ stage.setPointerCapture(e.pointerId); }catch(errS){}
       return;
     }
+    var sl=document.querySelectorAll(".stk-i.sel");
+    for (var sz2=0;sz2<sl.length;sz2++) sl[sz2].classList.remove("sel");
+    if (!T.edit) return;
     var i=curIdx(), sc=S.scenes[i], l=ensureLay(sc);
     var hd=(e.target && e.target.dataset && e.target.dataset.hd)?e.target:null;
     if (hd){
@@ -10391,10 +10430,32 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if (dragSk){
       var sk1=(S.scenes[dragSk.si].stk||[])[dragSk.qi];
       if (!sk1) return;
+      var el1=dragSk.el;
+      function putScale(){
+        var sz3=Math.max(12,(sk1.s||0.16)*L[S.aspect].W);
+        el1.style.width=sz3.toFixed(1)+"px"; el1.style.height=sz3.toFixed(1)+"px"; el1.style.fontSize=sz3.toFixed(1)+"px";
+      }
+      function putRot(){
+        el1.style.transform="translate(-50%,-50%) rotate("+(Number(sk1.rot)||0)+"deg) scale(1)";
+      }
+      if (dragSk.mode==="scale"){
+        var cx2=dragSk.rc.left+sk1.x*dragSk.rc.width, cy2=dragSk.rc.top+sk1.y*dragSk.rc.height;
+        var d1=Math.max(10, Math.hypot(e.clientX-cx2, e.clientY-cy2));
+        sk1.s=cl(Number((dragSk.s0*(d1/Math.max(10,dragSk.d0))).toFixed(3)),0.03,0.95);
+        putScale();
+        return;
+      }
+      if (dragSk.mode==="rot"){
+        var a1=Math.atan2(e.clientY-dragSk.cy, e.clientX-dragSk.cx)*180/Math.PI;
+        var nr=dragSk.rot0+(a1-dragSk.a0);
+        sk1.rot=Math.round(((nr+180)%360+360)%360-180);
+        putRot();
+        return;
+      }
       sk1.x=cl(Number((dragSk.x0+(e.clientX-dragSk.x)/dragSk.w).toFixed(3)),0.02,0.98);
       sk1.y=cl(Number((dragSk.y0+(e.clientY-dragSk.y)/dragSk.h).toFixed(3)),0.02,0.98);
-      dragSk.el.style.left=(sk1.x*100).toFixed(2)+"%";
-      dragSk.el.style.top=(sk1.y*100).toFixed(2)+"%";
+      el1.style.left=(sk1.x*100).toFixed(2)+"%";
+      el1.style.top=(sk1.y*100).toFixed(2)+"%";
       return;
     }
     if (dragH){
@@ -10463,6 +10524,18 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("wheel", function(e){
+    var skW=(e.target && e.target.closest)?e.target.closest(".stk-i"):null;
+    if (skW){
+      e.preventDefault();
+      var skW0=(S.scenes[Number(skW.dataset.si)].stk||[])[Number(skW.dataset.sk)];
+      if (!skW0) return;
+      skW0.s=cl(Number(((skW0.s||0.16)*(1-e.deltaY*0.0012)).toFixed(3)),0.03,0.95);
+      var szW=Math.max(12,skW0.s*L[S.aspect].W);
+      skW.style.width=szW.toFixed(1)+"px"; skW.style.height=szW.toFixed(1)+"px"; skW.style.fontSize=szW.toFixed(1)+"px";
+      if (T.wt) clearTimeout(T.wt);
+      T.wt=setTimeout(commit,350);
+      return;
+    }
     if (!T.edit) return;
     e.preventDefault();
     var o=curItem();
@@ -10584,7 +10657,7 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
           style:{transform:"none", position:"static", left:"auto", top:"auto", margin:"0"},
           filter:function(n){
             if (!n || !n.classList) return true;
-            return !(n.classList.contains("guide") || n.classList.contains("hudtip") || n.classList.contains("safe") || n.classList.contains("mk-hd"));
+            return !(n.classList.contains("guide") || n.classList.contains("hudtip") || n.classList.contains("safe") || n.classList.contains("mk-hd") || n.classList.contains("noexp"));
           }
         });
         var vf=new VideoFrame(cv,{timestamp:Math.round(i*dt*1000), duration:Math.round(dt*1000)});
@@ -11617,6 +11690,31 @@ var CNGEO={W:1000,H:578,d:{"北京":"M711,212L713,211 705,210 701,207 700,205 69
     if ((e.ctrlKey||e.metaKey) && (e.key==="d"||e.key==="D")){ e.preventDefault(); dupSel(); return; }
     if (e.key==="k"||e.key==="K"){ e.preventDefault(); if (libEl.classList.contains("on")) closeLib(); else openLib(); return; }
     if (e.key==="Escape"){ if (libEl.classList.contains("on")) closeLib(); if (scrEl.classList.contains("on")) closeScr(); return; }
+    /* 选中贴纸：Delete 删除，方向键微调 */
+    var skSel=document.querySelector(".stk-i.sel");
+    if (skSel){
+      if (e.key==="Delete" || e.key==="Backspace"){
+        e.preventDefault();
+        var skS=S.scenes[Number(skSel.dataset.si)];
+        if (skS && skS.stk){ skS.stk.splice(Number(skSel.dataset.sk),1); renderCards(); build(); commit(); }
+        return;
+      }
+      if (e.key.indexOf("Arrow")===0){
+        e.preventDefault();
+        var skA=(S.scenes[Number(skSel.dataset.si)].stk||[])[Number(skSel.dataset.sk)];
+        if (skA){
+          var step2=(e.shiftKey?0.02:0.004);
+          if (e.key==="ArrowLeft") skA.x=cl(Number((skA.x-step2).toFixed(3)),0.02,0.98);
+          if (e.key==="ArrowRight") skA.x=cl(Number((skA.x+step2).toFixed(3)),0.02,0.98);
+          if (e.key==="ArrowUp") skA.y=cl(Number((skA.y-step2).toFixed(3)),0.02,0.98);
+          if (e.key==="ArrowDown") skA.y=cl(Number((skA.y+step2).toFixed(3)),0.02,0.98);
+          skSel.style.left=(skA.x*100).toFixed(2)+"%"; skSel.style.top=(skA.y*100).toFixed(2)+"%";
+          if (T.wt) clearTimeout(T.wt);
+          T.wt=setTimeout(commit,350);
+        }
+        return;
+      }
+    }
     if (e.code==="Space"){
       e.preventDefault();
       if (T.t>=totalDur()) play();
