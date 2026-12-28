@@ -7,11 +7,19 @@
 
 上游数据许可：CC BY-NC 4.0（署名-非商业性使用）。本脚本只做格式转换与裁剪，
 不改变任何知识点的文字内容。转出的文件放在本站 data/ 目录。
+
+产物（都按学科分片，前端按需加载）：
+    app.json            统计 + 学科清单
+    nodes/<学科>.json   图谱/目录用的轻量节点（数组形式，省体积）
+    text/<学科>.json    详情正文：描述、掌握标准、诊断提问、课标条目号
+    deps/<学科>.json    先修边 [[topicId, prereqId, hard|soft, reason]]
+    questions/<学科>.json 全部题目，诊断时按需加载
+    search.json         全站搜索索引 [[id, name, 学科]]
+    standards.json      课标条文正文
 """
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime
@@ -77,7 +85,7 @@ def write(path, obj):
     with open(path, "w", encoding="utf-8") as f:
         f.write(dump(obj) + "\n")
     size = os.path.getsize(path)
-    print("  %-46s %7.1f KB" % (os.path.relpath(path, OUT), size / 1024.0))
+    print("  %-45s %7.1f KB" % (os.path.relpath(path, OUT), size / 1024.0))
 
 
 def git_info(src):
@@ -96,7 +104,7 @@ def git_info(src):
     }
 
 
-def collect_standards(node, out, depth=0):
+def collect_standards(node, out):
     """递归收集所有带 id + text 的课标条目。"""
     if isinstance(node, dict):
         if "id" in node and "text" in node:
@@ -104,14 +112,13 @@ def collect_standards(node, out, depth=0):
                 "text": node.get("text", ""),
                 "domain": node.get("domain") or node.get("section") or "",
                 "ref": node.get("page_or_ref", ""),
-                "verbatim": bool(node.get("verbatim")),
             }
             return
         for v in node.values():
-            collect_standards(v, out, depth + 1)
+            collect_standards(v, out)
     elif isinstance(node, list):
         for v in node:
-            collect_standards(v, out, depth + 1)
+            collect_standards(v, out)
 
 
 def main():
@@ -134,57 +141,30 @@ def main():
     std_raw = json.load(open(os.path.join(SRC, "data", "cn-curriculum-standards.json"), encoding="utf-8"))
     print("  topics=%d deps=%d questions=%d" % (len(topics), len(deps), len(questions)))
 
-    # ---- 学科归属 ----
-    code_of = {}
-    for t in topics:
-        code_of[t["id"]] = subject_of(t)
+    code_of = {t["id"]: subject_of(t) for t in topics}
 
-    # ---- index.json：全量精简索引（搜索与统计用） ----
-    index = []
-    for t in topics:
-        index.append({
-            "id": t["id"],
-            "name": t["name"],
-            "subject": code_of[t["id"]],
-            "grade": t.get("grade"),
-            "stage": stage_of(t.get("grade")),
-            "semester": t.get("semester", ""),
-            "chapter": t.get("chapter", ""),
-        })
-
-    # ---- 分学科 topics ----
     by_subject = {c: [] for c in SUBJECT_CODES}
     for t in topics:
         by_subject[code_of[t["id"]]].append(t)
 
-    # ---- 分学科 deps（按 topicId 归属） ----
     deps_by_subject = {c: [] for c in SUBJECT_CODES}
     for d in deps:
         s = code_of.get(d.get("topicId"))
-        if not s:
-            continue
-        deps_by_subject[s].append({
-            "t": d["topicId"],
-            "p": d["prerequisiteId"],
-            "s": d.get("strength", "soft"),
-            "r": d.get("reason", ""),
-        })
+        if s:
+            deps_by_subject[s].append([d["topicId"], d["prerequisiteId"],
+                                       d.get("strength", "soft"), d.get("reason", "")])
 
-    # ---- 分学科 questions ----
     q_by_subject = {c: [] for c in SUBJECT_CODES}
     for q in questions:
         s = code_of.get(q.get("topicId"))
-        if not s:
-            continue
-        keep = {k: q[k] for k in Q_KEEP if k in q}
-        q_by_subject[s].append(keep)
+        if s:
+            q_by_subject[s].append({k: q[k] for k in Q_KEEP if k in q})
 
-    # ---- 课标条目 ----
     std = {}
     collect_standards(std_raw, std)
 
-    # ---- 学科元信息 ----
     subjects = []
+    search = []
     for code, name, stages in SUBJECTS:
         ts = by_subject[code]
         grade_set = sorted({t.get("grade") for t in ts if isinstance(t.get("grade"), int)})
@@ -198,6 +178,29 @@ def main():
             "grades": grade_set,
         })
 
+        # 轻量节点：图谱与目录用
+        nodes = [[t["id"], t["name"], stage_of(t.get("grade")), t.get("grade"),
+                  t.get("semester", ""), t.get("chapter", ""), t.get("domain", ""),
+                  t.get("type", "")] for t in ts]
+        write(os.path.join(OUT, "nodes", code + ".json"), nodes)
+
+        # 详情正文
+        text = {}
+        for t in ts:
+            text[t["id"]] = [
+                t.get("description", ""),
+                t.get("mastery_criteria") or [],
+                t.get("diagnostic_question") or {},
+                [s.get("id") for s in (t.get("standards") or []) if isinstance(s, dict) and s.get("id")],
+            ]
+        write(os.path.join(OUT, "text", code + ".json"), text)
+
+        write(os.path.join(OUT, "deps", code + ".json"), deps_by_subject[code])
+        write(os.path.join(OUT, "questions", code + ".json"), q_by_subject[code])
+
+        for t in ts:
+            search.append([t["id"], t["name"], code])
+
     stats = {
         "topics": len(topics),
         "deps": len(deps),
@@ -207,10 +210,11 @@ def main():
         "subjects": sum(1 for s in subjects if s["topics"] > 0),
     }
 
-    meta = {
+    app = {
         "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "upstream": git_info(SRC),
         "stats": stats,
+        "subjects": subjects,
         "notice": [
             "知识点、先修关系、题库、课标条目均来自上游开源项目 cn-math-taxonomy（作者：肖杨），以 CC BY-NC 4.0 授权。",
             "本站仅做格式转换（按学科分片、字段裁剪）与前端界面重写，未改动知识内容的文字。",
@@ -220,17 +224,15 @@ def main():
     }
 
     print("写入 %s：" % OUT)
-    write(os.path.join(OUT, "meta.json"), meta)
-    write(os.path.join(OUT, "subjects.json"), subjects)
-    write(os.path.join(OUT, "index.json"), index)
+    write(os.path.join(OUT, "app.json"), app)
+    write(os.path.join(OUT, "search.json"), search)
     write(os.path.join(OUT, "standards.json"), std)
-    for code in SUBJECT_CODES:
-        write(os.path.join(OUT, "topics", code + ".json"), by_subject[code])
-        write(os.path.join(OUT, "deps", code + ".json"), deps_by_subject[code])
-        write(os.path.join(OUT, "questions", code + ".json"), q_by_subject[code])
+    write(os.path.join(OUT, "meta.json"), {"generated": app["generated"], "upstream": app["upstream"],
+                                           "stats": stats, "notice": app["notice"]})
+    write(os.path.join(OUT, "subjects.json"), subjects)
 
-    total = sum(os.path.getsize(os.path.join(dirpath, f))
-                for dirpath, _, files in os.walk(OUT) for f in files)
+    total = sum(os.path.getsize(os.path.join(dp, f))
+                for dp, _, files in os.walk(OUT) for f in files)
     print("合计 %.1f MB（%d 知识点 / %d 先修边 / %d 题 / %d 课标条目）"
           % (total / 1048576.0, stats["topics"], stats["deps"], stats["questions"], stats["standards"]))
 

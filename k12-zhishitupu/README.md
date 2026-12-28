@@ -1,13 +1,30 @@
 # 知识星球 · 中小学知识图谱（静态站）
 
-一个纯静态的知识点查询站，数据来自 [cn-math-taxonomy](https://github.com/xiaoyang111222/cn-math-taxonomy)（作者：肖杨，CC BY-NC 4.0）。
+一个纯静态的「知识点 + 先修关系」查询工具，形态参照同类商业产品（左目录树 / 中局部先修图 / 右详情与诊断），
+数据来自开源项目 [cn-math-taxonomy](https://github.com/xiaoyang111222/cn-math-taxonomy)（作者：肖杨，CC BY-NC 4.0）。
 
 - **13 个学科**：数学、语文、英语、物理、化学、生物、历史、地理、道德与法治、思想政治、科学、人工智能素养、编程
 - **4,422 个知识点**、**7,077 条先修关系**、**17,856 道题**、**1,158 条课标条目**
-- 三个功能：搜知识点 / 看先修链（一路回溯到小学）/ 做前置诊断（答错往下追一层，定位真正的缺口）
-- 无框架、无构建、无后端：`index.html` + `assets/app.js` + `assets/style.css` + `data/*.json`
+- 无框架、无构建、无后端、无需服务器：`index.html` + `assets/app.js` + `assets/style.css` + `data/*.json`
 
 > ⚠️ **仅限非商业使用**。数据许可为 CC BY-NC 4.0，详见 [NOTICE.md](NOTICE.md)。付费课程、付费应用、机构收费服务、售卖题库均需向原作者单独取得授权。
+
+## 界面与功能
+
+三栏布局（窄屏自动改为上下竖排）：
+
+| 区域 | 内容 |
+| --- | --- |
+| 左栏 | 学段筛选（全部/小学/初中/高中）、年级与领域下拉、按册/单元/知识点分组的目录树、`显示 N / 总数` 计数、本地搜索 |
+| 中栏 | 「局部先修图」：向上 1 / 2 / 3 / 全部 层、缩放与适配画面、滚轮缩放与拖拽、硬先修实线 / 软先修虚线、节点按学段上色、点节点即换选 |
+| 右栏 | 知识点详情：学段与编号、年级册次、领域、类型、章节、描述；可折叠的「掌握标准 / 课标条目 / 样题」；先修摘要与可点击的先修列表；诊断提问与参考答 |
+
+另有三项产品能力：
+
+- **诊断这个知识点**：逐题作答，答错自动记入错题本并沿硬先修优先回溯一层，最多追 6 层，最后给出「这一层你会 / 问题在前置」的结论
+- **先修链**：沿「硬先修优先」的主干，从最基础的一步一路排到当前知识点
+- **错题本**：只存在浏览器本地（`localStorage`，键 `kg_wrong_v1`），换设备不同步，可单删或清空
+- **全站搜索**：`⌘/Ctrl + K` 跨学科搜知识点名称，命中高亮，点击直接跳到该知识点的图谱
 
 ## 本地预览
 
@@ -22,18 +39,22 @@ python3 -m http.server 8000
 ## 目录结构
 
 ```
-index.html              页面外壳（顶栏、页脚署名、入口）
-assets/app.js           全部前端逻辑（hash 路由 + 三个视图 + 诊断状态机）
-assets/style.css        样式（墨蓝 + 琥珀，移动端优先）
-data/meta.json          数据版本、上游提交、规模统计、使用提醒
-data/subjects.json      学科元信息（点位数、题量、学段）
-data/index.json         4,422 条精简索引（首页搜索与统计，约 750 KB）
-data/topics/<学科>.json  完整知识点（按学科懒加载）
-data/deps/<学科>.json    先修边 t→p，含 hard/soft 与理由
-data/questions/<学科>.json 题库（题干、选项、答案、解析）
-data/standards.json     课标条目（点「看条文」时才加载）
-tools/build_data.py     数据转换脚本（可复现，改数据后重跑）
+index.html                  页面外壳（顶栏、三栏主体、诊断与搜索浮层、页脚署名）
+assets/app.js               全部前端逻辑（hash 路由 + 目录树 + 图谱自绘 + 诊断状态机 + 搜索 + 错题本）
+assets/style.css            样式（三栏 grid、按学段配色、折叠面板、<1000px 竖排）
+data/app.json               统计、学科清单、上游提交与使用提醒
+data/nodes/<学科>.json       知识点数组 [id,name,stage,grade,semester,chapter,domain,type]
+data/text/<学科>.json        每个知识点的描述、掌握标准、诊断题、关联课标条目 id
+data/deps/<学科>.json        先修边 [topicId, prerequisiteId, hard|soft, reason]
+data/questions/<学科>.json   题库（题干、选项、答案、解析）
+data/search.json            全站搜索索引 [id, name, 学科代码]
+data/standards.json         课标条目正文（点「看条文」时才加载）
+data/meta.json              兼容用的旧版元信息
+tools/build_data.py         数据转换脚本（可复现，改数据后重跑）
 ```
+
+数据加载带多源回退：同域 `data/` → jsDelivr → `raw.githubusercontent.com`，每个源 2 次重试，
+自定义域名偶发 503 时不会卡在加载页。
 
 ## 更新数据
 
@@ -44,29 +65,23 @@ git clone --depth 1 https://github.com/xiaoyang111222/cn-math-taxonomy.git /tmp/
 python3 tools/build_data.py --src /tmp/up
 ```
 
-脚本只做「归学科、拆文件、删无用字段」，不改任何知识内容的文字。跑完 `data/meta.json`
-里的 `upstream.commit` 会自动更新，`/about` 页面会显示新版本。
+脚本只做「归学科、拆文件、删无用字段」，不改任何知识内容的文字；跑完 `data/app.json`
+里的上游提交与时间会自动更新，`/about` 页会显示新版本。
+
+改完前端要破缓存：`index.html` 里 `assets/style.css?v=N` 与 `assets/app.js?v=N` 的 N 同时递增。
 
 ## 发布到 GitHub Pages
 
-```bash
-./deploy.sh            # 首次会提示仓库名，默认 k12-zhishitupu
-```
-
-或手动：
+本站挂在主站仓库 `moon-ke/moon-ke.github.io` 的子目录 `k12-zhishitupu/` 下，随主站一起发布：
 
 ```bash
-git init -b main
-git add -A && git commit -m "初始化知识图谱站"
-git remote add origin git@github.com:moon-ke/k12-zhishitupu.git
-git push -u origin main
+git clone --depth 1 git@github.com:moon-ke/moon-ke.github.io.git /tmp/mk-main
+rm -rf /tmp/mk-main/k12-zhishitupu && cp -r . /tmp/mk-main/k12-zhishitupu
+cd /tmp/mk-main && git add -A && git commit -m "更新知识图谱站" && git push origin master
 ```
 
-然后在仓库 **Settings → Pages** 里把 Source 设为 `main` 分支根目录。发布后地址形如
-`https://moon-ke.github.io/k12-zhishitupu/`；如果 `moon-ke.github.io` 已绑定自定义域名
-（本站对应 `知识星球.top`），则是 `https://xn--xhq02y0gz4eg2fdt3k.cn/k12-zhishitupu/`。
-
-仓库根目录已放 `.nojekyll`，避免 GitHub Pages 用 Jekyll 处理 `data/` 目录。
+发布后地址：`https://xn--xhq02y0gz4eg2fdt3k.cn/k12-zhishitupu/`
+（`moon-ke.github.io` 已绑定该自定义域名）。目录根已放 `.nojekyll`，避免 GitHub Pages 用 Jekyll 处理 `data/`。
 
 ## 合规清单（改站时别删）
 

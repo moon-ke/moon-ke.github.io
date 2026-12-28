@@ -3,41 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>知识星球 · 中小学知识图谱</title>
-<meta name="description" content="13 个学科、4422 个知识点、7077 条先修关系、17856 道题。按国家课程标准核对，可查知识点、看先修链、做前置诊断。">
-<meta name="theme-color" content="#12233b">
-<meta property="og:title" content="知识星球 · 中小学知识图谱">
-<meta property="og:description" content="查一个知识点之前要先会什么，并做几道题找出真正的缺口。">
+<title>中小学知识图谱 · 学习路径</title>
+<meta name="description" content="13 个学科、4422 个知识点、7077 条先修关系、17856 道题。查一个知识点之前要先会什么，按层展开先修关系图，并做几道题找出真正的缺口。">
+<meta name="theme-color" content="#17191f">
+<meta property="og:title" content="中小学知识图谱 · 学习路径">
+<meta property="og:description" content="按国家课程标准核对的知识图谱：查知识点、看局部先修图、做前置诊断。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312233b'/%3E%3Ccircle cx='11' cy='11' r='3' fill='%23c2760b'/%3E%3Ccircle cx='21' cy='19' r='3' fill='%23fff'/%3E%3Cpath d='M13 13l6 5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191f'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='%23ea580c'/%3E%3Ccircle cx='21' cy='20' r='3.2' fill='%23fff'/%3E%3Cpath d='M13.2 12.8l5.6 5.2' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="#/">知识星球<span>中小学知识图谱</span></a>
-    <nav class="nav">
-      <a href="#/">首页</a>
-      <a href="#/about">出处与授权</a>
+<div class="app">
+
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="mark">图</span>
+      <span>中小学知识图谱<small>学习路径</small></span>
+    </a>
+
+    <nav class="topnav">
+      <span class="dropdown" id="dd-subject">
+        <button class="nav-btn" id="btn-subject">学科 <span class="caret">▾</span></button>
+        <div class="dropdown-menu" id="menu-subject"></div>
+      </span>
+      <a class="nav-btn" href="#/wrong" id="nav-wrong">错题本 <span class="badge" id="wrong-badge" style="display:none">0</span></a>
+      <button class="nav-btn" id="btn-search" title="全站搜索（⌘K）">搜索</button>
+      <a class="nav-btn" href="#/about">出处与授权</a>
     </nav>
+  </header>
+
+  <div class="app-body" id="app-body">
+    <aside class="col-left" id="col-left">
+      <div class="left-head">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input id="tree-search" type="search" placeholder="搜索名称、章节或编号" autocomplete="off">
+        </div>
+        <div class="stage-tabs" id="stage-tabs"></div>
+        <div class="filters">
+          <select id="grade-filter" aria-label="年级"></select>
+          <select id="domain-filter" aria-label="领域"></select>
+        </div>
+        <div class="count-line" id="count-line"></div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <section class="center" id="center">
+      <div class="toolbar" id="toolbar">
+        <button class="tb-btn" id="btn-back" title="返回上一个知识点">← 返回</button>
+        <button class="tb-btn" id="btn-toggle-catalog">收起目录</button>
+        <div class="tb-group">
+          <span class="lbl">向上</span>
+          <span class="seg" id="seg-up">
+            <button data-up="1">1 层</button>
+            <button data-up="2">2 层</button>
+            <button data-up="3">3 层</button>
+            <button data-up="0">全部</button>
+          </span>
+        </div>
+        <div class="tb-spacer"></div>
+        <button class="tb-btn icon" id="btn-zoom-out" title="缩小">−</button>
+        <button class="tb-btn icon" id="btn-zoom-in" title="放大">＋</button>
+        <button class="tb-btn" id="btn-fit" title="适配画面">适配画面</button>
+      </div>
+      <div class="canvas-wrap" id="canvas-wrap">
+        <svg class="gsvg" id="gsvg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="graph-empty" id="graph-empty" style="display:none"></div>
+        <div class="legend">
+          <span class="k"><span class="sw xs"></span>小学</span>
+          <span class="k"><span class="sw chu"></span>初中</span>
+          <span class="k"><span class="sw gao"></span>高中</span>
+          <span class="k"><span class="sw cur"></span>当前</span>
+          <span class="k"><span class="ln"></span>硬先修（实线）</span>
+          <span class="k hide-sm"><span class="ln dash"></span>软先修（虚线）</span>
+        </div>
+      </div>
+      <div class="statusbar"><span id="graph-status"></span></div>
+    </section>
+
+    <aside class="col-right" id="col-right">
+      <div class="right-body" id="right-body"></div>
+    </aside>
   </div>
-</header>
 
-<main id="app" class="wrap">
-  <div class="loading">加载知识图谱…</div>
-</main>
-
-<footer class="foot">
-  <div class="foot-in">
-    <p><strong>数据来源</strong>：<a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener">cn-math-taxonomy</a>（作者：肖杨），依
-      <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC 4.0</a> 使用。</p>
-    <p>本站对数据做了按学科分片与字段裁剪，界面与诊断流程为独立重写（<strong>已修改</strong>）。
-      仅限非商业使用：不得用于付费课程、付费应用、机构收费服务或售卖题库；商业使用须向原作者取得单独授权。</p>
-    <p><a href="#/about">完整出处、改动说明与质量提醒 →</a></p>
+  <div class="attrib">
+    <span>数据来源：cn-math-taxonomy（作者：肖杨），依 CC BY-NC 4.0 使用；本站已修改（界面与诊断流程重写）。仅限非商业使用。</span>
+    <a href="#/about">完整说明</a>
   </div>
-</footer>
+</div>
 
-<script src="assets/app.js"></script>
+<div class="loading-bar" id="loading-bar"></div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="dx-overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="dx-title">前置诊断</h3>
+      <button class="close" id="dx-close" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body" id="dx-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="search-overlay">
+  <div class="sheet search-sheet">
+    <div class="sheet-head">
+      <h3>全站搜索</h3>
+      <button class="close" id="search-close" aria-label="关闭">×</button>
+    </div>
+    <div class="search-input-row">
+      <input id="global-search" type="search" placeholder="搜知识点名称，如 配方法 / 牛顿第一定律 / 现在完成时" autocomplete="off">
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<script src="assets/app.js?v=13"></script>
 </body>
 </html>

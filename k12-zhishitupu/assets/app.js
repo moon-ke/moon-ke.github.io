@@ -1,816 +1,1439 @@
-/* 知识星球 · 中小学知识图谱
- * 纯静态前端：按学科懒加载 JSON 分片，无构建工具、无依赖。
- * 数据来源 cn-math-taxonomy（肖杨），CC BY-NC 4.0，非商业使用。
- */
+/* 中小学知识图谱 —— 前端
+   纯静态：数据按学科分片，按需加载；图谱用 SVG 自绘，不依赖任何外部库。
+   数据来自 cn-math-taxonomy（CC BY-NC 4.0，作者肖杨），界面与交互为独立重写。 */
 (function () {
   'use strict';
 
-  var DATA = 'data/';
-  var app = document.getElementById('app');
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ESC[c]; });
+  }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  var TYPES = {
-    conceptual: '概念性', procedural: '程序性', reasoning: '推理',
+  /* ------------------------------------------------------------------ *
+   *  数据获取：同域优先，失败自动回退到 jsDelivr / GitHub 源站
+   * ------------------------------------------------------------------ */
+  var BASES = ['data/'];
+  if (/^https?:$/.test(location.protocol)) {
+    BASES.push('https://cdn.jsdelivr.net/gh/moon-ke/moon-ke.github.io@master/k12-zhishitupu/');
+    BASES.push('https://raw.githubusercontent.com/moon-ke/moon-ke.github.io/master/k12-zhishitupu/');
+  }
+  var GOOD_BASE = null;
+  var cache = {};
+  var pending = 0;
+
+  function loading(on) {
+    pending += on ? 1 : -1;
+    if (pending < 0) pending = 0;
+    $('loading-bar').classList.toggle('on', pending > 0);
+  }
+
+  function fetchJSON(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 12000);
+    var opt = { cache: 'force-cache' };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.json();
+    }, function (err) { clearTimeout(timer); throw err; });
+  }
+
+  function tryBases(path, bases, bi, attempt) {
+    if (bi >= bases.length) return Promise.reject(new Error('数据源都不可用'));
+    var base = bases[bi];
+    return fetchJSON(base + path).then(function (data) {
+      if (!GOOD_BASE) GOOD_BASE = base;
+      return data;
+    }, function () {
+      if (attempt < 1) return delay(400).then(function () { return tryBases(path, bases, bi, attempt + 1); });
+      return tryBases(path, bases, bi + 1, 0);
+    });
+  }
+
+  function getJSON(path) {
+    if (cache[path]) return cache[path];
+    var bases = GOOD_BASE ? [GOOD_BASE].concat(BASES.filter(function (b) { return b !== GOOD_BASE; })) : BASES.slice();
+    loading(true);
+    var p = tryBases(path, bases, 0, 0).then(function (d) { loading(false); return d; },
+      function (e) { loading(false); throw e; });
+    cache[path] = p;
+    p.catch(function () { delete cache[path]; });
+    return p;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  全局状态
+   * ------------------------------------------------------------------ */
+  var S = {
+    app: null,
+    subject: null,
+    subjectMeta: null,
+    nodes: [],
+    byId: {},
+    order: {},
+    up: {},
+    down: {},
+    text: null,
+    sel: null,
+    hist: [],
+    upDepth: 2,
+    stage: '全部',
+    volume: '',
+    domain: '',
+    q: '',
+    standards: null,
+    questions: null,
+    searchIndex: null,
+    collapsedVol: {},
+    collapsedUnit: {}
+  };
+
+  var NODE_W = 296;
+  var FONT = 17;
+  var view = { k: 1, tx: 0, ty: 0 };
+  var lastGraph = null;
+  var dragMoved = false;
+
+  /* ------------------------------------------------------------------ *
+   *  小工具
+   * ------------------------------------------------------------------ */
+  // 上游 chapter 形如「九上 第二十五章 一元二次方程 25.1」「七年级上册 第1单元 史前时期…」
+  // 这里把 册 / 单元 / 小节号 拆开：册名统一（七上→七年级上册），单元去掉末尾的小节号。
+  var VOL_ALIAS = {
+    '七上': '七年级上册', '七下': '七年级下册', '八上': '八年级上册', '八下': '八年级下册',
+    '九上': '九年级上册', '九下': '九年级下册'
+  };
+  function normVol(v) { return VOL_ALIAS[v] || v; }
+
+  function splitChapter(chapter) {
+    var s = String(chapter || '').trim();
+    var sp = s.indexOf(' ');
+    var vol = sp > 0 ? s.slice(0, sp) : s;
+    var rest = sp > 0 ? s.slice(sp + 1).trim() : '';
+    var sec = '';
+    var m = rest.match(/^(.*?)\s+((?:\d+(?:\.\d+)*)(?:\s*[/／~～-]\s*\d+(?:\.\d+)*)?|第\d+课)$/);
+    if (m) { rest = m[1]; sec = m[2]; }
+    return { vol: normVol(vol) || '未分册', unit: rest || '未分单元', sec: sec };
+  }
+  function volumeOf(chapter) { return splitChapter(chapter).vol; }
+  function unitOf(chapter) { return splitChapter(chapter).unit; }
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove('show'); }, 2100);
+  }
+  function stageClass(st) {
+    if (st === '小学' || st === '初中' || st === '高中') return 'stage-' + st;
+    return '';
+  }
+  var TYPE_LABEL = {
+    procedural: '程序性', conceptual: '概念理解', reasoning: '推理',
     application: '应用', modeling: '建模'
   };
 
-  var S = {
-    meta: null, subjects: [], sb: {}, index: [], byId: new Map(),
-    tmap: {}, pre: {}, suc: {}, qmap: {}, std: null,
-    stage: {}, query: '', ready: false
-  };
-
-  /* ===================== 工具 ===================== */
-
-  function getJSON(p, tries) {
-    tries = (tries == null) ? 3 : tries;
-    return fetch(DATA + p).then(function (r) {
-      if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
-      return r.json();
-    }).catch(function (e) {
-      // 静态托管/CDN 偶发 5xx 或超时：退避重试，别直接把错误抛给用户
-      if (tries <= 1) throw e;
-      return new Promise(function (ok) { setTimeout(ok, 500); })
-        .then(function () { return getJSON(p, tries - 1); });
+  /* ------------------------------------------------------------------ *
+   *  启动
+   * ------------------------------------------------------------------ */
+  function boot() {
+    getJSON('app.json').then(function (app) {
+      S.app = app;
+      renderSubjectMenu();
+      renderWrongBadge();
+      bindGlobal();
+      route();
+    }).catch(function () {
+      $('right-body').innerHTML = '<p class="detail-empty">数据加载失败。刷新重试；若持续失败，可能是网络受限。</p>';
+      $('graph-status').textContent = '数据加载失败';
     });
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  function bindGlobal() {
+    // 窄屏/收起目录后自动重新适配画面
+var _ro = null;
+function watchResize() {
+  if (_ro || typeof ResizeObserver === 'undefined') return;
+  _ro = new ResizeObserver(function () {
+    if (!S.sel) return;
+    clearTimeout(_rt);
+    _rt = setTimeout(function () {
+      var c = $('center');
+      if (c.clientWidth > 80) fitGraph(S.upDepth);
+    }, 180);
+  });
+  _ro.observe($('center'));
+}
+var _rt = null;
+
+window.addEventListener('hashchange', route);
+    window.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+      if (e.key === 'Escape') { closeSearch(); closeDx(); }
     });
-  }
 
-  function n3(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
-  function gradeLabel(g) {
-    g = Number(g);
-    if (!g) return '全学段';
-    if (g >= 1 && g <= 6) return ['一', '二', '三', '四', '五', '六'][g - 1] + '年级';
-    if (g >= 7 && g <= 9) return ['七', '八', '九'][g - 7] + '年级';
-    if (g === 10) return '高一';
-    if (g === 11) return '高二';
-    if (g === 12) return '高三';
-    return '高中';
-  }
-
-  function stageOf(t) {
-    if (t.stage) return t.stage;
-    var g = Number(t.grade);
-    if (!g) return '全学段';
-    if (g <= 6) return '小学';
-    if (g <= 9) return '初中';
-    return '高中';
-  }
-
-  function subjName(code) {
-    var s = S.sb[code];
-    return s ? s.name : code;
-  }
-
-  function tag(text, cls) {
-    return '<span class="tag' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>';
-  }
-
-  function fail(msg) {
-    app.innerHTML = '<div class="panel"><h1>加载失败</h1><p class="desc">' +
-      esc(msg) + '</p><p class="desc" style="font-size:13px;color:#6d7c91">' +
-      '如果是从本地直接双击打开 index.html，浏览器会禁止读取 JSON 分片。' +
-      '请用本地服务器预览：<code>python3 -m http.server 8000</code>，再访问 http://localhost:8000/</p></div>';
-  }
-
-  function scrollTop() { window.scrollTo(0, 0); }
-
-  /* ===================== 数据加载 ===================== */
-
-  function ensureTopics(code) {
-    if (S.tmap[code]) return Promise.resolve(S.tmap[code]);
-    return getJSON('topics/' + code + '.json').then(function (arr) {
-      var m = new Map();
-      arr.forEach(function (t) { m.set(t.id, t); });
-      S.tmap[code] = m;
-      return m;
+    $('btn-subject').addEventListener('click', function (e) {
+      e.stopPropagation();
+      $('dd-subject').classList.toggle('open');
     });
-  }
+    document.addEventListener('click', function () { $('dd-subject').classList.remove('open'); });
 
-  function ensureDeps(code) {
-    if (S.pre[code]) return Promise.resolve();
-    return getJSON('deps/' + code + '.json').then(function (arr) {
-      var pre = new Map(), suc = new Map();
-      arr.forEach(function (e) {
-        if (!pre.has(e.t)) pre.set(e.t, []);
-        pre.get(e.t).push(e);
-        if (!suc.has(e.p)) suc.set(e.p, []);
-        suc.get(e.p).push(e);
-      });
-      S.pre[code] = pre;
-      S.suc[code] = suc;
+    $('btn-search').addEventListener('click', openSearch);
+    $('search-close').addEventListener('click', closeSearch);
+    $('search-overlay').addEventListener('click', function (e) {
+      if (e.target === $('search-overlay')) closeSearch();
     });
-  }
+    $('global-search').addEventListener('input', function () { renderSearchResults(this.value); });
 
-  function ensureQs(code) {
-    if (S.qmap[code]) return Promise.resolve();
-    return getJSON('questions/' + code + '.json').then(function (arr) {
-      var m = new Map();
-      arr.forEach(function (q) {
-        if (!m.has(q.topicId)) m.set(q.topicId, []);
-        m.get(q.topicId).push(q);
-      });
-      S.qmap[code] = m;
+    $('dx-close').addEventListener('click', closeDx);
+    $('dx-overlay').addEventListener('click', function (e) {
+      if (e.target === $('dx-overlay')) closeDx();
     });
+
+    $('btn-back').addEventListener('click', function () {
+      var prev = S.hist.pop();
+      updateBackBtn();
+      if (prev) selectTopic(prev, false, true);
+    });
+    $('btn-toggle-catalog').addEventListener('click', function () {
+      var closed = $('app-body').classList.toggle('left-closed');
+      this.textContent = closed ? '展开目录' : '收起目录';
+      setTimeout(function () { fitView(); }, 80);
+    });
+    $('seg-up').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      S.upDepth = Number(b.dataset.up);
+      Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+      renderGraph();
+      renderDetail();
+    });
+    $('btn-zoom-in').addEventListener('click', function () { zoomBy(1.22); });
+    $('btn-zoom-out').addEventListener('click', function () { zoomBy(1 / 1.22); });
+    $('btn-fit').addEventListener('click', function () { fitView(); });
+
+    $('tree-search').addEventListener('input', function () {
+      S.q = this.value.trim();
+      renderTree();
+    });
+    $('tree').addEventListener('click', function (e) {
+      var item = e.target.closest('.topic-item');
+      if (item) { selectTopic(item.dataset.id, true); return; }
+      var vh = e.target.closest('.vol-head');
+      if (vh) { vh.parentNode.classList.toggle('collapsed'); return; }
+      var uh = e.target.closest('.unit-head');
+      if (uh) { uh.parentNode.classList.toggle('collapsed'); }
+    });
+    $('stage-tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      S.stage = b.dataset.stage;
+      Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+      renderTree();
+    });
+    $('grade-filter').addEventListener('change', function () { S.volume = this.value; renderTree(); });
+    $('domain-filter').addEventListener('change', function () { S.domain = this.value; renderTree(); });
+
+    bindGraph();
   }
 
-  function ensureStd() {
-    if (S.std) return Promise.resolve(S.std);
-    return getJSON('standards.json').then(function (o) { S.std = o; return o; });
-  }
-
-  function topicById(id) {
-    var s = S.byId.get(id);
-    if (!s) return null;
-    var m = S.tmap[s.subject];
-    return (m && m.get(id)) || s;
-  }
-
-  /* ===================== 路由 ===================== */
-
+  /* ------------------------------------------------------------------ *
+   *  路由
+   * ------------------------------------------------------------------ */
   function route() {
     var h = (location.hash || '').replace(/^#/, '');
-    if (!h || h === '/') return { v: 'home' };
-    var seg = h.split('/').filter(Boolean);
-    if (seg[0] === 's' && seg[1]) return { v: 'subject', code: seg[1] };
-    if (seg[0] === 't' && seg[1]) return { v: 'topic', id: seg[1] };
-    if (seg[0] === 'chain' && seg[1]) return { v: 'chain', id: seg[1] };
-    if (seg[0] === 'dx' && seg[1]) return { v: 'dx', id: seg[1] };
-    if (seg[0] === 'about') return { v: 'about' };
-    return { v: 'home' };
-  }
+    var parts = h.split('/').filter(Boolean);
+    var page = parts[0] || '';
 
-  function render() {
-    var r = route();
-    scrollTop();
-    app.onclick = null;
-    if (!S.ready) return;
-    if (r.v === 'home') return vHome();
-    if (r.v === 'subject') return vSubject(r.code);
-    if (r.v === 'topic') return vTopic(r.id);
-    if (r.v === 'chain') return vChain(r.id);
-    if (r.v === 'dx') return vDx(r.id);
-    if (r.v === 'about') return vAbout();
-  }
+    if (page === 'about') { renderAbout(); return; }
+    if (page === 'wrong') { renderWrong(); return; }
+    if (page === 't' && parts[1]) { resolveTopic(parts[1]); return; }
+    if (page === 's' && parts[1]) { location.replace('#/e/' + parts[1]); return; }
+    if (page === 'chain' && parts[1]) { resolveTopic(parts[1]); return; }
 
-  /* ===================== 视图：首页 ===================== */
-
-  function vHome() {
-    var st = S.meta.stats;
-    var cards = S.subjects.map(function (s) {
-      return '<a class="card' + (s.topics ? '' : ' empty') + '" href="#/s/' + s.code + '">' +
-        '<h3>' + esc(s.name) + '</h3>' +
-        '<p class="sub">' + esc(s.stages) + '</p>' +
-        '<div class="nums"><span><b>' + n3(s.topics) + '</b> 知识点</span>' +
-        '<span><b>' + n3(s.questions) + '</b> 题</span></div></a>';
-    }).join('');
-
-    app.innerHTML =
-      '<section class="hero">' +
-        '<h1>中小学知识图谱</h1>' +
-        '<p class="lede"><b>' + st.subjects + ' 个学科</b> · <b>' + n3(st.topics) + '</b> 个知识点 · ' +
-          '<b>' + n3(st.deps) + '</b> 条先修关系 · <b>' + n3(st.questions) + '</b> 道题<br>' +
-          '按国家课程标准逐条核对，人教版/统编版教材章节对应。</p>' +
-        '<div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" ' +
-          'placeholder="搜知识点，如 配方法 / 二次函数 / 牛顿第一定律" value="' + esc(S.query) + '"></div>' +
-        '<div class="sugs" id="sugs"></div>' +
-        '<div id="res" class="res"></div>' +
-        '<div class="cards" id="cards">' + cards + '</div>' +
-      '</section>' +
-      '<section class="how"><h2 class="sec">怎么用</h2><ol>' +
-        '<li><b>查一个点</b>：搜到知识点，看它属于哪一册哪一章、课标怎么要求。</li>' +
-        '<li><b>看先修链</b>：这个点之前要先会什么，一路回溯到小学。</li>' +
-        '<li><b>做前置诊断</b>：答几道基础题，答错就往下追一层，找出真正的缺口。</li>' +
-      '</ol></section>';
-
-    var input = document.getElementById('q');
-    var res = document.getElementById('res');
-    var cardsEl = document.getElementById('cards');
-    var sugs = document.getElementById('sugs');
-
-    var hot = ['配方法', '二次函数', '导数', '分数除法', '一元二次方程', '牛顿第一定律', '化学方程式', '现在完成时'];
-    sugs.innerHTML = hot.map(function (h) {
-      return '<button type="button" data-hot="' + esc(h) + '">' + esc(h) + '</button>';
-    }).join('');
-
-    function run() {
-      var q = input.value.trim();
-      S.query = q;
-      if (!q) {
-        res.innerHTML = '';
-        cardsEl.style.display = '';
-        return;
-      }
-      var hits = search(q);
-      cardsEl.style.display = hits.length ? 'none' : '';
-      res.innerHTML = hits.length
-        ? '<div class="res-meta">命中 ' + hits.length + ' 个知识点' + (hits.length >= 60 ? '（仅显示前 60 条，可再加关键词）' : '') + '</div>' +
-          '<div class="res-list">' + hits.map(function (t) {
-            return '<a class="res-item" href="#/t/' + t.id + '">' +
-              '<span class="nm">' + esc(t.name) + '</span>' +
-              '<span class="mt">' + esc(subjName(t.subject)) + ' · ' + esc(gradeLabel(t.grade)) + '</span></a>';
-          }).join('') + '</div>'
-        : '<div class="res-meta">没找到「' + esc(q) + '」。试试更短的关键词，或换个说法。</div>';
-    }
-
-    var timer = null;
-    input.addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(run, 120);
-    });
-    sugs.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-hot]');
-      if (!b) return;
-      input.value = b.getAttribute('data-hot');
-      run();
-    });
-    if (S.query) run();
-  }
-
-  function search(q) {
-    var key = q.toLowerCase().replace(/\s+/g, '');
-    var out = [];
-    for (var i = 0; i < S.index.length; i++) {
-      var t = S.index[i];
-      var n = t.name.toLowerCase();
-      var s = 0;
-      if (n === key) s = 100;
-      else if (n.indexOf(key) === 0) s = 82;
-      else if (n.indexOf(key) > 0) s = 62;
-      else if (String(t.chapter).toLowerCase().indexOf(key) >= 0) s = 26;
-      if (s) out.push([s, t]);
-    }
-    out.sort(function (a, b) {
-      return b[0] - a[0] || a[1].name.length - b[1].name.length || (a[1].id < b[1].id ? -1 : 1);
-    });
-    return out.slice(0, 60).map(function (x) { return x[1]; });
-  }
-
-  /* ===================== 视图：学科 ===================== */
-
-  function vSubject(code) {
-    var sub = S.sb[code];
-    if (!sub) { location.hash = '#/'; return; }
-    app.innerHTML = '<div class="loading">加载 ' + esc(sub.name) + ' …</div>';
-    ensureTopics(code).then(function () {
-      var list = Array.from(S.tmap[code].values());
-      var stage = S.stage[code] || '全部';
-      var stages = ['全部'].concat(['小学', '初中', '高中'].filter(function (s) {
-        return list.some(function (t) { return stageOf(t) === s; });
-      }));
-
-      var seg = '<div class="seg">' + stages.map(function (s) {
-        return '<button data-stage="' + s + '" class="' + (s === stage ? 'on' : '') + '">' + s + '</button>';
-      }).join('') + '</div>';
-
-      var shown = list.filter(function (t) { return stage === '全部' || stageOf(t) === stage; });
-
-      // 按「年级 → 册次(章)」归组：年级按数值升序，章按数据里的首次出现顺序（即教材顺序），
-      // 不用 localeCompare —— 否则「第一章/第二章」会被按拼音排反。
-      var gmap = new Map();
-      shown.forEach(function (t) {
-        var g = Number(t.grade) || 0;
-        var gv = gmap.get(g);
-        if (!gv) {
-          gv = { grade: g, stage: stageOf(t), count: 0, cmap: new Map(), corder: [] };
-          gmap.set(g, gv);
-        }
-        gv.count++;
-        var c = t.chapter || '';
-        var cv = gv.cmap.get(c);
-        if (!cv) { cv = { name: c, topics: [] }; gv.cmap.set(c, cv); gv.corder.push(cv); }
-        cv.topics.push(t);
-      });
-
-      var groups = Array.from(gmap.values()).sort(function (a, b) { return a.grade - b.grade; });
-
-      var out = groups.map(function (g) {
-        var chaps = g.corder.map(function (c) {
-          return '<div class="chap"><div class="chap-h">' + esc(c.name) + '</div><div class="chips">' +
-            c.topics.map(function (t) {
-              return '<a class="chip" href="#/t/' + t.id + '">' + esc(t.name) + '</a>';
-            }).join('') + '</div></div>';
-        }).join('');
-        return '<div class="grade"><h3>' + gradeLabel(g.grade) +
-          '<span>' + esc(g.stage) + ' · ' + g.count + ' 个点</span></h3>' + chaps + '</div>';
-      }).join('');
-
-      app.innerHTML =
-        '<div class="crumb"><a href="#/">首页</a><i>/</i>' + esc(sub.name) + '</div>' +
-        '<h2 class="sec" style="margin-top:4px">' + esc(sub.name) +
-          '<small>' + n3(sub.topics) + ' 个知识点 · ' + n3(sub.deps) + ' 条先修边 · ' + n3(sub.questions) + ' 道题</small></h2>' +
-        '<p class="desc" style="font-size:13px;color:#6d7c91;margin-bottom:0">' + esc(sub.stages) + '</p>' +
-        seg +
-        '<div id="body">' + (shown.length ? out : '<p class="empty-note">该学段暂无知识点。</p>') + '</div>';
-
-      app.querySelector('.seg').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-stage]');
-        if (!b) return;
-        S.stage[code] = b.getAttribute('data-stage');
-        vSubject(code);
-      });
-    }).catch(function (e) { fail(e.message); });
-  }
-
-  /* ===================== 视图：知识点 ===================== */
-
-  function vTopic(id) {
-    var slim = S.byId.get(id);
-    if (!slim) { app.innerHTML = '<div class="panel"><h1>没找到这个知识点</h1><p class="desc">id：' + esc(id) + '</p></div>'; return; }
-    var code = slim.subject;
-    app.innerHTML = '<div class="loading">加载中…</div>';
-    Promise.all([ensureTopics(code), ensureDeps(code)]).then(function () {
-      var t = S.tmap[code].get(id);
-      if (!t) { fail('知识点 ' + id + ' 不在该学科数据里'); return; }
-      var pre = (S.pre[code].get(id) || []).slice();
-      var suc = (S.suc[code].get(id) || []).slice();
-      pre.sort(function (a, b) { return (a.s === 'hard' ? 0 : 1) - (b.s === 'hard' ? 0 : 1); });
-      suc.sort(function (a, b) { return (a.s === 'hard' ? 0 : 1) - (b.s === 'hard' ? 0 : 1); });
-
-      function linkItem(e, otherId) {
-        var o = S.byId.get(otherId);
-        if (!o) return '';
-        return '<a class="linkitem" href="#/t/' + otherId + '">' +
-          tag(e.s === 'hard' ? '必需' : '建议', e.s === 'hard' ? 'hard' : '') +
-          '<span class="nm">' + esc(o.name) + '</span>' +
-          '<span class="why">' + esc(e.r || '') + '</span></a>';
-      }
-
-      var crit = (t.mastery_criteria || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('');
-      var stds = (t.standards || []).map(function (s) { return s.id; });
-
-      app.innerHTML =
-        '<div class="crumb"><a href="#/">首页</a><i>/</i><a href="#/s/' + code + '">' + esc(subjName(code)) + '</a>' +
-          '<i>/</i>' + esc(gradeLabel(t.grade)) + '</div>' +
-
-        '<div class="panel">' +
-          '<h1>' + esc(t.name) + '</h1>' +
-          '<div class="badges">' +
-            tag(subjName(code)) + tag(stageOf(t)) + tag(gradeLabel(t.grade) + (t.semester && t.semester !== '全' ? t.semester : '')) +
-            (t.domain ? tag(t.domain) : '') +
-            (TYPES[t.type] ? tag(TYPES[t.type]) : '') +
-            (t.external ? tag('外部关联') : '') +
-          '</div>' +
-          '<p class="desc" style="font-size:13px;color:#6d7c91">' + esc(t.chapter || '') + '</p>' +
-          (t.description ? '<p class="desc" style="margin-top:12px">' + esc(t.description) + '</p>' : '') +
-
-          '<div class="kv">' +
-            (crit ? '<h4>掌握标准</h4><ul>' + crit + '</ul>' : '') +
-            (t.diagnostic_question && t.diagnostic_question.question ?
-              '<h4>诊断提问</h4><p class="desc" style="font-size:14px">' + esc(t.diagnostic_question.question) +
-              ' <span style="color:#6d7c91">（参考答：' + esc(t.diagnostic_question.answer) + '）</span></p>' : '') +
-            (stds.length ? '<h4>课标条目</h4><p class="desc" style="font-size:13px">' +
-              stds.map(function (x) { return tag(x); }).join(' ') +
-              ' <button class="btn btn-ghost" style="padding:2px 8px;font-size:12px" data-std="' + esc(stds[0]) + '">看条文</button>' +
-              '</p><div id="stdbox"></div>' : '') +
-          '</div>' +
-
-          '<div class="btnrow">' +
-            '<a class="btn btn-p" href="#/dx/' + id + '">做前置诊断</a>' +
-            '<a class="btn" href="#/chain/' + id + '">看先修链</a>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="panel">' +
-          '<h4 style="margin-top:0">要先会（' + pre.length + '）</h4>' +
-          (pre.length ? '<div class="linklist">' + pre.map(function (e) { return linkItem(e, e.p); }).join('') + '</div>'
-            : '<p class="empty-note">没有登记的先修点，它是这条链的起点。</p>') +
-          '<h4>学完能接上（' + suc.length + '）</h4>' +
-          (suc.length ? '<div class="linklist">' + suc.map(function (e) { return linkItem(e, e.t); }).join('') + '</div>'
-            : '<p class="empty-note">暂无登记的后继点。</p>') +
-        '</div>';
-
-      var btn = app.querySelector('[data-std]');
-      if (btn) btn.addEventListener('click', function () {
-        var box = document.getElementById('stdbox');
-        if (box.dataset.on === '1') { box.innerHTML = ''; box.dataset.on = '0'; return; }
-        ensureStd().then(function (std) {
-          var ids = (t.standards || []).map(function (s) { return s.id; });
-          box.innerHTML = ids.map(function (k) {
-            var it = std[k];
-            if (!it) return '<div class="explain"><span class="k">' + esc(k) + '（未收录条文）</span></div>';
-            return '<div class="explain"><span class="k">' + esc(k) + ' · ' + esc(it.domain || '') +
-              (it.verbatim ? '' : ' · 转述') + (it.ref ? ' · ' + esc(it.ref) : '') + '</span>' +
-              esc(it.text) + '</div>';
-          }).join('');
-          box.dataset.on = '1';
+    if (page === 'e' && parts[1]) {
+      var code = parts[1];
+      var tid = parts[2] || null;
+      clearPage();
+      if (S.subject !== code) {
+        loadSubject(code).then(function () {
+          buildFilters();
+          renderTree();
+          selectTopic(tid || defaultTopicId(), false, true);
         });
-      });
-    }).catch(function (e) { fail(e.message); });
-  }
-
-  /* ===================== 视图：先修链 ===================== */
-
-  function vChain(id) {
-    var slim = S.byId.get(id);
-    if (!slim) { app.innerHTML = '<div class="panel"><h1>没找到这个知识点</h1></div>'; return; }
-    var code = slim.subject;
-    app.innerHTML = '<div class="loading">加载中…</div>';
-    Promise.all([ensureTopics(code), ensureDeps(code)]).then(function () {
-      var depthMemo = new Map(), guard = new Set();
-
-      function depth(tid) {
-        if (depthMemo.has(tid)) return depthMemo.get(tid);
-        if (guard.has(tid)) return 0;
-        guard.add(tid);
-        var ps = (S.pre[code].get(tid) || []).filter(function (e) { return e.s === 'hard'; });
-        var d = 0;
-        ps.forEach(function (e) { d = Math.max(d, depth(e.p) + 1); });
-        guard.delete(tid);
-        depthMemo.set(tid, d);
-        return d;
-      }
-
-      // 主干：每层取「往上最深」的 hard 先修
-      var spine = [], cur = id, seen = {};
-      while (cur && !seen[cur]) {
-        seen[cur] = 1;
-        spine.push(cur);
-        var ps = (S.pre[code].get(cur) || []).filter(function (e) { return e.s === 'hard'; });
-        if (!ps.length) break;
-        ps.sort(function (a, b) { return depth(b.p) - depth(a.p); });
-        cur = ps[0].p;
-      }
-      spine.reverse(); // 从最基础到目标
-
-      var nodes = spine.map(function (tid, i) {
-        var t = S.tmap[code].get(tid) || S.byId.get(tid);
-        var isTarget = tid === id;
-        var why = '';
-        if (i > 0) {
-          var from = spine[i - 1];
-          var edges = (S.suc[code].get(from) || []).filter(function (e) { return e.t === tid; });
-          if (edges.length) why = edges[0].r;
-        }
-        var divider = '';
-        if (i === 0 || stageOf(S.byId.get(spine[i - 1]) || {}) !== stageOf(t)) {
-          divider = '<div class="chain-div"><span>' + esc(stageOf(t)) + '</span></div>';
-        }
-        var side = '';
-        if (i > 0) {
-          var others = (S.pre[code].get(tid) || []).filter(function (e) {
-            return e.s === 'hard' && spine.indexOf(e.p) < 0;
-          });
-          if (others.length) {
-            side = '<div class="node side"><div class="box"><div class="nm" style="font-size:13px;color:#6d7c91">并列前置</div>' +
-              others.map(function (e) {
-                var o = S.byId.get(e.p);
-                return o ? '<div style="margin-top:6px"><a class="chip" href="#/t/' + e.p + '">' + esc(o.name) + '</a></div>' : '';
-              }).join('') + '</div></div>';
-          }
-        }
-        return divider + side + '<div class="node' + (isTarget ? ' target' : '') + '">' +
-          '<div class="box"><div class="nm">' + esc(t.name) + '</div>' +
-          '<div class="meta">' + esc(gradeLabel(t.grade)) + ' · ' + esc(t.chapter || '') + '</div>' +
-          (why ? '<p class="why">' + esc(why) + '</p>' : '') + '</div></div>';
-      }).join('');
-
-      app.innerHTML =
-        '<div class="crumb"><a href="#/">首页</a><i>/</i><a href="#/t/' + id + '">' + esc(slim.name) + '</a><i>/</i>先修链</div>' +
-        '<h2 class="sec" style="margin-top:4px">学它之前，要先走完这 ' + spine.length + ' 步</h2>' +
-        '<p class="desc" style="font-size:13px;color:#6d7c91">只走「必需（hard）」关系的主干，从最基础的点一路排到目标。</p>' +
-        '<div class="chain">' + nodes + '</div>' +
-        '<div class="btnrow"><a class="btn btn-p" href="#/dx/' + id + '">直接做诊断</a>' +
-          '<a class="btn" href="#/t/' + id + '">回到知识点</a></div>';
-    }).catch(function (e) { fail(e.message); });
-  }
-
-  /* ===================== 视图：诊断 ===================== */
-
-  var D = null;
-
-  function dxSortedPre(code, id) {
-    var ps = (S.pre[code].get(id) || []).slice();
-    ps.sort(function (a, b) { return (a.s === 'hard' ? 0 : 1) - (b.s === 'hard' ? 0 : 1); });
-    return ps;
-  }
-
-  function dxPick(code, id) {
-    var all = (S.qmap[code].get(id) || []).slice();
-    if (!all.length) return [];
-    var auto = all.filter(function (q) { return q.type === 'choice' || q.type === 'numeric'; });
-    var pool = auto.length ? auto : all;
-    pool.sort(function (a, b) {
-      return (a.difficulty === 'basic' ? 0 : 1) - (b.difficulty === 'basic' ? 0 : 1);
-    });
-    // 前两题：优先 basic
-    return pool.slice(0, 2);
-  }
-
-  function vDx(id) {
-    var slim = S.byId.get(id);
-    if (!slim) { app.innerHTML = '<div class="panel"><h1>没找到这个知识点</h1></div>'; return; }
-    var code = slim.subject;
-    app.innerHTML = '<div class="loading">准备题目…</div>';
-    Promise.all([ensureTopics(code), ensureDeps(code), ensureQs(code)]).then(function () {
-      D = {
-        target: id, code: code, path: [], cur: id, qs: [], qi: 0,
-        phase: 'intro', last: null, gap: null, pickKey: null
-      };
-      renderDx();
-    }).catch(function (e) { fail(e.message); });
-  }
-
-  function renderDx() {
-    var code = D.code;
-    var target = topicById(D.target) || S.byId.get(D.target);
-    var head = '<div class="crumb"><a href="#/">首页</a><i>/</i><a href="#/t/' + D.target + '">' +
-      esc(target.name) + '</a><i>/</i>前置诊断</div>';
-
-    if (D.phase === 'intro') {
-      app.innerHTML = head +
-        '<div class="result"><h2>诊断：' + esc(target.name) + '</h2>' +
-        '<p>规则：先问目标点自己的基础题。答对，说明这一层你会；<b>答错就沿先修关系往下追一层</b>，继续问，直到某一层答对，或者追到最基础的起点。</p>' +
-        '<p>这样找出来的缺口，往往不是你以为的那个点。</p>' +
-        '<div class="btnrow"><button class="btn btn-p" data-act="start">开始（约 1–4 题）</button>' +
-        '<a class="btn" href="#/chain/' + D.target + '">先看看先修链</a></div></div>';
-      bindDx();
-      return;
-    }
-
-    if (D.phase === 'q' || D.phase === 'feedback') {
-      var q = D.qs[D.qi];
-      var meta = '<div class="qmeta">' + tag(subjName(code)) + tag(gradeLabel((S.byId.get(D.cur) || {}).grade)) +
-        '<span>第 ' + (D.qi + 1) + ' / ' + D.qs.length + ' 题</span>' +
-        '<span style="margin-left:auto">' + esc((S.byId.get(D.cur) || {}).name || '') + '</span></div>';
-
-      var body = '';
-      if (q.type === 'choice' && q.choices) {
-        body = '<div class="opts">' + q.choices.map(function (c) {
-          var cls = '';
-          if (D.phase === 'feedback') {
-            if (norm(q.answer) === norm(c.key)) cls = ' ok';
-            else if (D.last && norm(D.last.user) === norm(c.key)) cls = ' bad';
-          }
-          return '<button class="opt' + cls + '" data-act="pick" data-key="' + esc(c.key) + '"' +
-            (D.phase === 'feedback' ? ' disabled' : '') + '><b>' + esc(c.key) + '</b><span>' + esc(c.text) + '</span></button>';
-        }).join('') + '</div>';
       } else {
-        var val = D.last ? esc(D.last.user) : '';
-        body = '<div class="ansrow"><input id="dxi" class="inp" autocomplete="off" ' +
-          (D.phase === 'feedback' ? 'disabled ' : '') + 'placeholder="' + (q.type === 'numeric' ? '填数字，多个答案用逗号隔开' : '填答案') +
-          '" value="' + val + '"><button class="btn btn-p" data-act="submit"' +
-          (D.phase === 'feedback' ? ' disabled' : '') + '>提交</button></div>';
-      }
-
-      var fb = '';
-      if (D.phase === 'feedback' && D.last) {
-        fb = '<div class="verdict ' + (D.last.ok ? 'ok' : 'bad') + '">' +
-          (D.last.ok ? '✓ 答对了' : '✗ 这题不对') + '</div>' +
-          (D.last.ok ? '' : '<div class="explain"><span class="k">正确答案</span>' + esc(q.answer) +
-            (q.explanation ? '<span class="k" style="margin-top:8px">解析</span>' + esc(q.explanation) : '') + '</div>') +
-          (D.last.ok && q.explanation ? '<div class="explain"><span class="k">解析</span>' + esc(q.explanation) + '</div>' : '') +
-          (D.last.manual ? '<p class="desc" style="font-size:12.5px;color:#6d7c91">系统判不准的题，由你自己判定：</p>' +
-            '<div class="btnrow" style="margin-top:8px"><button class="btn" data-act="over-ok">我答对了</button>' +
-            '<button class="btn" data-act="over-bad">我答错了</button></div>' : '') +
-          '<div class="btnrow"><button class="btn btn-p" data-act="next">继续</button></div>';
-      }
-
-      var step = '<div class="prow"><span class="ic">·</span><span class="nm">' +
-        '<a href="#/t/' + D.cur + '">' + esc((S.byId.get(D.cur) || {}).name || D.cur) + '</a></span>' +
-        '<span class="gd">' + esc(gradeLabel((S.byId.get(D.cur) || {}).grade)) + '</span></div>';
-
-      app.innerHTML = head +
-        '<div class="dx-head"><span class="tag">正在检查</span><span class="desc" style="font-size:13px;color:#6d7c91">' +
-          (D.path.length ? '沿先修回溯 ' + D.path.length + ' 层' : '目标点本身') + '</span></div>' +
-        '<div class="qcard">' + meta + '<p class="qtext">' + esc(q.prompt) + '</p>' + body + '</div>' +
-        fb +
-        '<div style="margin-top:16px">' + step + '</div>';
-      bindDx();
-      var inp = document.getElementById('dxi');
-      if (inp && D.phase === 'q') {
-        inp.focus();
-        inp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') { e.preventDefault(); submitNum(); }
-        });
+        buildFilters();
+        renderTree();
+        selectTopic(tid || defaultTopicId(), false, true);
       }
       return;
     }
-
-    // phase === result
-    renderDxResult(head, target);
+    renderHome();
   }
 
-  function renderDxResult(head, target) {
-    var path = D.path;
-    var passIdx = -1;
-    for (var i = 0; i < path.length; i++) if (path[i].status === 'pass') { passIdx = i; break; }
-
-    var gapId = null, headline = '', body = '';
-    if (passIdx === 0) {
-      headline = '这一层你是会的';
-      body = '「' + esc(target.name) + '」的基础题都答对了。可以直接开始练它；如果仍觉得吃力，说明卡在更细的运算或题型上，可以挑先修链里的点单独诊断。';
-    } else if (passIdx > 0) {
-      gapId = path[passIdx - 1].id;
-      var gp = S.byId.get(gapId) || {};
-      headline = '缺口在「' + esc(gp.name || gapId) + '」';
-      body = '你答对了它的先修「' + esc((S.byId.get(path[passIdx].id) || {}).name) + '」，但「' + esc(gp.name || gapId) +
-        '」这一层没答对。问题不在更基础的地方，就在这一个点上。';
-    } else {
-      var lastNode = path[path.length - 1];
-      gapId = lastNode ? lastNode.id : D.target;
-      var lp = S.byId.get(gapId) || {};
-      headline = '一路追到了起点：' + esc(lp.name || gapId);
-      body = '从目标到这里每一层都没答对，说明基础缺口在「' + esc(lp.name || gapId) + '」，建议从这里补起，再把下游的点逐个过一遍。';
+  function resolveTopic(id) {
+    if (S.byId[id] && S.subject) {
+      location.replace('#/e/' + S.subject + '/' + id);
+      return;
     }
+    getJSON('search.json').then(function (rows) {
+      var hit = null;
+      for (var i = 0; i < rows.length; i++) { if (rows[i][0] === id) { hit = rows[i]; break; } }
+      if (hit) location.replace('#/e/' + hit[2] + '/' + id);
+      else { location.replace('#/'); toast('没找到这个知识点'); }
+    });
+  }
 
-    var rows = path.map(function (p) {
-      var o = S.byId.get(p.id) || {};
-      var ic = p.status === 'pass' ? '✓' : (p.status === 'fail' ? '✗' : '–');
-      return '<div class="prow ' + p.status + '"><span class="ic">' + ic + '</span>' +
-        '<span class="nm"><a href="#/t/' + p.id + '">' + esc(o.name || p.id) + '</a></span>' +
-        '<span class="gd">' + esc(gradeLabel(o.grade)) + '</span></div>';
+  function defaultTopicId() {
+    return S.nodes.length ? S.nodes[0][0] : null;
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  加载学科
+   * ------------------------------------------------------------------ */
+  function loadSubject(code) {
+    var meta = null;
+    (S.app.subjects || []).forEach(function (s) { if (s.code === code) meta = s; });
+    if (!meta) return Promise.reject(new Error('未知学科'));
+
+    $('right-body').innerHTML = '<p class="detail-empty">加载中…</p>';
+    $('tree').innerHTML = '<div class="empty-hint">加载目录…</div>';
+    return Promise.all([
+      getJSON('nodes/' + code + '.json'),
+      getJSON('deps/' + code + '.json'),
+      getJSON('text/' + code + '.json')
+    ]).then(function (res) {
+      S.subject = code;
+      S.subjectMeta = meta;
+      S.sel = null;
+      S.q = '';
+      $('tree-search').value = '';
+      S.nodes = res[0];
+      S.text = res[2];
+      S.byId = {};
+      S.order = {};
+      S.up = {};
+      S.down = {};
+      S.nodes.forEach(function (n, i) {
+        S.byId[n[0]] = { id: n[0], name: n[1], stage: n[2], grade: n[3], semester: n[4], chapter: n[5], domain: n[6], type: n[7] };
+        S.order[n[0]] = i;
+      });
+      res[1].forEach(function (e) {
+        var t = e[0], p = e[1], isSoft = e[2] === 'soft', r = e[3];
+        if (!S.byId[t] || !S.byId[p]) return;
+        (S.up[t] = S.up[t] || []).push({ p: p, soft: isSoft, reason: r });
+        (S.down[p] = S.down[p] || []).push({ t: t, soft: isSoft, reason: r });
+      });
+      updateSubjectUI();
+    }).catch(function (e) {
+      $('right-body').innerHTML = '<p class="detail-empty">这个学科的数据没加载出来（' + esc(e.message) + '）。<br>刷新页面，或稍后再试。</p>';
+    });
+  }
+
+  function updateSubjectUI() {
+    document.title = '知识图谱 · ' + (S.subjectMeta ? S.subjectMeta.name : '中小学');
+    Array.prototype.forEach.call($('menu-subject').children, function (b) {
+      if (b.dataset && b.dataset.code) b.classList.toggle('active', b.dataset.code === S.subject);
+    });
+  }
+
+  function renderSubjectMenu() {
+    var menu = $('menu-subject');
+    menu.innerHTML = S.app.subjects.filter(function (s) { return s.topics > 0; }).map(function (s) {
+      return '<button data-code="' + s.code + '">' + esc(s.name) +
+        '<span style="color:#9aa1ae;font-size:11px"> · ' + fmt(s.topics) + '</span></button>';
+    }).join('') + '<div class="sep"></div><button data-code="__home">全部学科概览</button>';
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-code]');
+      if (!b) return;
+      $('dd-subject').classList.remove('open');
+      if (b.dataset.code === '__home') location.hash = '#/';
+      else location.hash = '#/e/' + b.dataset.code;
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  左栏筛选与目录
+   * ------------------------------------------------------------------ */
+  function buildFilters() {
+    var stages = {};
+    var volumes = [];
+    var domains = [];
+    S.nodes.forEach(function (n) {
+      stages[n[2]] = 1;
+      var v = volumeOf(n[5]);
+      if (volumes.indexOf(v) < 0) volumes.push(v);
+      if (n[6] && domains.indexOf(n[6]) < 0) domains.push(n[6]);
+    });
+    var present = ['小学', '初中', '高中'].filter(function (s) { return stages[s]; });
+    if (stages['全']) present.push('全');
+
+    $('stage-tabs').innerHTML = ['全部'].concat(present).map(function (s) {
+      return '<button data-stage="' + s + '"' + (s === S.stage ? ' class="on"' : '') + '>' + s + '</button>';
     }).join('');
 
-    app.innerHTML = head +
-      '<div class="result"><h2>' + headline + '</h2>' +
-      '<p>' + body + '</p>' +
-      (gapId ? '<p style="margin-top:12px"><a class="btn btn-p" href="#/t/' + gapId + '">去看「' +
-        esc((S.byId.get(gapId) || {}).name || gapId) + '」</a></p>' : '') +
-      '<h4 style="font-size:12.5px;color:#6d7c91;margin:22px 0 8px">诊断路径</h4>' +
-      '<div class="path">' + rows + '</div>' +
-      '<div class="btnrow"><a class="btn" href="#/chain/' + D.target + '">看完整先修链</a>' +
-      '<button class="btn" data-act="restart">重新诊断</button></div>' +
-      '<p class="desc" style="font-size:12px;color:#6d7c91;margin-top:16px">题库由 AI 生成并经一轮独立审校，未经一线教师复核，结果只作线索，不作为测评结论。</p>' +
-      '</div>';
-    bindDx();
+    $('grade-filter').innerHTML = '<option value="">全部年级</option>' + volumes.map(function (v) {
+      return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    }).join('');
+    $('grade-filter').value = S.volume;
+
+    $('domain-filter').innerHTML = '<option value="">全部领域</option>' + domains.map(function (d) {
+      return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
+    }).join('');
+    $('domain-filter').value = S.domain;
   }
 
-  function bindDx() {
-    var handlers = {
-      start: function () { dxGo(D.target); },
-      pick: function (el) { answerChoice(el.getAttribute('data-key')); },
-      submit: function () { submitNum(); },
-      next: function () { advance(); },
-      'over-ok': function () { override(true); },
-      'over-bad': function () { override(false); },
-      restart: function () { vDx(D.target); }
-    };
-    app.onclick = function (e) {
-      var el = e.target.closest('[data-act]');
-      if (!el || el.disabled) return;
-      var fn = handlers[el.getAttribute('data-act')];
-      if (fn) { e.preventDefault(); fn(el); }
-    };
-  }
-
-  function dxGo(id) {
-    var guard = 0;
-    while (guard++ < 60) {
-      var qs = dxPick(D.code, id);
-      if (qs.length) {
-        D.cur = id; D.qs = qs; D.qi = 0; D.last = null; D.phase = 'q';
-        renderDx();
-        return;
+  function filteredNodes() {
+    var q = S.q.toLowerCase();
+    return S.nodes.filter(function (n) {
+      if (S.stage !== '全部' && n[2] !== S.stage) return false;
+      if (S.volume && volumeOf(n[5]) !== S.volume) return false;
+      if (S.domain && n[6] !== S.domain) return false;
+      if (q) {
+        var hay = (n[1] + ' ' + n[5] + ' ' + n[0] + ' ' + (n[6] || '')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
       }
-      D.path.push({ id: id, status: 'none' });
-      var ps = dxSortedPre(D.code, id);
-      if (!ps.length) { D.gap = id; D.phase = 'result'; renderDx(); return; }
-      id = ps[0].p;
-    }
-    D.gap = id; D.phase = 'result'; renderDx();
+      return true;
+    });
   }
 
-  function answerChoice(key) {
-    var q = D.qs[D.qi];
-    var ok = norm(q.answer) === norm(key);
-    D.last = { ok: ok, user: key, manual: false };
-    D.phase = 'feedback';
-    renderDx();
-  }
+  function renderTree() {
+    if (!S.subject) return;
+    var list = filteredNodes();
+    $('count-line').textContent = '显示 ' + list.length + ' / ' + S.nodes.length;
 
-  function submitNum() {
-    var inp = document.getElementById('dxi');
-    if (!inp) return;
-    var q = D.qs[D.qi];
-    var user = inp.value.trim();
-    if (!user) { inp.focus(); return; }
-    var manual = (q.type !== 'choice' && q.type !== 'numeric');
-    var ok = manual ? false : judge(q, user);
-    D.last = { ok: ok, user: user, manual: manual };
-    D.phase = 'feedback';
-    renderDx();
-  }
-
-  function override(ok) {
-    if (!D.last) return;
-    D.last.ok = ok;
-    renderDx();
-  }
-
-  function advance() {
-    var ok = D.last && D.last.ok;
-    if (!ok) {
-      // 本层没答对：记为缺口，往下追一层
-      D.path.push({ id: D.cur, status: 'fail' });
-      var ps = dxSortedPre(D.code, D.cur);
-      if (!ps.length) { D.gap = D.cur; D.phase = 'result'; renderDx(); return; }
-      dxGo(ps[0].p);
+    if (!list.length) {
+      $('tree').innerHTML = '<div class="empty-hint">没有符合条件的知识点。清空搜索词，或把学段/年级切回「全部」。</div>';
       return;
     }
-    if (D.qi + 1 < D.qs.length) { D.qi++; D.last = null; D.phase = 'q'; renderDx(); return; }
-    D.path.push({ id: D.cur, status: 'pass' });
-    D.phase = 'result';
-    renderDx();
+
+    var volOrder = [];
+    var vols = {};
+    list.forEach(function (n) {
+      var v = volumeOf(n[5]);
+      var u = unitOf(n[5]);
+      if (!vols[v]) { vols[v] = { name: v, units: {}, unitOrder: [], count: 0 }; volOrder.push(v); }
+      var vol = vols[v];
+      if (!vol.units[u]) { vol.units[u] = { name: u, items: [] }; vol.unitOrder.push(u); }
+      vol.units[u].items.push(n);
+      vol.count++;
+    });
+
+    // 搜索时全部展开，方便直接看到命中项
+    var searching = !!S.q;
+
+    var html = volOrder.map(function (vname) {
+      var vol = vols[vname];
+      var volClosed = (!searching && S.collapsedVol[vname]) ? ' collapsed' : '';
+      var units = vol.unitOrder.map(function (uname) {
+        var u = vol.units[uname];
+        var key = vname + '|' + uname;
+        var hasSel = S.sel && u.items.some(function (n) { return n[0] === S.sel.id; });
+        var closed = (!searching && !hasSel) ? ' collapsed' : '';
+        var items = u.items.map(function (n) {
+          var sel = S.sel && S.sel.id === n[0] ? ' sel' : '';
+          return '<button class="topic-item' + sel + '" data-id="' + n[0] + '">' + esc(n[1]) +
+            (n[6] ? '<span class="sub">' + esc(n[6]) + '</span>' : '') + '</button>';
+        }).join('');
+        return '<div class="unit' + closed + '" data-unit="' + esc(key) + '">' +
+          '<button class="unit-head"><span class="tri">▾</span><span class="t">' + esc(uname) + '</span></button>' +
+          '<div class="unit-body">' + items + '</div></div>';
+      }).join('');
+      return '<div class="vol' + volClosed + '" data-vol="' + esc(vname) + '">' +
+        '<button class="vol-head"><span class="tri">▾</span><span class="t">' + esc(vname) + '</span>' +
+        '<span class="n">' + vol.count + '</span></button>' +
+        '<div class="vol-body">' + units + '</div></div>';
+    }).join('');
+
+    $('tree').innerHTML = html;
+    scrollTreeToSel();
   }
 
-  /* ---------- 判题 ---------- */
-
-  function norm(s) {
-    return String(s == null ? '' : s)
-      .replace(/[\uff10-\uff19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); })
-      .replace(/[，、]/g, ',')
-      .replace(/[．。]/g, '.')
-      .replace(/[（]/g, '(').replace(/[）]/g, ')')
-      .replace(/\s+/g, '')
-      .toLowerCase();
+  function scrollTreeToSel() {
+    var el = $('tree').querySelector('.topic-item.sel');
+    if (!el) return;
+    var box = $('tree');
+    var top = el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2;
+    box.scrollTop = Math.max(0, top);
   }
 
-  function judge(q, user) {
-    if (q.type === 'choice') return norm(q.answer) === norm(user);
-    if (q.type === 'numeric') return numEqual(q.answer, user);
-    return norm(q.answer) === norm(user);
-  }
-
-  function numEqual(a, b) {
-    var A = norm(a).split(','), B = norm(b).split(',');
-    if (!B.length || (B.length === 1 && !B[0])) return false;
-    if (A.length !== B.length) return false;
-    for (var i = 0; i < A.length; i++) {
-      var x = parseFloat(A[i]), y = parseFloat(B[i]);
-      if (!isNaN(x) && !isNaN(y)) { if (Math.abs(x - y) > 1e-6) return false; }
-      else if (A[i] !== B[i]) return false;
+  /* ------------------------------------------------------------------ *
+   *  选中
+   * ------------------------------------------------------------------ */
+  function selectTopic(id, pushHist, noHistPush) {
+    if (!id || !S.byId[id]) {
+      S.sel = null;
+      renderGraph();
+      renderDetail();
+      return;
     }
-    return true;
+    if (S.sel && S.sel.id === id) {
+      renderDetail();
+      return;
+    }
+    if (pushHist && S.sel) {
+      S.hist.push(S.sel.id);
+      if (S.hist.length > 40) S.hist.shift();
+      updateBackBtn();
+    }
+    S.sel = S.byId[id];
+    if (S.collapsedVol) {
+      var v = volumeOf(S.sel.chapter);
+      delete S.collapsedVol[v];
+    }
+    var wantHash = '#/e/' + S.subject + '/' + id;
+    if (location.hash !== wantHash) {
+      if (pushHist) history.replaceState(null, '', wantHash);
+      else history.replaceState(null, '', wantHash);
+    }
+    renderTree();
+    renderGraph();
+    renderDetail();
   }
 
-  /* ===================== 视图：关于 ===================== */
-
-  function vAbout() {
-    var up = (S.meta && S.meta.upstream) || {};
-    var st = (S.meta && S.meta.stats) || {};
-    app.innerHTML =
-      '<div class="doc">' +
-      '<h1>出处与授权</h1>' +
-      '<p>本站是一个静态查询工具，知识点、先修关系、题库与课标条文全部来自开源项目 ' +
-        '<a href="' + esc(up.repo || 'https://github.com/xiaoyang111222/cn-math-taxonomy') + '" target="_blank" rel="noopener">cn-math-taxonomy</a>' +
-        '（作者：' + esc(up.author || '肖杨') + '），以 ' +
-        '<a href="' + esc(up.license_url || 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans') + '" target="_blank" rel="noopener">' +
-        esc(up.license || 'CC BY-NC 4.0') + '</a> 授权。</p>' +
-
-      '<h2>本站做了什么改动</h2>' +
-      '<ul>' +
-        '<li>把上游的单体 JSON 按学科拆成分片，便于按需加载；</li>' +
-        '<li>裁剪了前端用不到的字段，保留知识内容的原始文字；</li>' +
-        '<li>界面、路由、诊断流程为独立重写，不复用上游站点（math.pansgo.com）的任何页面代码。</li>' +
-      '</ul>' +
-      '<p class="okbox">按 CC BY-NC 4.0 要求：保留作者署名、注明来源链接、标注本站做过修改，且<strong>不得用于商业用途</strong>' +
-        '（付费课程、付费 App、机构收费服务、售卖题库等）。如需商业使用，须向原作者单独取得授权。</p>' +
-
-      '<h2>数据规模</h2>' +
-      '<ul><li>知识点 ' + n3(st.topics || 0) + ' 个，先修关系 ' + n3(st.deps || 0) + ' 条（其中必需 ' + n3(st.deps_hard || 0) + ' 条）</li>' +
-        '<li>题目 ' + n3(st.questions || 0) + ' 道，课标条目 ' + n3(st.standards || 0) + ' 条</li>' +
-        '<li>覆盖 ' + (st.subjects || 0) + ' 个学科，与义务教育/普通高中课程标准对应</li></ul>' +
-
-      '<h2>内容质量提醒</h2>' +
-      '<p class="warn">上游作者已明确说明：先修关系的必需/建议强度、诊断题难度均未经一线教师审核；题库由 AI 撰写后另有一轮独立审校，' +
-        '但没有教师复核；高中题没有做盲解。本站的诊断结果只能当线索，不能代替正式测评或教师判断。</p>' +
-
-      '<h2>本站信息</h2>' +
-      '<p>数据版本：' + esc((S.meta && S.meta.generated) || '—') + ' 生成；上游提交 ' + esc(up.commit || '—') +
-        '（' + esc(up.commit_date || '') + '）。</p>' +
-
-      '<h2>联系原作者获取商业授权</h2>' +
-      '<p>X 私信 <a href="https://x.com/hassanyehiaa" target="_blank" rel="noopener">@hassanyehiaa</a> · ' +
-        '邮箱 <a href="mailto:499749204@qq.com">499749204@qq.com</a> · ' +
-        '或在上游仓库提交 Issue 说明用途。</p>' +
-      '</div>';
+  function updateBackBtn() {
+    $('btn-back').disabled = !S.hist.length;
   }
 
-  /* ===================== 启动 ===================== */
+  /* ------------------------------------------------------------------ *
+   *  关系图
+   * ------------------------------------------------------------------ */
+  var MAX_UP_NODES = 40;
 
-  function boot() {
-    Promise.all([getJSON('meta.json'), getJSON('subjects.json'), getJSON('index.json')])
-      .then(function (rs) {
-        S.meta = rs[0];
-        S.subjects = rs[1];
-        rs[1].forEach(function (s) { S.sb[s.code] = s; });
-        S.index = rs[2];
-        S.index.forEach(function (t) { S.byId.set(t.id, t); });
-        S.ready = true;
-        render();
-      })
-      .catch(function (e) { fail(e.message); });
+  function buildSubgraph(sel) {
+    var limit = S.upDepth === 0 ? 999 : S.upDepth;
+    var set = {};
+    var truncated = false;
+    set[sel.id] = { id: sel.id, level: 0 };
+
+    var frontier = [sel.id];
+    for (var d = 1; d <= limit && frontier.length; d++) {
+      var next = [];
+      for (var i = 0; i < frontier.length; i++) {
+        var ups = S.up[frontier[i]] || [];
+        for (var j = 0; j < ups.length; j++) {
+          var pid = ups[j].p;
+          if (set[pid] || !S.byId[pid]) continue;
+          if (Object.keys(set).length >= MAX_UP_NODES) { truncated = true; break; }
+          set[pid] = { id: pid, level: -d };
+          next.push(pid);
+        }
+      }
+      frontier = next;
+    }
+
+    (S.down[sel.id] || []).forEach(function (e) {
+      if (!set[e.t] && S.byId[e.t]) set[e.t] = { id: e.t, level: 1 };
+    });
+
+    var edges = [];
+    Object.keys(set).forEach(function (id) {
+      (S.up[id] || []).forEach(function (e) {
+        if (set[e.p]) edges.push({ from: e.p, to: id, soft: e.soft });
+      });
+    });
+    return { nodes: Object.keys(set).map(function (k) { return set[k]; }), edges: edges, truncated: truncated };
   }
 
-  window.addEventListener('hashchange', render);
-  document.addEventListener('DOMContentLoaded', boot);
-  if (document.readyState !== 'loading') boot();
+  function charW(ch) { return /[\x00-\xff]/.test(ch) ? FONT * 0.56 : FONT; }
+
+  function wrapName(name, maxW) {
+    var lines = [];
+    var cur = '';
+    var w = 0;
+    for (var i = 0; i < name.length; i++) {
+      var cw = charW(name[i]);
+      if (w + cw > maxW && cur) { lines.push(cur); cur = ''; w = 0; }
+      cur += name[i];
+      w += cw;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > 2) {
+      lines = lines.slice(0, 2);
+      lines[1] = lines[1].slice(0, Math.max(1, lines[1].length - 1)) + '…';
+    }
+    return lines;
+  }
+
+  function layoutGraph(g) {
+    var nodes = g.nodes;
+    var map = {};
+    nodes.forEach(function (n) {
+      var t = S.byId[n.id];
+      n.stage = t.stage || '全';
+      n.name = t.name;
+      n.lines = wrapName(t.name, NODE_W - 34);
+      n.w = NODE_W;
+      n.h = n.lines.length === 1 ? 52 : 26 + n.lines.length * (FONT + 7);
+      map[n.id] = n;
+    });
+
+    var levels = {};
+    nodes.forEach(function (n) { (levels[n.level] = levels[n.level] || []).push(n); });
+    var levelKeys = Object.keys(levels).map(Number).sort(function (a, b) { return a - b; });
+
+    levelKeys.forEach(function (lv) {
+      levels[lv].sort(function (a, b) { return S.order[a.id] - S.order[b.id]; });
+      levels[lv].forEach(function (n, i) { n._idx = i; });
+    });
+
+    for (var pass = 0; pass < 3; pass++) {
+      levelKeys.forEach(function (lv) {
+        levels[lv].forEach(function (n) {
+          var acc = 0, cnt = 0;
+          g.edges.forEach(function (e) {
+            var other = null;
+            if (e.to === n.id) other = map[e.from];
+            else if (e.from === n.id) other = map[e.to];
+            if (other && other.level !== n.level && other._idx != null) { acc += other._idx; cnt++; }
+          });
+          n._bc = cnt ? acc / cnt : n._idx;
+        });
+        levels[lv].sort(function (a, b) { return (a._bc - b._bc) || (S.order[a.id] - S.order[b.id]); });
+        levels[lv].forEach(function (n, i) { n._idx = i; });
+      });
+    }
+
+    var rowH = {};
+    levelKeys.forEach(function (lv) {
+      rowH[lv] = levels[lv].reduce(function (m, n) { return Math.max(m, n.h); }, 0);
+    });
+
+    var yOf = { 0: 0 };
+    var acc = 0;
+    levelKeys.filter(function (lv) { return lv < 0; }).sort(function (a, b) { return b - a; }).forEach(function (lv) {
+      acc -= ((rowH[lv] || 52) / 2 + 30 + (rowH[lv + 1] != null ? rowH[lv + 1] : rowH[0]) / 2);
+      yOf[lv] = acc;
+    });
+    acc = 0;
+    levelKeys.filter(function (lv) { return lv > 0; }).sort(function (a, b) { return a - b; }).forEach(function (lv) {
+      acc += ((rowH[lv - 1] != null ? rowH[lv - 1] : rowH[0]) / 2 + 30 + (rowH[lv] || 52) / 2);
+      yOf[lv] = acc;
+    });
+
+    var GAP = 44;
+    levelKeys.forEach(function (lv) {
+      var row = levels[lv];
+      var totalW = row.reduce(function (s, n) { return s + n.w; }, 0) + GAP * (row.length - 1);
+      var x = -totalW / 2;
+      row.forEach(function (n) {
+        n.x = x + n.w / 2;
+        n.y = yOf[lv] || 0;
+        x += n.w + GAP;
+      });
+    });
+    return g;
+  }
+
+  function renderGraph() {
+    var svg = $('gsvg');
+    var empty = $('graph-empty');
+    if (!S.sel) {
+      svg.innerHTML = '';
+      empty.style.display = 'grid';
+      empty.innerHTML = '<div><strong>从左边目录选一个知识点</strong><br>中间只画它附近的先修关系，不铺开整张图。</div>';
+      $('graph-status').textContent = '';
+      return;
+    }
+    empty.style.display = 'none';
+
+    // 窄屏用更窄的节点，避免图挤成一团
+    var cw = ($('center') || {}).clientWidth || 1200;
+    NODE_W = cw < 520 ? 210 : cw < 760 ? 246 : 296;
+    FONT = cw < 520 ? 14 : cw < 760 ? 15.5 : 17;
+
+    var g = layoutGraph(buildSubgraph(S.sel));
+    lastGraph = g;
+
+    var map = {};
+    g.nodes.forEach(function (n) { map[n.id] = n; });
+
+    var parts = [];
+    parts.push('<defs>' +
+      '<marker id="arw" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0 0L10 5L0 10z" fill="#b6bfd0"></path></marker>' +
+      '<marker id="arws" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+      '<path d="M0 0L10 5L0 10z" fill="#c3cad8"></path></marker>' +
+      '</defs>');
+    parts.push('<g id="vp">');
+
+    g.edges.forEach(function (e) {
+      var a = map[e.from], b = map[e.to];
+      if (!a || !b) return;
+      var y1 = a.y + a.h / 2;
+      var y2 = b.y - b.h / 2;
+      var mid = (y1 + y2) / 2;
+      var d = 'M' + a.x + ',' + y1 + ' C' + a.x + ',' + mid + ' ' + b.x + ',' + mid + ' ' + b.x + ',' + (y2 - 3);
+      parts.push('<path class="gedge' + (e.soft ? ' soft' : '') + '" d="' + d + '" marker-end="url(#' +
+        (e.soft ? 'arws' : 'arw') + ')"></path>');
+    });
+
+    g.nodes.forEach(function (n) {
+      var cur = n.id === S.sel.id ? ' cur' : '';
+      parts.push('<g class="gnode' + cur + '" data-id="' + n.id + '" data-stage="' + esc(n.stage) + '">' +
+        '<rect x="' + (n.x - n.w / 2).toFixed(1) + '" y="' + (n.y - n.h / 2).toFixed(1) +
+        '" width="' + n.w + '" height="' + n.h + '" rx="10" ry="10"></rect>' +
+        '<text x="' + n.x.toFixed(1) + '" text-anchor="middle">' +
+        n.lines.map(function (ln, i) {
+          var dy = (i - (n.lines.length - 1) / 2) * (FONT + 7) + 5;
+          return '<tspan x="' + n.x.toFixed(1) + '" y="' + (n.y + dy).toFixed(1) + '">' + esc(ln) + '</tspan>';
+        }).join('') +
+        '</text><title>' + esc(n.name) + '</title></g>');
+    });
+
+    parts.push('</g>');
+    svg.innerHTML = parts.join('');
+
+    var ups = g.nodes.filter(function (n) { return n.level < 0; }).length;
+    var downs = g.nodes.filter(function (n) { return n.level > 0; }).length;
+    var upTxt = S.upDepth === 0 ? '全部' : S.upDepth + ' 层';
+    $('graph-status').textContent = '局部图 ' + g.nodes.length + ' 个知识点、' + g.edges.length +
+      ' 条先修。向上 ' + upTxt + '（' + ups + ' 个），向下 1 层（' + downs + ' 个）。' +
+      (g.truncated ? '上游太多，图上只画最近的 ' + MAX_UP_NODES + ' 个，再往上的请在目录里点。' : '') +
+      '滚轮缩放、拖动平移。';
+
+    fitView();
+    bindNodeClick();
+  }
+
+  function bindNodeClick() {
+    Array.prototype.forEach.call($('gsvg').querySelectorAll('.gnode'), function (el) {
+      el.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (dragMoved) return;
+        if (el.dataset.id) selectTopic(el.dataset.id, true);
+      });
+    });
+  }
+
+  function fitView() {
+    if (!lastGraph || !lastGraph.nodes.length) return;
+    var svg = $('gsvg');
+    var W = svg.clientWidth || svg.parentNode.clientWidth || 800;
+    var H = svg.clientHeight || svg.parentNode.clientHeight || 600;
+    if (!W || !H) return;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    lastGraph.nodes.forEach(function (n) {
+      minX = Math.min(minX, n.x - n.w / 2);
+      maxX = Math.max(maxX, n.x + n.w / 2);
+      minY = Math.min(minY, n.y - n.h / 2);
+      maxY = Math.max(maxY, n.y + n.h / 2);
+    });
+    var pad = 44;
+    var k = Math.min((W - pad * 2) / Math.max(1, maxX - minX), (H - pad * 2) / Math.max(1, maxY - minY), 1.1);
+    // 窄屏不再硬压缩到看不清，保持可读比例、让用户拖动查看
+    var minK = (($('center') || {}).clientWidth || 1200) < 520 ? 0.56 : 0.46;
+    k = Math.max(minK, Math.min(1.35, k));
+    view.k = k;
+    view.tx = W / 2 - ((minX + maxX) / 2) * k;
+    view.ty = H / 2 - ((minY + maxY) / 2) * k;
+    applyView();
+  }
+
+  function applyView() {
+    var vp = $('gsvg').querySelector('#vp');
+    if (vp) vp.setAttribute('transform', 'translate(' + view.tx.toFixed(1) + ',' + view.ty.toFixed(1) + ') scale(' + view.k.toFixed(3) + ')');
+  }
+
+  function zoomBy(f, cx, cy) {
+    var svg = $('gsvg');
+    var W = svg.clientWidth, H = svg.clientHeight;
+    cx = (cx == null) ? W / 2 : cx;
+    cy = (cy == null) ? H / 2 : cy;
+    var k2 = Math.min(2.6, Math.max(0.2, view.k * f));
+    var real = k2 / view.k;
+    view.tx = cx - (cx - view.tx) * real;
+    view.ty = cy - (cy - view.ty) * real;
+    view.k = k2;
+    applyView();
+  }
+
+  function bindGraph() {
+    var svg = $('gsvg');
+    var dragging = false;
+    var sx = 0, sy = 0, startTx = 0, startTy = 0;
+
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = svg.getBoundingClientRect();
+      zoomBy(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      dragMoved = false;
+      sx = e.clientX; sy = e.clientY;
+      startTx = view.tx; startTy = view.ty;
+      svg.classList.add('dragging');
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { }
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 4) dragMoved = true;
+      view.tx = startTx + dx;
+      view.ty = startTy + dy;
+      applyView();
+    });
+    svg.addEventListener('pointerup', function (e) {
+      dragging = false;
+      svg.classList.remove('dragging');
+      try { svg.releasePointerCapture(e.pointerId); } catch (err) { }
+      setTimeout(function () { dragMoved = false; }, 40);
+    });
+    svg.addEventListener('pointercancel', function () {
+      dragging = false;
+      svg.classList.remove('dragging');
+    });
+
+    var rt = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { if ($('gsvg').clientWidth) fitView(); }, 200);
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  右栏详情
+   * ------------------------------------------------------------------ */
+  function renderDetail() {
+    var body = $('right-body');
+    if (!S.sel) {
+      body.innerHTML = '<p class="detail-empty">还没有选知识点。<br>左边目录里点一个，或者用顶栏搜索。</p>';
+      return;
+    }
+    var t = S.sel;
+    var txt = (S.text || {})[t.id] || ['', [], {}, []];
+    var desc = txt[0] || '';
+    var mastery = txt[1] || [];
+    var diag = txt[2] || {};
+    var stdIds = txt[3] || [];
+    var vol = volumeOf(t.chapter);
+    var unit = unitOf(t.chapter);
+    var ups = S.up[t.id] || [];
+    var upsHard = ups.filter(function (e) { return !e.soft; });
+
+    var html = [];
+    html.push('<h2 class="detail-title">' + esc(t.name) + '</h2>');
+    html.push('<div class="badges">' +
+      '<span class="chip ' + stageClass(t.stage) + '">' + esc(t.stage) + '</span>' +
+      '<span class="chip code">' + esc(t.id) + '</span>' +
+      (t.domain ? '<span class="chip">' + esc(t.domain) + '</span>' : '') +
+      '</div>');
+
+    html.push('<div class="btn-row">' +
+      '<button class="btn-primary" id="btn-diagnose">诊断这个知识点</button>' +
+      '<button class="btn-ghost" id="btn-chain" style="width:auto;padding:0 12px">先修链</button>' +
+      '</div>');
+
+    html.push('<div class="meta-grid">' +
+      '<div class="meta-card"><div class="k">年级册次</div><div class="v">' + esc(vol) + '</div></div>' +
+      '<div class="meta-card"><div class="k">领域</div><div class="v">' + esc(t.domain || '—') + '</div></div>' +
+      '<div class="meta-card"><div class="k">类型</div><div class="v">' + esc(TYPE_LABEL[t.type] || t.type || '—') + '</div></div>' +
+      '<div class="meta-card wide"><div class="k">章节</div><div class="v">' + esc(unit || '—') + '</div></div>' +
+      '</div>');
+
+    if (desc) html.push('<p class="desc">' + esc(desc) + '</p>');
+
+    html.push('<div class="acc" data-acc="mastery">' +
+      '<button class="acc-head"><span class="tri">▸</span>掌握标准<span class="n">' + mastery.length + ' 条</span></button>' +
+      '<div class="acc-body">' +
+      (mastery.length ? '<ul>' + mastery.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
+        : '<span style="color:#9aa1ae">这个知识点没写掌握标准。</span>') +
+      '</div></div>');
+
+    html.push('<div class="acc" data-acc="std">' +
+      '<button class="acc-head"><span class="tri">▸</span>课标条目<span class="n">' + stdIds.length + ' 条</span></button>' +
+      '<div class="acc-body" id="std-body">' +
+      (stdIds.length ? '<ul>' + stdIds.map(function (id) {
+        return '<li><code style="font-size:11px">' + esc(id) + '</code> <button class="mini-btn" data-std="' + esc(id) + '">看条文</button></li>';
+      }).join('') + '</ul>' : '<span style="color:#9aa1ae">这个知识点没挂课标条目。</span>') +
+      '</div></div>');
+
+    html.push('<div class="acc" data-acc="q">' +
+      '<button class="acc-head"><span class="tri">▸</span>样题<span class="n" id="q-count">按需加载</span></button>' +
+      '<div class="acc-body" id="q-body"><span style="color:#9aa1ae">展开后加载本学科题库…</span></div></div>');
+
+    html.push('<p class="pre-summary">先修：直接 ' + ups.length + ' 个' +
+      (upsHard.length ? '（硬 ' + upsHard.length + ' 个）' : '') +
+      '，全部上游 ' + countUpstream(t.id) + ' 个。图上按「向上 ' +
+      (S.upDepth === 0 ? '全部' : S.upDepth + ' 层') + '」显示。</p>');
+
+    if (ups.length) {
+      html.push('<ul class="pre-link-list">' + ups.map(function (e) {
+        var p = S.byId[e.p];
+        return '<li><button data-goto="' + e.p + '">' + esc(p ? p.name : e.p) + '</button>' +
+          '<span style="color:#9aa1ae;font-size:11px"> · ' + (e.soft ? '软先修' : '硬先修') + '</span></li>';
+      }).join('') + '</ul>');
+    } else {
+      html.push('<p class="pre-summary">这是起点，没有登记更早的先修。</p>');
+    }
+
+    if (diag && diag.question) {
+      html.push('<p class="pre-summary" style="margin-top:12px">诊断提问：' + esc(diag.question) +
+        (diag.answer ? '<br><span style="color:#9aa1ae">参考答：' + esc(diag.answer) + '</span>' : '') + '</p>');
+    }
+
+    body.innerHTML = html.join('');
+    body.scrollTop = 0;
+
+    body.querySelectorAll('.acc-head').forEach(function (h) {
+      h.addEventListener('click', function () {
+        var acc = h.parentNode;
+        var open = acc.classList.toggle('open');
+        if (open && acc.dataset.acc === 'q') loadSamples();
+      });
+    });
+    body.querySelectorAll('[data-std]').forEach(function (b) {
+      b.addEventListener('click', function () { showStandard(b.dataset.std, b); });
+    });
+    body.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function () { selectTopic(b.dataset.goto, true); });
+    });
+    var db = $('btn-diagnose');
+    if (db) db.addEventListener('click', function () { openDiagnosis(t); });
+    var cb = $('btn-chain');
+    if (cb) cb.addEventListener('click', function () { showChainPanel(t); });
+  }
+
+  function countUpstream(id) {
+    var seen = {};
+    var stack = [id];
+    while (stack.length) {
+      var cur = stack.pop();
+      (S.up[cur] || []).forEach(function (e) {
+        if (!seen[e.p]) { seen[e.p] = 1; stack.push(e.p); }
+      });
+    }
+    return Object.keys(seen).length;
+  }
+
+  function showStandard(id, btn) {
+    var existing = btn.parentNode.querySelector('[data-std-text="' + id + '"]');
+    if (existing) { existing.remove(); btn.textContent = '看条文'; return; }
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '加载中';
+    var ensure = S.standards ? Promise.resolve(S.standards)
+      : getJSON('standards.json').then(function (d) { S.standards = d; return d; });
+    ensure.then(function (std) {
+      var item = std[id];
+      var div = document.createElement('div');
+      div.setAttribute('data-std-text', id);
+      div.style.cssText = 'margin:6px 0 2px;padding:8px 10px;background:#f7f8fb;border-radius:7px;line-height:1.7;font-size:12px;';
+      div.textContent = item ? (item.text || '（条目没有正文）') : '（课标库里没有这条的正文）';
+      btn.parentNode.appendChild(div);
+      btn.disabled = false;
+      btn.textContent = '收起';
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = old;
+      toast('课标条文加载失败，稍后再试');
+    });
+  }
+
+  function loadSamples() {
+    var box = $('q-body');
+    if (!box || box.dataset.loaded === '1' || box.dataset.loading === '1') return;
+    box.dataset.loading = '1';
+    var ensure = S.questions ? Promise.resolve(S.questions)
+      : getJSON('questions/' + S.subject + '.json').then(function (d) { S.questions = d; return d; });
+    ensure.then(function (all) {
+      var mine = all.filter(function (q) { return q.topicId === S.sel.id; });
+      var order = { basic: 0, standard: 1, advanced: 2 };
+      mine.sort(function (a, b) { return (order[a.difficulty] == null ? 3 : order[a.difficulty]) - (order[b.difficulty] == null ? 3 : order[b.difficulty]); });
+      mine = mine.slice(0, 3);
+      box.dataset.loaded = '1';
+      delete box.dataset.loading;
+      var cnt = $('q-count');
+      if (cnt) cnt.textContent = mine.length + ' 道';
+      if (!mine.length) {
+        box.innerHTML = '<span style="color:#9aa1ae">这个知识点暂时没有配题。</span>';
+        return;
+      }
+      box.innerHTML = mine.map(function (q, i) {
+        var opts = (q.choices || []).map(function (c) {
+          return '<li class="opt"><span class="key">' + esc(c.key || '') + '</span>' + esc(c.text || '') + '</li>';
+        }).join('');
+        return '<div class="q-item" data-q="' + i + '">' +
+          '<div class="prompt">' + esc(q.prompt) + '</div>' +
+          (opts ? '<ul class="opts">' + opts + '</ul>' : '') +
+          '<div class="q-actions"><button class="mini-btn" data-reveal="' + i + '">显示答案</button>' +
+          '<span style="font-size:11px;color:#9aa1ae;align-self:center">' + esc(q.difficulty || '') + '</span></div>' +
+          '<div class="ans">答案：' + esc(q.answer) + (q.explanation ? '<br>解析：' + esc(q.explanation) : '') + '</div>' +
+          '</div>';
+      }).join('');
+      box.querySelectorAll('[data-reveal]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var item = b.closest('.q-item');
+          var on = item.classList.toggle('revealed');
+          b.textContent = on ? '收起答案' : '显示答案';
+        });
+      });
+    }).catch(function () {
+      delete box.dataset.loading;
+      box.innerHTML = '<span style="color:#9aa1ae">题库没加载出来，<button class="mini-btn" id="q-retry">重试</button></span>';
+      var r = $('q-retry');
+      if (r) r.addEventListener('click', function () { box.dataset.loaded = ''; loadSamples(); });
+    });
+  }
+
+  function showChainPanel(t) {
+    var chain = [];
+    var cur = t.id;
+    var guard = 0;
+    while (cur && guard++ < 60) {
+      chain.unshift(S.byId[cur]);
+      var su = (S.up[cur] || []).slice().sort(function (a, b) {
+        if (a.soft !== b.soft) return a.soft ? 1 : -1;
+        return (S.order[a.p] || 0) - (S.order[b.p] || 0);
+      });
+      cur = su.length ? su[0].p : null;
+    }
+    var html = '<p class="dx-rule">沿「硬先修优先」的主干回溯，从最基础的一步排到这里，共 <b>' + chain.length + '</b> 步。</p>';
+    html += '<ol class="dx-path" style="margin-top:0">' + chain.map(function (n, i) {
+      var style = n.id === t.id ? ' style="color:#c2410c;font-weight:600"' : '';
+      return '<li' + style + '><span class="m">' + (i + 1) + '</span><span class="nm">' + esc(n.name) +
+        '<span style="color:#9aa1ae"> · ' + esc(volumeOf(n.chapter)) + '</span></span></li>';
+    }).join('') + '</ol>';
+    html += '<div class="dx-actions"><button class="mini-btn" id="chain-close">关闭</button></div>';
+    $('dx-title').textContent = '先修链 · ' + t.name;
+    $('dx-body').innerHTML = html;
+    $('dx-overlay').classList.add('show');
+    $('chain-close').addEventListener('click', closeDx);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  前置诊断
+   * ------------------------------------------------------------------ */
+  var DX = null;
+
+  function openDiagnosis(t) {
+    DX = { target: t, cur: t.id, path: [], asked: 0 };
+    $('dx-title').textContent = '诊断 · ' + t.name;
+    $('dx-overlay').classList.add('show');
+    $('dx-body').innerHTML = '<p class="dx-rule">正在加载题库…</p>';
+    var ensure = S.questions ? Promise.resolve(S.questions)
+      : getJSON('questions/' + S.subject + '.json').then(function (d) { S.questions = d; return d; });
+    ensure.then(function () {
+      DX.qmap = {};
+      S.questions.forEach(function (q) {
+        if (q.topicId) (DX.qmap[q.topicId] = DX.qmap[q.topicId] || []).push(q);
+      });
+      renderDxIntro();
+    }).catch(function () {
+      $('dx-body').innerHTML = '<p class="dx-rule">题库加载失败，换个时间再试。</p>';
+    });
+  }
+
+  function closeDx() {
+    $('dx-overlay').classList.remove('show');
+    DX = null;
+  }
+
+  function dxPickQuestion(topicId) {
+    var qs = (DX.qmap[topicId] || []).filter(function (q) {
+      return q.type === 'choice' || q.type === 'numeric';
+    });
+    if (!qs.length) return null;
+    var order = { basic: 0, standard: 1, advanced: 2 };
+    qs.sort(function (a, b) { return (order[a.difficulty] == null ? 3 : order[a.difficulty]) - (order[b.difficulty] == null ? 3 : order[b.difficulty]); });
+    var used = DX.path.map(function (p) { return p.qid; });
+    for (var i = 0; i < qs.length; i++) if (used.indexOf(qs[i].id) < 0) return qs[i];
+    return null;
+  }
+
+  function renderDxIntro() {
+    var t = DX.target;
+    var ups = (S.up[t.id] || []).length;
+    $('dx-body').innerHTML = '<p class="dx-rule">规则：先问目标点自己的基础题。答对，说明这一层你会；' +
+      '<b>答错就沿先修关系往下追一层</b>，继续问，直到某一层答对，或者追到最基础的起点。</p>' +
+      (ups ? '<p class="dx-rule">这个知识点有 ' + ups + ' 个直接先修，最多往下追 6 层。</p>' : '') +
+      '<div class="dx-actions"><button class="mini-btn" id="dx-start" style="background:#2b2f38;color:#fff;border-color:#2b2f38;padding:8px 16px">开始（约 1–4 题）</button></div>';
+    $('dx-start').addEventListener('click', dxStep);
+  }
+
+  function dxStep() {
+    var q = dxPickQuestion(DX.cur);
+    if (!q) { dxConclude('noq'); return; }
+    DX.current = q;
+    DX.asked++;
+    var t = S.byId[DX.cur];
+    var depth = DX.path.length;
+    var html = '<div class="dx-step">第 ' + DX.asked + ' 题 · ' +
+      (depth === 0 ? '正在检查目标点本身' : '正在检查上游第 ' + depth + ' 层') +
+      ' · ' + esc(t.stage) + '</div>' +
+      '<div class="dx-q">' + esc(q.prompt) + '</div>';
+
+    if (q.type === 'choice') {
+      html += '<div class="dx-opts">' + (q.choices || []).map(function (c) {
+        return '<button class="dx-opt" data-key="' + esc(c.key) + '"><b style="margin-right:5px">' + esc(c.key) + '</b>' + esc(c.text) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="dx-input-row"><input id="dx-input" placeholder="填数字，多个答案用逗号隔开" autocomplete="off">' +
+        '<button class="mini-btn" id="dx-submit">提交</button></div>';
+    }
+
+    html += '<div class="dx-path">' + DX.path.map(function (p) {
+      return '<li class="' + (p.ok ? 'ok' : 'bad') + '"><span class="m">' + (p.ok ? '✓' : '✗') + '</span>' +
+        '<span class="nm">' + esc(p.name) + '</span></li>';
+    }).join('') + '</div>';
+
+    html += '<div class="dx-actions"><button class="mini-btn" id="dx-quit">结束诊断</button>' +
+      '<button class="mini-btn" id="dx-skip">这题跳过</button></div>';
+
+    $('dx-body').innerHTML = html;
+
+    if (q.type === 'choice') {
+      $('dx-body').querySelectorAll('.dx-opt').forEach(function (b) {
+        b.addEventListener('click', function () { dxJudge(b.dataset.key, b); });
+      });
+    } else {
+      var input = $('dx-input');
+      input.focus();
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') dxJudge(input.value); });
+      $('dx-submit').addEventListener('click', function () { dxJudge(input.value); });
+    }
+    $('dx-quit').addEventListener('click', function () { dxConclude('quit'); });
+    $('dx-skip').addEventListener('click', function () { dxEscalate(true); });
+  }
+
+  function normNum(s) {
+    return String(s == null ? '' : s)
+      .replace(/[，、;；]/g, ',')
+      .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); })
+      .replace(/\s+/g, '');
+  }
+
+  function dxJudge(answer, btn) {
+    var q = DX.current;
+    var right = String(q.answer == null ? '' : q.answer);
+    var ok = false;
+
+    if (q.type === 'choice') {
+      ok = normNum(answer).toUpperCase() === normNum(right).toUpperCase();
+      if (btn) {
+        btn.classList.add(ok ? 'ok' : 'bad');
+        $('dx-body').querySelectorAll('.dx-opt').forEach(function (b) {
+          if (!ok && normNum(b.dataset.key).toUpperCase() === normNum(right).toUpperCase()) b.classList.add('ok');
+          b.disabled = true;
+        });
+      }
+    } else {
+      var mine = normNum(answer).split(',').filter(function (x) { return x !== ''; });
+      var want = normNum(right).split(',').filter(function (x) { return x !== ''; });
+      if (mine.length === want.length && mine.length > 0) {
+        ok = want.every(function (w, i) {
+          var a = parseFloat(mine[i]), b = parseFloat(w);
+          if (isNaN(a) || isNaN(b)) return normNum(mine[i]) === normNum(w);
+          return Math.abs(a - b) < 1e-6;
+        });
+      }
+    }
+
+    var t = S.byId[DX.cur];
+    DX.path.push({ id: DX.cur, name: t.name, ok: ok, qid: q.id });
+    if (!ok) recordWrong(q, t, answer);
+
+    var body = $('dx-body');
+    var fb = document.createElement('div');
+    fb.className = 'dx-feedback ' + (ok ? 'ok' : 'bad');
+    fb.innerHTML = (ok ? '答对了：这一层你会。' : '答错了。正确答案：' + esc(right)) +
+      (q.explanation ? '<span class="why">' + esc(q.explanation) + '</span>' : '');
+    body.insertBefore(fb, body.firstChild);
+
+    // 答完后等用户看完解析再走，别一秒就翻页
+    var oldActions = body.querySelector('.dx-actions');
+    if (oldActions) oldActions.remove();
+    var nextWrap = document.createElement('div');
+    nextWrap.className = 'dx-actions';
+    var nextBtn = document.createElement('button');
+    nextBtn.className = 'mini-btn';
+    nextBtn.style.cssText = 'background:#2b2f38;color:#fff;border-color:#2b2f38;padding:7px 14px';
+    nextBtn.textContent = ok ? '看结论' : '继续往下追一层';
+    nextBtn.addEventListener('click', function () {
+      if (!DX) return;
+      if (ok) dxConclude('ok');
+      else dxEscalate();
+    });
+    nextWrap.appendChild(nextBtn);
+    body.appendChild(nextWrap);
+  }
+
+  function dxEscalate(skip) {
+    if (!DX) return;
+    var t = S.byId[DX.cur];
+    var ups = (S.up[t.id] || []).slice().sort(function (a, b) {
+      if (a.soft !== b.soft) return a.soft ? 1 : -1;
+      return (S.order[a.p] || 0) - (S.order[b.p] || 0);
+    });
+    var next = null;
+    for (var i = 0; i < ups.length; i++) {
+      if (dxPickQuestion(ups[i].p)) { next = ups[i].p; break; }
+    }
+    if (DX.path.length >= 6 && next) { dxConclude('deep'); return; }
+    if (!next) { dxConclude('bottom'); return; }
+    DX.cur = next;
+    dxStep();
+  }
+
+  function dxConclude(kind) {
+    var path = DX.path;
+    var lastBad = null, lastOk = null;
+    path.forEach(function (p) { if (p.ok) lastOk = p; });
+    for (var i = path.length - 1; i >= 0; i--) { if (!path[i].ok) { lastBad = path[i]; break; } }
+
+    var html = '<p class="dx-rule">诊断结束，一路问到的结果：</p>';
+    html += '<ol class="dx-path" style="margin-top:0">' + path.map(function (p) {
+      return '<li class="' + (p.ok ? 'ok' : 'bad') + '"><span class="m">' + (p.ok ? '✓' : '✗') + '</span>' +
+        '<span class="nm">' + esc(p.name) + '</span></li>';
+    }).join('') + '</ol>';
+
+    var concl;
+    if (!path.length) {
+      concl = '还没答题就结束了。';
+    } else if (kind === 'ok') {
+      concl = path.length === 1
+        ? '<strong>' + esc(path[0].name) + '</strong> 这一层你会。如果平时还是卡在这一类题，问题多半不在先修链上，看看审题和计算。'
+        : '缺口在 <strong>' + esc(lastBad.name) + '</strong>：它下面那一层你能做对，上面这一层没做对，问题就卡在这一步。';
+    } else if (kind === 'bottom' || kind === 'deep') {
+      concl = lastOk
+        ? '一路往下追都答错了，最近一处能答对的是 <strong>' + esc(lastOk.name) + '</strong>，缺口在它后面这一层。'
+        : '从目标点追到最基础的起点都没答对，先把 <strong>' + esc(path[path.length - 1].name) + '</strong> 这一层补起来。';
+    } else if (kind === 'noq') {
+      concl = '这条链上有知识点没配可判分的题，诊断只能到这里。可以点开详情看样题。';
+    } else {
+      concl = '诊断提前结束，答过的题都记进错题本了。';
+    }
+
+    html += '<div class="dx-conclusion">' + concl + '</div>';
+    html += '<div class="dx-actions">' +
+      '<button class="mini-btn" id="dx-again">再诊断一次</button>' +
+      (lastBad ? '<button class="mini-btn" id="dx-goto">跳到「' + esc(lastBad.name) + '」</button>' : '') +
+      '<button class="mini-btn" id="dx-done">关闭</button></div>';
+
+    $('dx-body').innerHTML = html;
+    $('dx-again').addEventListener('click', function () { openDiagnosis(DX.target); });
+    $('dx-done').addEventListener('click', closeDx);
+    var go = $('dx-goto');
+    if (go && lastBad) {
+      go.addEventListener('click', function () {
+        var target = lastBad.id;
+        closeDx();
+        selectTopic(target, true);
+      });
+    }
+    renderWrongBadge();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  错题本
+   * ------------------------------------------------------------------ */
+  var WRONG_KEY = 'kg_wrong_v1';
+
+  function readWrong() {
+    try { return JSON.parse(localStorage.getItem(WRONG_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function writeWrong(list) {
+    try { localStorage.setItem(WRONG_KEY, JSON.stringify(list.slice(0, 300))); } catch (e) { }
+    renderWrongBadge();
+  }
+  function recordWrong(q, topic, mine) {
+    var list = readWrong();
+    list.unshift({
+      topicId: topic.id, topicName: topic.name, subject: S.subject,
+      qid: q.id, prompt: q.prompt, answer: q.answer, mine: mine, ts: Date.now()
+    });
+    writeWrong(list);
+  }
+  function renderWrongBadge() {
+    var n = readWrong().length;
+    var b = $('wrong-badge');
+    b.textContent = n;
+    b.style.display = n ? 'inline-block' : 'none';
+  }
+
+  function renderWrong() {
+    var list = readWrong();
+    var html = '<div class="page-inner"><h1>错题本</h1>' +
+      '<p class="lead">诊断时答错的题会自动记在这里，存在你自己的浏览器里（换设备不同步）。共 ' + list.length + ' 条。</p>';
+
+    if (!list.length) {
+      html += '<div class="prose"><p>还没有错题。随便进一个知识点，点「诊断这个知识点」，答错的题就会记到这里。</p>' +
+        '<p><a href="#/" style="color:#2563eb">去看知识点 →</a></p></div>';
+    } else {
+      html += '<div class="dx-actions" style="margin-bottom:14px"><button class="mini-btn" id="wrong-clear">清空错题本</button></div>';
+      html += list.map(function (w, i) {
+        var d = new Date(w.ts);
+        var when = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' +
+          ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        return '<div class="wrong-item">' +
+          '<div class="top"><a class="t" href="#/e/' + w.subject + '/' + w.topicId + '">' + esc(w.topicName) + '</a>' +
+          '<span class="when">' + when + '</span></div>' +
+          '<div class="q">' + esc(w.prompt) + '</div>' +
+          '<div class="a">你答：<b>' + esc(w.mine || '（空）') + '</b>　正确答案：' + esc(w.answer) + '</div>' +
+          '<div class="acts"><button class="mini-btn" data-del="' + i + '">删掉这条</button>' +
+          '<a class="mini-btn" href="#/e/' + w.subject + '/' + w.topicId + '">回到知识点</a></div>' +
+          '</div>';
+      }).join('');
+    }
+    html += '</div>';
+    mountPage(html);
+    document.title = '错题本 · 中小学知识图谱';
+
+    var clear = $('wrong-clear');
+    if (clear) clear.addEventListener('click', function () {
+      if (!confirm('清空后不可恢复，确定？')) return;
+      writeWrong([]);
+      renderWrong();
+    });
+    document.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l2 = readWrong();
+        l2.splice(Number(b.dataset.del), 1);
+        writeWrong(l2);
+        renderWrong();
+      });
+    });
+    renderWrongBadge();
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  页面挂载：首页 / 关于 / 错题本
+   * ------------------------------------------------------------------ */
+  function mountPage(innerHtml) {
+    var appEl = document.querySelector('.app');
+    var old = appEl.querySelector('.page');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'page';
+    wrap.innerHTML = innerHtml;
+    appEl.insertBefore(wrap, appEl.querySelector('.attrib'));
+    $('app-body').style.display = 'none';
+  }
+  function clearPage() {
+    var appEl = document.querySelector('.app');
+    var old = appEl.querySelector('.page');
+    if (old) old.remove();
+    $('app-body').style.display = '';
+  }
+
+  function renderHome() {
+    var app = S.app;
+    var st = app.stats;
+    var subjects = app.subjects.filter(function (s) { return s.topics > 0; });
+    mountPage('<div class="page-inner">' +
+      '<h1>中小学知识图谱</h1>' +
+      '<p class="lead">13 个学科的知识点、先修关系与配套题，按国家课程标准逐条核对，人教/统编教材章节对应。<br>' +
+      '选一个学科进去：左边目录按册和单元排，中间只画当前知识点附近的先修图，右边是详情与诊断。</p>' +
+      '<div class="stat-row">' +
+      '<div class="s"><b>' + subjects.length + '</b><span>个学科</span></div>' +
+      '<div class="s"><b>' + fmt(st.topics) + '</b><span>个知识点</span></div>' +
+      '<div class="s"><b>' + fmt(st.deps) + '</b><span>条先修关系</span></div>' +
+      '<div class="s"><b>' + fmt(st.questions) + '</b><span>道题</span></div>' +
+      '<div class="s"><b>' + fmt(st.standards) + '</b><span>条课标条目</span></div>' +
+      '</div>' +
+      '<div class="card-grid">' + subjects.map(function (s) {
+        return '<a class="subj-card" href="#/e/' + s.code + '">' +
+          '<div class="name">' + esc(s.name) + '</div>' +
+          '<div class="stages">' + esc(s.stages) + '</div>' +
+          '<div class="nums"><b>' + fmt(s.topics) + '</b> 知识点 · <b>' + fmt(s.questions) + '</b> 题</div>' +
+          '</a>';
+      }).join('') + '</div>' +
+      '<p class="lead" style="margin-top:22px;font-size:12px">数据：cn-math-taxonomy（作者肖杨，CC BY-NC 4.0），本站已修改。<a href="#/about" style="color:#2563eb">出处、改动与质量提醒 →</a></p>' +
+      '</div>');
+    document.title = '中小学知识图谱 · 学习路径';
+  }
+
+  function renderAbout() {
+    var app = S.app;
+    var up = app.upstream || {};
+    mountPage('<div class="page-inner"><h1>出处、改动与质量提醒</h1>' +
+      '<div class="prose">' +
+      '<h2>数据来源</h2>' +
+      '<p>本站全部知识内容（知识点、先修关系、配套题、课标条目编号）来自开源项目 ' +
+      '<a href="https://github.com/xiaoyang111222/cn-math-taxonomy" target="_blank" rel="noopener" style="color:#2563eb">cn-math-taxonomy</a>，' +
+      '作者：' + esc(up.author || '肖杨') + '，以 <a href="' + esc(up.license_url || 'https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans') + '" target="_blank" rel="noopener" style="color:#2563eb">CC BY-NC 4.0</a> 授权使用。' +
+      (up.commit ? '<br>取用的上游版本：<code>' + esc(up.commit) + '</code>（' + esc(up.commit_date || '') + '）。' : '') +
+      '<br>本站数据生成时间：' + esc(app.generated) + '。</p>' +
+      '<h2>本站改了什么</h2>' +
+      '<ul><li>把上游单体 JSON 拆成按学科分片（节点、正文、先修边、题库分开存放），裁掉前端用不到的字段；</li>' +
+      '<li>重写了整套界面与交互：三栏布局、局部先修关系图、前置诊断、错题本；</li>' +
+      '<li>知识点原文、先修强度、题目的对错判定均未改动。</li></ul>' +
+      '<h2>许可与使用边界</h2>' +
+      '<div class="warn">CC BY-NC 4.0 要求署名、注明是否修改，并<b>禁止商业使用</b>。不得用于付费课程、付费应用、机构收费服务或售卖题库；商业使用须向原作者取得单独授权。</div>' +
+      '<p>上游作者联系方式：X <code>@hassanyehiaa</code>、邮箱 <code>499749204@qq.com</code>，或在 GitHub 仓库提 Issue。</p>' +
+      '<h2>质量提醒</h2><ul>' +
+      (app.notice || []).slice(2).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') +
+      '</ul><p>本站是学习辅助工具，不替代教材、课标原文与老师判断。发现内容错误，以上游仓库为准反馈。</p>' +
+      '</div></div>');
+    document.title = '出处与授权 · 中小学知识图谱';
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  全站搜索
+   * ------------------------------------------------------------------ */
+  function openSearch() {
+    $('search-overlay').classList.add('show');
+    var inp = $('global-search');
+    inp.value = '';
+    setTimeout(function () { inp.focus(); }, 30);
+    if (S.searchIndex) { renderSearchResults(''); return; }
+    $('search-results').innerHTML = '<div class="sr-empty">正在加载索引…</div>';
+    getJSON('search.json').then(function (rows) {
+      S.searchIndex = rows;
+      renderSearchResults('');
+    }).catch(function () {
+      $('search-results').innerHTML = '<div class="sr-empty">索引加载失败，稍后再试。</div>';
+    });
+  }
+  function closeSearch() { $('search-overlay').classList.remove('show'); }
+
+  function renderSearchResults(q) {
+    if (!S.searchIndex) return;
+    var box = $('search-results');
+    q = (q || '').trim();
+    var nameOf = {};
+    (S.app.subjects || []).forEach(function (s) { nameOf[s.code] = s.name; });
+    var rows = S.searchIndex;
+    var hits = [];
+    if (!q) {
+      hits = rows.slice(0, 12);
+    } else {
+      var low = q.toLowerCase();
+      for (var i = 0; i < rows.length && hits.length < 30; i++) {
+        if (rows[i][1].toLowerCase().indexOf(low) >= 0) hits.push(rows[i]);
+      }
+    }
+    if (!hits.length) {
+      box.innerHTML = '<div class="sr-empty">没找到「' + esc(q) + '」。换个说法试试，只写关键词更容易命中。</div>';
+      return;
+    }
+    box.innerHTML = hits.map(function (r) {
+      var n = r[1];
+      var label = esc(n);
+      if (q) {
+        var idx = n.toLowerCase().indexOf(q.toLowerCase());
+        if (idx >= 0) {
+          label = esc(n.slice(0, idx)) + '<mark>' + esc(n.slice(idx, idx + q.length)) + '</mark>' + esc(n.slice(idx + q.length));
+        }
+      }
+      return '<button class="sr-item" data-subj="' + r[2] + '" data-id="' + r[0] + '">' +
+        '<div class="n">' + label + '</div>' +
+        '<div class="m">' + esc(nameOf[r[2]] || r[2]) + ' · ' + esc(r[0]) + '</div></button>';
+    }).join('');
+    box.querySelectorAll('.sr-item').forEach(function (b) {
+      b.addEventListener('click', function () {
+        closeSearch();
+        location.hash = '#/e/' + b.dataset.subj + '/' + b.dataset.id;
+      });
+    });
+  }
+
+  boot();
 })();

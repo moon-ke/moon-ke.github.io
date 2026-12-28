@@ -11,12 +11,13 @@
 
 ## 本站做了哪些改动（CC BY-NC 要求注明）
 
-1. 把上游的单体 JSON（`topics.json` / `dependencies.json` / `questions.json`）按学科拆成分片
-   （`data/topics/<学科>.json`、`data/deps/<学科>.json`、`data/questions/<学科>.json`），便于按需加载。
+1. 把上游的单体 JSON（`topics.json` / `dependencies.json` / `questions.json` / `standards.json`）按学科重排为分片
+   （`data/nodes/`、`data/text/`、`data/deps/`、`data/questions/` 各 13 个文件，另有 `data/app.json`、`data/search.json`、`data/standards.json`），便于按需加载。
 2. 裁剪了前端用不到的字段（如题目的 `verify` 表达式、脚本用的 `standards` 映射细节），
    **知识点名称、描述、掌握标准、课标条文、题目题干与答案的文字未作改动**。
-3. 界面、路由、先修链计算、诊断流程为独立重写，未复用上游站点（math.pansgo.com）的任何页面代码。
-4. 新增了「先修链」视图（自动沿必需先修关系回溯主干）与「缺口定位」式的诊断结论。
+3. 界面、路由、局部先修图布局、先修链计算、诊断流程、错题本、全站搜索均为独立重写，
+   未复用上游站点（math.pansgo.com）的任何页面代码、样式或交互脚本。
+4. 新增了「先修链」（自动沿必需先修关系回溯主干）、「缺口定位」式诊断结论、本地错题本与全站搜索。
 
 ## 署名与许可要求（使用本站或再次分发时请一并保留）
 
