@@ -172,6 +172,7 @@
       renderWrongBadge();
       bindGlobal();
       route();
+      initStats();
   }
 
   function bindGlobal() {
@@ -887,6 +888,7 @@ window.addEventListener('hashchange', route);
     var empty = $('graph-empty');
     if (!S.sel) {
       svg.innerHTML = '';
+      svg.style.display = 'none';
       empty.style.display = 'grid';
       empty.innerHTML = '<div class="ge">' +
         '<p>选一个知识点后，这里只画它附近的先修 <button class="lg-i" title="先修：学这个知识点之前需要先掌握的内容">ⓘ</button>，以及后面一层会用到它的知识点。</p>' +
@@ -901,6 +903,7 @@ window.addEventListener('hashchange', route);
       return;
     }
     empty.style.display = 'none';
+    svg.style.display = '';
 
     // 窄屏用更窄的节点，避免图挤成一团
     var cw = ($('center') || {}).clientWidth || 1200;
@@ -1736,4 +1739,69 @@ window.addEventListener('hashchange', route);
   }
 
   boot();
+
+  /* ------------------------------------------------------------------ *
+   *  访问统计（跨访客共享的轻量计数；同一浏览器同一天只计一次）
+   * ------------------------------------------------------------------ */
+  var STAT_NS = 'k12zhishitupu-kg';
+  var STAT_API = 'https://abacus.jasoncameron.dev/';
+
+  function statToday() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function statFetch(path) {
+    return new Promise(function (res, rej) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); rej(new Error('timeout')); }, 6000);
+      fetch(STAT_API + path, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { clearTimeout(timer); res(d); })
+        .catch(function (e) { clearTimeout(timer); rej(e); });
+    });
+  }
+
+  function renderStats(total, day, stale) {
+    var el = $('stat-line');
+    if (!el || total == null) return;
+    el.innerHTML = '累计浏览 <b>' + fmtNum(total) + '</b> · 今日浏览 <b>' + fmtNum(day == null ? 0 : day) + '</b>' +
+      (stale ? ' <span class="stale">（离线缓存）</span>' : '');
+  }
+
+  function fmtNum(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function initStats() {
+    var today = statToday();
+    var dayKey = 'd-' + today.replace(/-/g, '');
+    var cache = null, lastHit = '';
+    try { cache = JSON.parse(localStorage.getItem('kg_stat_cache') || 'null'); } catch (e) { cache = null; }
+    try { lastHit = localStorage.getItem('kg_stat_hit') || ''; } catch (e) { lastHit = ''; }
+    if (cache && cache.date === today) renderStats(cache.total, cache.day, false);
+
+    var first = lastHit !== today;
+    var actions = [statFetch((first ? 'hit/' : 'get/') + STAT_NS + '/total')
+      .then(function (d) { return d.value; }).catch(function () { return null; })];
+    // 今日：第一次访问才自增；之前已计过就直接读
+    actions.push(statFetch((first ? 'hit/' : 'get/') + STAT_NS + '/' + dayKey)
+      .then(function (d) { return d.value; }).catch(function () { return null; }));
+
+    Promise.all(actions).then(function (v) {
+      var total = v[0], day = v[1];
+      var ok = total != null || day != null;
+      if (ok) {
+        var rec = { date: today, total: total == null ? (cache ? cache.total : 0) : total, day: day == null ? 0 : day };
+        try {
+          localStorage.setItem('kg_stat_cache', JSON.stringify(rec));
+          if (first) localStorage.setItem('kg_stat_hit', today);
+        } catch (e) {}
+        renderStats(rec.total, rec.day, false);
+      } else if (cache) {
+        renderStats(cache.total, cache.date === today ? cache.day : null, cache.date !== today);
+      }
+    });
+  }
+
 })();
