@@ -11,7 +11,7 @@
   try{
     var q = new URLSearchParams(location.search).get("theme");
     var t = q || localStorage.getItem("lw_theme");
-    if(!t) t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    if(!t) t = "dark";
     document.documentElement.setAttribute("data-theme", t);
     if(t === "light"){ var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute("content","#F5F3EC"); }
   }catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
@@ -563,7 +563,7 @@
     <div class="row">
       <div class="visits" id="visits">
         <span class="lt"></span>
-        <span>累计访客</span><span class="n" id="v-total">0</span>
+        <span>累计浏览</span><span class="n" id="v-total">0</span>
         <span class="sep">|</span>
         <span>今日</span><span class="n" id="v-today">0</span>
       </div>
@@ -673,7 +673,7 @@
 (function(){
   "use strict";
   var API = "https://abacus.jasoncameron.dev";
-  var NS  = "lunwen-2026";
+  var NS  = "lunwen-2027";
   var box = document.getElementById("visits");
   var elT = document.getElementById("v-total");
   var elD = document.getElementById("v-today");
@@ -687,11 +687,9 @@
     + ("0" + (now.getMonth()+1)).slice(-2)
     + ("0" + now.getDate()).slice(-2);
 
-  var TOTAL_LS = "lw_v_total";
-  var DAY_LS   = "lw_v_day";
-
-  var countedTotal = get(TOTAL_LS) === "1";
-  var countedDay   = get(DAY_LS) === dayKey;
+  var DAY_LS = "lw2_day";
+  var countedDay = get(DAY_LS) === dayKey;
+  var kind = countedDay ? "get" : "hit";
 
   function call(kind, key){
     return fetch(API + "/" + kind + "/" + NS + "/" + key, { cache:"no-store" })
@@ -702,14 +700,13 @@
   function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
   Promise.all([
-    call(countedTotal ? "get" : "hit", "views-total"),
-    call(countedDay   ? "get" : "hit", dayKey)
+    call(kind, "views-total"),
+    call(kind, dayKey)
   ]).then(function(res){
     var total = res[0], today = res[1];
-    if(total !== null){ elT.textContent = fmt(total); if(!countedTotal) set(TOTAL_LS,"1"); }
-    else { elT.textContent = "—"; }
-    if(today !== null){ elD.textContent = fmt(today); if(!countedDay) set(DAY_LS,dayKey); }
-    else { elD.textContent = "—"; }
+    elT.textContent = (total === null) ? "—" : fmt(total);
+    elD.textContent = (today === null) ? "—" : fmt(today);
+    if(!countedDay && total !== null && today !== null) set(DAY_LS, dayKey);
     box.classList.add("on");
   });
 })();
