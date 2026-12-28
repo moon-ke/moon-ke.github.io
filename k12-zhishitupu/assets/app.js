@@ -279,7 +279,7 @@ window.addEventListener('hashchange', route);
   function closeSheets() {
     ['dx-overlay', 'search-overlay'].forEach(function (id) {
       var el = $(id);
-      if (el) el.style.display = 'none';
+      if (el) { el.classList.remove('show'); el.style.display = ''; }
     });
   }
 
@@ -1301,6 +1301,7 @@ window.addEventListener('hashchange', route);
     html += '<div class="dx-actions"><button class="mini-btn" id="chain-close">关闭</button></div>';
     $('dx-title').textContent = '先修链 · ' + t.name;
     $('dx-body').innerHTML = html;
+    var ovx = $('dx-overlay'); if (ovx) ovx.style.display = '';
     $('dx-overlay').classList.add('show');
     $('chain-close').addEventListener('click', closeDx);
   }
@@ -1313,6 +1314,7 @@ window.addEventListener('hashchange', route);
   function openDiagnosis(t) {
     DX = { target: t, cur: t.id, path: [], asked: 0 };
     $('dx-title').textContent = '诊断 · ' + t.name;
+    var ovx = $('dx-overlay'); if (ovx) ovx.style.display = '';
     $('dx-overlay').classList.add('show');
     $('dx-body').innerHTML = '<p class="dx-rule">正在加载题库…</p>';
     var ensure = S.questions ? Promise.resolve(S.questions)
@@ -1676,6 +1678,7 @@ window.addEventListener('hashchange', route);
    *  全站搜索
    * ------------------------------------------------------------------ */
   function openSearch() {
+    var so = $('search-overlay'); if (so) so.style.display = '';
     $('search-overlay').classList.add('show');
     var inp = $('global-search');
     inp.value = '';
