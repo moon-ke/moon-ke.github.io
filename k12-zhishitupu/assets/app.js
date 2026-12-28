@@ -896,7 +896,10 @@ window.addEventListener('hashchange', route);
         '<button class="btn-primary ge-cta" id="ge-cta">先看看「配方法」</button></div>';
       var gec = $('ge-cta');
       if (gec) gec.addEventListener('click', function () {
-        var t = (S.nodes || []).filter(function (n) { return n[1] === '配方法'; })[0];
+        var list = S.nodes || [];
+        var t = list.filter(function (n) { return n[1] === '配方法'; })[0];
+        if (!t) t = list.filter(function (n) { return S.up[n[0]] && S.up[n[0]].length >= 2; })[0];
+        if (!t) t = list[0];
         if (t) selectTopic(t[0], true);
       });
       $('graph-status').textContent = '';
