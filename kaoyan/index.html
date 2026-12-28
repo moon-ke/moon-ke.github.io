@@ -3,746 +3,815 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>考研信息导航｜24 个入口，从择校到拟录取</title>
-<meta name="description" content="考研全流程信息导航：研招网院校库、专业库、历年分数线、学科评估、软科与金平果排名、报录比、三个真题库、中国考研网、小木虫、考研帮、知网、国家哲社文献中心等 24 个入口，按报名、择校、真题、资讯、科研五组整理，附 7 所广东院校研究生院直达。">
-<meta name="theme-color" content="#F3F1E9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231A1A17'/%3E%3Crect x='7' y='8' width='18' height='2.6' fill='%23F3F1E9'/%3E%3Crect x='7' y='14.2' width='18' height='2.6' fill='%23F3F1E9'/%3E%3Crect x='7' y='20.4' width='18' height='2.6' fill='%23F3F1E9'/%3E%3Crect x='7' y='26' width='9' height='2.6' fill='%23DCE84B'/%3E%3C/svg%3E">
+<title>考研导航 · 24 个入口，一个页面收完</title>
+<meta name="description" content="考研资源导航：研招网院校库、专业库、历年分数线、学科评估、软科、金平果、报录比、三个真题库、中国考研网、小木虫、考研帮、知网、国家哲社文献中心等 24 个入口，按报名、择校、真题、资讯、科研分类，附 7 所广东院校研究生院直达。">
+<meta name="theme-color" content="#0C0E12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230C0E12'/%3E%3Crect x='8' y='9' width='16' height='2.4' rx='1.2' fill='%23E8EAED'/%3E%3Crect x='8' y='14.8' width='16' height='2.4' rx='1.2' fill='%23E8EAED'/%3E%3Crect x='8' y='20.6' width='9' height='2.4' rx='1.2' fill='%234EC9A0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@700&display=swap">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
   :root{
-    --paper:#F3F1E9;
-    --paper-2:#FAF9F3;
-    --ink:#1A1A17;
-    --ink-2:#57544C;
-    --ink-3:#8C887C;
-    --rule:#CFCABA;
-    --rule-2:#E2DECF;
-    --mark:#DCE84B;
-    --seal:#B5342A;
-    --green:#2C6B4A;
-    --serif:"Noto Serif SC","Songti SC","Source Han Serif SC","SimSun","STSong",serif;
-    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    --num:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --bg:#0C0E12;
+    --bg-2:#101318;
+    --card:#151920;
+    --card-2:#1A1F27;
+    --line:#232934;
+    --line-2:#2E3542;
+    --txt:#E9EBEF;
+    --txt-2:#9AA3B0;
+    --txt-3:#66707E;
+    --a-red:#FF7A66;
+    --a-amber:#F2C14E;
+    --a-green:#4EC9A0;
+    --a-blue:#6BA8FF;
+    --a-violet:#A98BFF;
+    --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;background:var(--paper);color:var(--ink);
-    font-family:var(--sans);font-size:16px;line-height:1.8;
+    margin:0;background:var(--bg);color:var(--txt);
+    font-family:var(--sans);font-size:15px;line-height:1.75;
     -webkit-font-smoothing:antialiased;
   }
-  ::selection{background:var(--mark);color:var(--ink)}
-  a{color:inherit}
-  p{margin:0;text-wrap:pretty}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-  .skip{position:absolute;left:-9999px}
-  .skip:focus{left:12px;top:12px;z-index:99;background:var(--ink);color:#fff;padding:8px 14px}
-
-  /* ---------- 报头 ---------- */
-  .masthead{padding:20px 0 0}
-  .mast-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:8px}
-  .mast-title{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.16em}
-  .mast-meta{font-size:12.5px;color:var(--ink-3);letter-spacing:.02em}
-  .mast-rule{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);height:4px}
-  .mast-nav{display:flex;gap:20px;font-size:13px;color:var(--ink-2);padding-top:10px;flex-wrap:wrap}
-  .mast-nav a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
-  .mast-nav a:hover{border-bottom-color:var(--ink);color:var(--ink)}
-
-  /* ---------- 头图 ---------- */
-  .hero{padding:38px 0 8px}
-  h1{
-    font-family:var(--serif);font-weight:700;font-size:clamp(30px,5.6vw,50px);
-    line-height:1.22;letter-spacing:.01em;margin:0;text-wrap:balance;
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(900px 480px at 78% -8%, rgba(107,168,255,.10), transparent 70%),
+      radial-gradient(700px 420px at 6% 4%, rgba(78,201,160,.07), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.045) 1px, transparent 0);
+    background-size:auto,auto,26px 26px;
   }
-  h1 .mk{background:linear-gradient(transparent 62%,var(--mark) 62%);padding:0 .04em}
-  .dek{margin-top:20px;font-size:16.5px;line-height:1.9;color:var(--ink-2);max-width:32em}
-  .dek b{color:var(--ink);font-weight:600}
-  .stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid var(--rule)}
-  .stat em{display:block;font-style:normal;font-family:var(--num);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-  .stat span{font-size:12.5px;color:var(--ink-3)}
+  ::selection{background:rgba(107,168,255,.35);color:#fff}
+  a{color:inherit;text-decoration:none}
+  p{margin:0}
+  .wrap{max-width:1260px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:12px;top:12px;z-index:200;background:#fff;color:#000;padding:8px 14px;border-radius:6px}
+
+  /* ---------- 顶栏 ---------- */
+  .top{
+    position:sticky;top:0;z-index:60;background:rgba(10,12,16,.82);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.2);
+  }
+  .top-in{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .logo{
+    width:30px;height:30px;border-radius:9px;flex:none;
+    background:linear-gradient(140deg,#1D232C,#0F1318);border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;gap:2px;
+  }
+  .logo i{display:block;width:14px;height:2px;border-radius:2px;background:var(--txt);box-shadow:0 4px 0 var(--txt),0 8px 0 var(--a-green)}
+  .brand b{font-weight:700;font-size:15px;letter-spacing:.02em}
+  .brand span{color:var(--txt-3);font-size:12.5px}
+  .top-search{position:relative;margin-left:auto;width:min(420px,42vw)}
+  .top-search input{
+    width:100%;height:38px;font:inherit;font-size:13.5px;color:var(--txt);
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:0 66px 0 36px;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .top-search input::placeholder{color:var(--txt-3)}
+  .top-search input:focus{border-color:#3C4A63;box-shadow:0 0 0 3px rgba(107,168,255,.14)}
+  .top-search .mag{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:14px;height:14px;border:1.8px solid var(--txt-3);border-radius:50%;
+  }
+  .top-search .mag::after{content:"";position:absolute;right:-4px;bottom:-4px;width:6px;height:1.8px;background:var(--txt-3);transform:rotate(45deg);border-radius:2px}
+  .top-search kbd{
+    position:absolute;right:44px;top:50%;transform:translateY(-50%);
+    font:inherit;font-family:var(--mono);font-size:11px;color:var(--txt-3);
+    border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--bg-2);
+  }
+  .top-search .clr{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--txt-3);
+    font-size:15px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s;
+  }
+  .top-search.has-val .clr{opacity:1;pointer-events:auto}
+  .top-search.has-val kbd{opacity:0}
+  .top-search .clr:hover{background:var(--line);color:var(--txt)}
+  .top-link{
+    height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--txt-2);
+    white-space:nowrap;transition:all .15s;
+  }
+  .top-link:hover{border-color:#3C4A63;color:var(--txt)}
+
+  /* ---------- 头屏 ---------- */
+  .hero{padding:52px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.6fr .9fr;gap:40px;align-items:end}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--txt-2);
+    border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:999px;padding:4px 11px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--a-green);box-shadow:0 0 10px var(--a-green)}
+  h1{
+    font-weight:900;font-size:clamp(30px,4.4vw,46px);line-height:1.24;letter-spacing:-.01em;
+    margin:16px 0 0;
+  }
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,#7FB4FF,#4EC9A0 58%,#F2C14E);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{margin-top:16px;font-size:14.5px;line-height:1.85;color:var(--txt-2);max-width:34em}
+  .hero p.lead b{color:var(--txt);font-weight:500}
+  .quick{display:flex;flex-direction:column;gap:10px}
+  .quick-it{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+    background:var(--card);border:1px solid var(--line);transition:all .15s;
+  }
+  .quick-it:hover{border-color:var(--line-2);background:var(--card-2);transform:translateY(-1px)}
+  .quick-it em{font-style:normal;font-family:var(--mono);font-size:19px;font-weight:700;min-width:34px;color:var(--a-blue)}
+  .quick-it:nth-child(2) em{color:var(--a-green)}
+  .quick-it:nth-child(3) em{color:var(--a-amber)}
+  .quick-it span{font-size:13px;color:var(--txt-2);line-height:1.5}
+  .quick-it span b{display:block;color:var(--txt);font-weight:500;font-size:13.5px}
 
   /* ---------- 时间轴 ---------- */
-  .flow{padding:34px 0 6px}
-  .sec-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:2px}
-  .sec-h h2{font-family:var(--serif);font-weight:700;font-size:clamp(20px,3.4vw,26px);margin:0;letter-spacing:.01em}
-  .sec-h i{font-style:normal;font-size:12.5px;color:var(--ink-3)}
-  .steps{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--rule)}
-  .step{padding:16px 12px 18px 0;border-right:1px solid var(--rule-2)}
-  .step:last-child{border-right:0;padding-right:0}
-  .step em{font-style:normal;font-family:var(--num);font-size:11px;letter-spacing:.06em;color:var(--ink-3);display:block}
-  .step b{display:block;font-family:var(--serif);font-size:16px;margin-top:5px;line-height:1.45}
-  .step p{margin-top:7px;font-size:12.5px;color:var(--ink-2);line-height:1.8}
-  .step p a{text-decoration:none;border-bottom:1px solid var(--rule);white-space:nowrap}
-  .step p a:hover{background:var(--mark);border-bottom-color:var(--ink)}
+  .flow{margin:6px 0 34px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#12161C,#0E1116);padding:18px 20px}
+  .flow-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .flow-h b{font-size:13.5px;font-weight:700;letter-spacing:.02em}
+  .flow-h span{font-size:12px;color:var(--txt-3)}
+  .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .step{position:relative;padding:12px 12px 12px 0}
+  .step::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px;
+    background:var(--line-2);
+  }
+  .step em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--txt-3);letter-spacing:.06em;padding-left:12px;display:block}
+  .step b{display:block;font-size:13.5px;font-weight:700;margin-top:3px;padding-left:12px}
+  .step p{margin-top:6px;padding-left:12px;display:flex;flex-wrap:wrap;gap:5px}
+  .step p a{
+    font-size:11.5px;color:var(--txt-2);background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:6px;padding:1px 7px;transition:all .14s;white-space:nowrap;
+  }
+  .step p a:hover{color:#0C0E12;background:var(--a-green);border-color:var(--a-green)}
 
-  /* ---------- 工具条 ---------- */
-  .toolbar{position:sticky;top:0;z-index:20;background:rgba(243,241,233,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--ink)}
-  .bar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
-  .search{position:relative;flex:1 1 250px;min-width:200px}
-  .search input{
-    width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:var(--paper-2);
-    border:1px solid var(--rule);padding:9px 34px 9px 12px;border-radius:0;outline:none;
+  /* ---------- 主布局 ---------- */
+  .layout{display:grid;grid-template-columns:192px 1fr;gap:34px;align-items:start;padding-bottom:40px}
+  .side{position:sticky;top:78px}
+  .side-t{font-size:11px;letter-spacing:.14em;color:var(--txt-3);padding:0 12px 10px}
+  .side-nav{display:flex;flex-direction:column;gap:2px}
+  .side-nav a{
+    display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;
+    font-size:13px;color:var(--txt-2);border:1px solid transparent;transition:all .14s;
   }
-  .search input:focus{border-color:var(--ink);background:#fff}
-  .search input::placeholder{color:var(--ink-3)}
-  .search .clr{
-    position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    border:0;background:none;color:var(--ink-3);font-size:16px;line-height:1;cursor:pointer;padding:4px 6px;
-    opacity:0;pointer-events:none;transition:opacity .12s;
+  .side-nav a i{width:6px;height:6px;border-radius:2px;background:var(--acc,var(--txt-3));flex:none;transition:box-shadow .15s}
+  .side-nav a b{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--txt-3)}
+  .side-nav a:hover{background:var(--card);color:var(--txt)}
+  .side-nav a.is-active{background:var(--card);border-color:var(--line);color:var(--txt);font-weight:500}
+  .side-nav a.is-active i{box-shadow:0 0 10px var(--acc)}
+  .side-foot{
+    margin-top:16px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line);
+    font-size:11.5px;color:var(--txt-3);line-height:1.7;
   }
-  .search.has-val .clr{opacity:1;pointer-events:auto}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{
-    font:inherit;font-size:13px;color:var(--ink-2);background:none;
-    border:1px solid var(--rule);padding:6px 12px;cursor:pointer;transition:all .12s;
-  }
-  .chip:hover{border-color:var(--ink);color:var(--ink)}
-  .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
-  .count{font-size:12.5px;color:var(--ink-3);font-family:var(--num);letter-spacing:.02em;margin-left:auto}
+  .side-foot b{color:var(--txt);font-weight:500}
 
-  /* ---------- 分组与卡片 ---------- */
-  .group{padding:30px 0 4px}
+  .main{min-width:0}
+  .group{padding:0 0 38px;scroll-margin-top:82px}
   .group.is-hidden{display:none}
-  .gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:7px}
-  .gh h2{font-family:var(--serif);font-size:clamp(19px,3.2vw,24px);font-weight:700;margin:0;letter-spacing:.01em}
-  .gh span{font-family:var(--num);font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-left:auto}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:0}
+  .gh{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+  .gh .bar{width:3px;height:17px;border-radius:3px;background:var(--acc)}
+  .gh h2{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
+  .gh span{font-family:var(--mono);font-size:11.5px;color:var(--txt-3)}
+  .gh .gsub{margin-left:auto;font-size:12px;color:var(--txt-3)}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .card{
-    border-bottom:1px solid var(--rule-2);border-right:1px solid var(--rule-2);
-    padding:20px 24px 18px 0;transition:background .18s;
+    display:flex;flex-direction:column;padding:16px 16px 14px;border-radius:14px;
+    background:linear-gradient(168deg,var(--card),#12161C);
+    border:1px solid var(--line);position:relative;overflow:hidden;
+    transition:transform .16s,border-color .16s,box-shadow .16s;
   }
-  .card:hover{background:rgba(250,249,243,.9)}
-  .card.flash{background:#FFFDF0;box-shadow:inset 3px 0 0 var(--seal)}
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(240px 120px at 12% -10%, var(--glow,rgba(107,168,255,.16)), transparent 70%);
+    opacity:.75;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 16px 34px -18px rgba(0,0,0,.9)}
   .card.is-hidden{display:none}
-  .c-top{display:flex;align-items:center;gap:10px;margin-bottom:7px}
-  .c-no{font-family:var(--num);font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--ink-3)}
-  .c-tag{font-size:11px;letter-spacing:.06em;padding:2px 7px;border:1px solid var(--rule);color:var(--ink-2);white-space:nowrap}
-  .c-tag.official{background:var(--seal);border-color:var(--seal);color:#fff}
-  .c-tag.rank{background:var(--mark);border-color:#CBD63C;color:var(--ink)}
-  .c-tag.data{background:#EFEDE2;border-color:#D6D1BE;color:var(--ink-2)}
-  .card h3{font-family:var(--serif);font-size:19px;font-weight:700;margin:0;line-height:1.4;letter-spacing:.01em}
-  .card h3 a{text-decoration:none}
-  .card h3 a:hover{border-bottom:2px solid var(--mark)}
-  .host{font-family:var(--num);font-size:11.5px;color:var(--ink-3);margin-top:4px;word-break:break-all;line-height:1.5}
-  .what{margin-top:10px;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
-  .dl{margin:11px 0 0;font-size:13px;line-height:1.75;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
-  .dl dt{color:var(--ink-3);white-space:nowrap}
-  .dl dd{margin:0;color:var(--ink-2)}
-  .dl dd.warn{color:var(--seal)}
-  .go{display:inline-block;margin-top:13px;font-size:13px;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:1px}
-  .go:hover{background:var(--mark)}
+  .card.flash{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 16px 34px -18px rgba(0,0,0,.9)}
+  .c-top{display:flex;align-items:flex-start;gap:11px;position:relative;z-index:1}
+  .ico{
+    width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:var(--acc);
+    background:rgba(255,255,255,.06);
+    background:color-mix(in srgb,var(--acc) 15%, transparent);
+    border:1px solid rgba(255,255,255,.14);
+    border-color:color-mix(in srgb,var(--acc) 34%, transparent);
+  }
+  .c-title{min-width:0}
+  .c-title h3{font-size:14.5px;font-weight:700;margin:0;line-height:1.4;letter-spacing:.01em}
+  .c-title .host{font-family:var(--mono);font-size:10.5px;color:var(--txt-3);margin-top:3px;word-break:break-all;line-height:1.5}
+  .c-arrow{
+    margin-left:auto;font-size:13px;color:var(--txt-3);transition:all .16s;position:relative;z-index:1;
+  }
+  .card:hover .c-arrow{color:var(--acc);transform:translate(2px,-2px)}
+  .desc{margin-top:11px;font-size:12.8px;line-height:1.75;color:var(--txt-2);position:relative;z-index:1}
+  .note{
+    margin-top:9px;font-size:11.5px;line-height:1.7;color:var(--txt-3);
+    display:flex;gap:6px;align-items:flex-start;position:relative;z-index:1;
+  }
+  .note::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--acc);flex:none;margin-top:7px;opacity:.8}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;position:relative;z-index:1}
+  .tags span{
+    font-size:10.5px;color:var(--txt-2);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;background:rgba(255,255,255,.025);
+  }
 
   /* 空状态 */
-  .empty{display:none;padding:46px 0 52px;text-align:center;border-bottom:1px solid var(--rule-2)}
+  .empty{display:none;padding:60px 0 70px;text-align:center;border:1px dashed var(--line-2);border-radius:16px;background:var(--card)}
   .empty.on{display:block}
-  .empty b{font-family:var(--serif);font-size:18px;display:block;margin-bottom:8px}
-  .empty p{font-size:13.5px;color:var(--ink-2);margin-bottom:16px}
+  .empty b{display:block;font-size:16px;margin-bottom:7px}
+  .empty p{font-size:13px;color:var(--txt-2);margin-bottom:16px}
   .empty button{
-    font:inherit;font-size:13.5px;background:var(--ink);color:var(--paper-2);border:1px solid var(--ink);
-    padding:9px 20px;cursor:pointer;position:relative;z-index:2;
+    font:inherit;font-size:13px;font-weight:500;color:#0C0E12;background:var(--a-green);
+    border:0;border-radius:9px;padding:9px 18px;cursor:pointer;position:relative;z-index:2;
   }
-  .empty button:hover{background:var(--seal);border-color:var(--seal)}
+  .empty button:hover{background:#66DCB4}
 
   /* ---------- 广东院校 ---------- */
-  .gd{padding:34px 0 6px}
-  .gd-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .gd{margin:0 0 38px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#12161C,#0E1116);padding:20px}
+  .gd-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .gd-h b{font-size:15px;font-weight:700}
+  .gd-h span{font-size:12px;color:var(--txt-3)}
+  .gd-list{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
   .gd-list a{
-    font-size:13.5px;text-decoration:none;padding:8px 14px;background:var(--paper-2);
-    border:1px solid var(--rule-2);color:var(--ink-2);transition:all .12s;
+    display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:10px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);transition:all .15s;
   }
-  .gd-list a:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
-  .gd-note{font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.75}
+  .gd-list a:hover{border-color:var(--a-blue);background:rgba(107,168,255,.09);transform:translateY(-2px)}
+  .gd-list a b{font-size:12.5px;font-weight:500}
+  .gd-list a span{font-family:var(--mono);font-size:9.5px;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gd-note{margin-top:12px;font-size:11.5px;color:var(--txt-3)}
 
   /* ---------- 三条 ---------- */
-  .rules{padding:34px 0 10px}
-  .rule-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
-  .rule-item{padding:20px 22px 22px 0;border-right:1px solid var(--rule-2)}
-  .rule-item:last-child{border-right:0}
-  .rule-item em{font-style:normal;font-family:var(--num);font-size:11px;letter-spacing:.08em;color:var(--seal)}
-  .rule-item b{display:block;font-family:var(--serif);font-size:17px;margin-top:6px;line-height:1.5}
-  .rule-item p{margin-top:8px;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+  .rules{margin:0 0 44px}
+  .rules-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .rules-h b{font-size:17px;font-weight:700}
+  .rules-h span{font-size:12px;color:var(--txt-3)}
+  .rule-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .rc{padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .rc em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--a-amber);letter-spacing:.08em}
+  .rc b{display:block;font-size:14.5px;margin-top:6px}
+  .rc p{margin-top:8px;font-size:12.5px;line-height:1.8;color:var(--txt-2)}
 
   /* ---------- 页脚 ---------- */
-  .end{padding:38px 0 30px;border-top:2px solid var(--ink);margin-top:22px}
-  .end-grid{display:flex;gap:26px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
-  .end h2{font-family:var(--serif);font-size:clamp(22px,4vw,30px);font-weight:700;margin:0;line-height:1.35;max-width:18em}
-  .end .lead-p{margin-top:10px;font-size:14px;color:var(--ink-2);max-width:26em;line-height:1.85}
-  .end-links{display:flex;flex-direction:column;gap:8px;min-width:220px}
-  .end-links a{
-    text-decoration:none;font-size:14px;padding:11px 16px;border:1px solid var(--rule);
-    background:var(--paper-2);display:flex;justify-content:space-between;gap:10px;align-items:center;
+  footer{border-top:1px solid var(--line);background:#090B0E;padding:34px 0 40px}
+  .f-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+  .f-grid h2{font-size:20px;font-weight:700;margin:0;line-height:1.45;max-width:20em}
+  .f-grid p{margin-top:8px;font-size:12.5px;color:var(--txt-3);max-width:30em;line-height:1.8}
+  .f-links{display:flex;flex-direction:column;gap:8px;min-width:230px}
+  .f-links a{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-size:12.5px;color:var(--txt-2);padding:10px 14px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);transition:all .15s;
   }
-  .end-links a:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
-  .end-links a span.k{font-family:var(--num);font-size:11px;color:var(--ink-3)}
-  .end-links a:hover span.k{color:var(--mark)}
-  .colophon{margin-top:28px;padding-top:14px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;line-height:1.8}
-  .visits{display:flex;align-items:center;gap:8px;font-family:var(--num);font-size:12px;color:var(--ink-3)}
+  .f-links a:hover{border-color:var(--a-green);color:var(--txt);background:rgba(78,201,160,.08)}
+  .f-links a span.k{font-family:var(--mono);font-size:11px;color:var(--txt-3)}
+  .f-bottom{
+    margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:11px;color:var(--txt-3);line-height:1.8;
+  }
+  .visits{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px}
   .visits[hidden]{display:none}
-  .visits .live{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
-  .visits .n{color:var(--ink);font-weight:700}
+  .visits .live{width:5px;height:5px;border-radius:50%;background:var(--a-green);box-shadow:0 0 8px var(--a-green)}
+  .visits .n{color:var(--txt)}
 
   #toTop{
-    position:fixed;right:18px;bottom:18px;z-index:30;
-    font:inherit;font-size:13px;background:var(--ink);color:var(--paper-2);border:1px solid var(--ink);
-    padding:9px 13px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;
+    position:fixed;right:20px;bottom:20px;z-index:80;width:40px;height:40px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--card-2);border:1px solid var(--line-2);color:var(--txt-2);
+    font:inherit;font-size:15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .15s;
+    backdrop-filter:blur(8px);
   }
   #toTop.on{opacity:1;pointer-events:auto}
-  #toTop:hover{background:var(--seal);border-color:var(--seal)}
+  #toTop:hover{color:#0C0E12;background:var(--a-green);border-color:var(--a-green);transform:translateY(-2px)}
 
-  @media (max-width:860px){
-    .steps{grid-template-columns:repeat(3,1fr)}
-    .step{border-bottom:1px solid var(--rule-2);padding-right:10px}
-    .step:nth-child(3){border-right:0}
-    .rule-grid{grid-template-columns:1fr}
-    .rule-item{border-right:0;border-bottom:1px solid var(--rule-2);padding-right:0}
-    .cards{grid-template-columns:1fr}
-    .card{border-right:0;padding-right:0}
+  @media (max-width:1080px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .gd-list{grid-template-columns:repeat(4,1fr)}
   }
-  @media (max-width:560px){
-    .steps{grid-template-columns:1fr 1fr}
-    .step{padding-right:8px}
-    .count{margin-left:0;order:3;width:100%}
-    h1{font-size:29px}
-    .hero{padding-top:26px}
-    .stats{gap:24px}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:24px}
+    .quick{flex-direction:row;flex-wrap:wrap}
+    .quick-it{flex:1 1 150px}
+    .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+    .side{position:sticky;top:62px;z-index:50;min-width:0;background:rgba(10,12,16,.92);backdrop-filter:blur(10px);padding:8px 0;margin:0 -24px;padding-left:24px;padding-right:24px;border-bottom:1px solid var(--line)}
+    .side-t,.side-foot{display:none}
+    .side-nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+    .side-nav a{white-space:nowrap;padding:7px 11px;background:var(--card);border-color:var(--line)}
+    .side-nav a b{margin-left:6px}
+    .steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .step{flex:0 0 138px;padding:10px 10px 10px 12px;border-right:1px solid var(--line-2)}
+    .step:last-child{border-right:0}
+    .rule-cards{grid-template-columns:1fr}
+    .group{scroll-margin-top:120px}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 16px}
+    .top-in{height:56px;gap:10px}
+    .brand span{display:none}
+    .top-search{width:auto;flex:1;margin-left:0}
+    .top-search kbd{display:none}
+    .top-link{display:none}
+    .cards{grid-template-columns:1fr}
+    .step{flex:0 0 130px}
+    .gd-list{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:27px}
+    .hero{padding:34px 0 26px}
+    .side{margin:0 -16px;padding-left:16px;padding-right:16px}
+    .group{scroll-margin-top:110px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
   }
 </style>
 </head>
 <body>
 
-<a class="skip" href="#list">跳到站点列表</a>
+<a class="skip" href="#list">跳到入口列表</a>
 
-<header class="masthead">
-  <div class="wrap">
-    <div class="mast-top">
-      <div class="mast-title">知识星球 · 考研信息导航</div>
-      <div class="mast-meta">24 个入口 ／ 6 组 ／ 2026 年 12 月整理</div>
+<!-- ===== 顶栏 ===== -->
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i></span>
+      <b>考研导航</b>
+      <span>／ 知识星球</span>
     </div>
-    <div class="mast-rule"></div>
-    <nav class="mast-nav">
-      <a href="#flow">备考时间线</a>
-      <a href="#list">全部入口</a>
-      <a href="#gd">广东院校直达</a>
-      <a href="#rules">三条铁律</a>
-    </nav>
+    <div class="top-search" id="searchBox">
+      <span class="mag" aria-hidden="true"></span>
+      <input type="search" id="q" placeholder="搜入口、域名或关键词：真题 / 报录比 / 调剂" aria-label="搜索入口">
+      <kbd>/</kbd>
+      <button class="clr" id="clr" type="button" aria-label="清空搜索">×</button>
+    </div>
+    <a class="top-link" href="#gd">广东院校 →</a>
   </div>
 </header>
 
 <main>
+  <div class="wrap">
 
-  <!-- ===== 头图 ===== -->
-  <section class="hero">
-    <div class="wrap">
-      <h1>专业课在哪找、真题在哪下、信息在哪看——<br><span class="mk">这 24 个入口，够用了</span></h1>
-      <p class="dek">从查院校专业，到网报、出分、复试、调剂，再到拟录取公示，真正用得上的站点就这些。已按环节归好类，链接全部逐条验证过：<b>政策盯官网，数据回院校核验，经验帖只当视角。</b></p>
-      <div class="stats">
-        <div class="stat"><em>24</em><span>个入口</span></div>
-        <div class="stat"><em>6</em><span>组分类</span></div>
-        <div class="stat"><em>7</em><span>所广东院校直达</span></div>
+    <!-- ===== 头屏 ===== -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>24 个入口全部逐条验证 · 2026 年 12 月整理</span>
+          <h1>专业课在哪找、真题在哪下、<br>信息在哪看——<em>一页收完。</em></h1>
+          <p class="lead">从筛院校专业，到网报、出分、复试、调剂，再到拟录取公示，真正用得上的站点就这些。按环节分好组，点开就是官网：<b>政策盯官网，数据回院校核验，经验帖只当视角。</b></p>
+        </div>
+        <div class="quick">
+          <a class="quick-it" href="#g2"><em>09</em><span><b>择校查数据</b>院校库、专业库、排名、报录比</span></a>
+          <a class="quick-it" href="#g3"><em>04</em><span><b>真题与资料</b>三个真题库＋模板站</span></a>
+          <a class="quick-it" href="#gd"><em>07</em><span><b>广东院校直达</b>研究生院官网一键进</span></a>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ===== 时间线 ===== -->
-  <section class="flow" id="flow">
-    <div class="wrap">
-      <div class="sec-h">
-        <h2>一年走完，每个节点该点哪几个</h2>
-        <i>点站名直接跳到对应入口</i>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <em>9—10 月</em>
-          <b>网报与确认</b>
-          <p><a href="#c1" data-jump="c1">研招网</a>　<a href="#c2" data-jump="c2">学信网</a></p>
-        </div>
-        <div class="step">
-          <em>考前</em>
-          <b>定校定专业</b>
-          <p><a href="#c4" data-jump="c4">院校研究生院</a>　<a href="#c5" data-jump="c5">院校库</a></p>
-        </div>
-        <div class="step">
-          <em>12 月下旬</em>
-          <b>初试</b>
-          <p><a href="#c3" data-jump="c3">教育考试网</a>　<a href="#c14" data-jump="c14">历年真题</a></p>
-        </div>
-        <div class="step">
-          <em>2 月中下旬</em>
-          <b>出分与划线</b>
-          <p><a href="#c7" data-jump="c7">分数线</a>　<a href="#c18" data-jump="c18">中国考研网</a></p>
-        </div>
-        <div class="step">
-          <em>3—4 月</em>
-          <b>复试</b>
-          <p><a href="#c19" data-jump="c19">小木虫</a>　<a href="#c22" data-jump="c22">知网</a></p>
-        </div>
-        <div class="step">
-          <em>3—4 月</em>
-          <b>调剂与拟录取</b>
-          <p><a href="#c1" data-jump="c1">研招网</a>　<a href="#c13" data-jump="c13">报录比</a></p>
+      <!-- 时间轴 -->
+      <div class="flow">
+        <div class="flow-h"><b>一年走完，每个节点点哪几个</b><span>点站名跳到对应入口</span></div>
+        <div class="steps">
+          <div class="step">
+            <em>9—10 月</em><b>网报与确认</b>
+            <p><a href="#c1" data-jump="c1">研招网</a><a href="#c2" data-jump="c2">学信网</a></p>
+          </div>
+          <div class="step">
+            <em>考前</em><b>定校定专业</b>
+            <p><a href="#c4" data-jump="c4">院校研究生院</a><a href="#c5" data-jump="c5">院校库</a></p>
+          </div>
+          <div class="step">
+            <em>12 月下旬</em><b>初试</b>
+            <p><a href="#c3" data-jump="c3">教育考试网</a><a href="#c14" data-jump="c14">历年真题</a></p>
+          </div>
+          <div class="step">
+            <em>2 月中下旬</em><b>出分与划线</b>
+            <p><a href="#c7" data-jump="c7">分数线</a><a href="#c18" data-jump="c18">中国考研网</a></p>
+          </div>
+          <div class="step">
+            <em>3—4 月</em><b>复试</b>
+            <p><a href="#c19" data-jump="c19">小木虫</a><a href="#c22" data-jump="c22">知网</a></p>
+          </div>
+          <div class="step">
+            <em>3—4 月</em><b>调剂与拟录取</b>
+            <p><a href="#c1" data-jump="c1">研招网</a><a href="#c13" data-jump="c13">报录比</a></p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ===== 工具条 ===== -->
-  <div class="toolbar" id="toolbar">
-    <div class="wrap bar">
-      <div class="search" id="searchBox">
-        <input type="search" id="q" placeholder="搜入口、域名或关键词，比如「调剂」「真题」「报录比」「排名」" aria-label="搜索入口">
-        <button class="clr" id="clr" type="button" aria-label="清空搜索">×</button>
+    <!-- ===== 主体 ===== -->
+    <div class="layout" id="list">
+
+      <!-- 侧栏 -->
+      <aside class="side">
+        <div class="side-t">频道</div>
+        <nav class="side-nav" id="sideNav">
+          <a href="#g1" data-g="g1" class="is-active" style="--acc:var(--a-red)"><i></i>报名与政策<b>04</b></a>
+          <a href="#g2" data-g="g2" style="--acc:var(--a-blue)"><i></i>择校与查数据<b>09</b></a>
+          <a href="#g3" data-g="g3" style="--acc:var(--a-green)"><i></i>真题与资料<b>04</b></a>
+          <a href="#g4" data-g="g4" style="--acc:var(--a-amber)"><i></i>资讯与社区<b>04</b></a>
+          <a href="#g5" data-g="g5" style="--acc:var(--a-violet)"><i></i>科研与工具<b>03</b></a>
+        </nav>
+        <div class="side-foot">共 <b>24</b> 个入口<br>其中官方站 <b>4</b> 个，其余为数据与社区补充。</div>
+      </aside>
+
+      <!-- 内容 -->
+      <div class="main" id="groups">
+
+        <!-- ---------- 组一 ---------- -->
+        <section class="group" id="g1" style="--acc:var(--a-red)">
+          <div class="gh"><span class="bar"></span><h2>报名与政策</h2><span>04</span><span class="gsub">只认这几家</span></div>
+          <div class="cards">
+
+            <a class="card" id="c1" href="https://yz.chsi.com.cn/" target="_blank" rel="noopener" style="--acc:var(--a-red);--glow:rgba(255,122,102,.14)"
+              data-kw="研招网 中国研究生招生信息网 yz.chsi.com.cn 网报 网上确认 调剂系统 查分 官方 报名">
+              <div class="c-top">
+                <span class="ico">研</span>
+                <div class="c-title"><h3>研招网</h3><p class="host">yz.chsi.com.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">网报、网上确认、查分、调剂系统都在这一个站里跑，考研的总入口。</p>
+              <p class="note">报考规则与统考政策只认它公示的原文</p>
+              <div class="tags"><span>网报</span><span>查分</span><span>调剂</span></div>
+            </a>
+
+            <a class="card" id="c2" href="https://www.chsi.com.cn/" target="_blank" rel="noopener" style="--acc:var(--a-red);--glow:rgba(255,122,102,.14)"
+              data-kw="学信网 chsi.com.cn 学籍 学历 校验 档案 报名失败 官方">
+              <div class="c-top">
+                <span class="ico">学</span>
+                <div class="c-title"><h3>学信网</h3><p class="host">www.chsi.com.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">网报要做学籍学历校验，信息对不上直接报不上名。报名前先来核一遍。</p>
+              <p class="note">档案有误要提前更正，报名期间改不动</p>
+              <div class="tags"><span>学籍校验</span><span>报名前</span></div>
+            </a>
+
+            <a class="card" id="c3" href="https://www.neea.edu.cn/" target="_blank" rel="noopener" style="--acc:var(--a-red);--glow:rgba(255,122,102,.14)"
+              data-kw="中国教育考试网 neea.edu.cn 统考 政策 文件 官方 考试">
+              <div class="c-top">
+                <span class="ico">考</span>
+                <div class="c-title"><h3>中国教育考试网</h3><p class="host">www.neea.edu.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">国家级考试的官方发布口。统考政策文件在这里公示，听到「政策变了」就来查原文。</p>
+              <p class="note">看文件编号和发布日期，截图版常缺上下文</p>
+              <div class="tags"><span>政策原文</span></div>
+            </a>
+
+            <a class="card" id="c4" href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener" style="--acc:var(--a-red);--glow:rgba(255,122,102,.14)"
+              data-kw="目标院校 研究生院 招生信息网 招生简章 专业目录 复试细则 拟录取 参考书 院校 官方">
+              <div class="c-top">
+                <span class="ico">院</span>
+                <div class="c-title"><h3>目标院校研究生院</h3><p class="host">搜「学校名 + 研究生院」</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">简章、专业目录、复试细则、拟录取公示都在这儿首发，还能挖参考书版本与往年题型。</p>
+              <p class="note">不少院校复试完就撤公告，看到先存本地</p>
+              <div class="tags"><span>招生简章</span><span>复试细则</span><span>必看</span></div>
+            </a>
+
+          </div>
+        </section>
+
+        <!-- ---------- 组二 ---------- -->
+        <section class="group" id="g2" style="--acc:var(--a-blue)">
+          <div class="gh"><span class="bar"></span><h2>择校与查数据</h2><span>09</span><span class="gsub">先画范围，再比强弱</span></div>
+          <div class="cards">
+
+            <a class="card" id="c5" href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="院校库 yz.chsi.com.cn/sch 院校 查询 研招网 招生单位 地区 类型">
+              <div class="c-top">
+                <span class="ico">校</span>
+                <div class="c-title"><h3>研招网 · 院校库</h3><p class="host">yz.chsi.com.cn/sch/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">按地区、类型、主管部门筛学校，一页看清一所学校有哪些专业在招。</p>
+              <p class="note">先按「有没有你想读的专业」筛，再看城市和层次</p>
+              <div class="tags"><span>择校</span><span>官方库</span></div>
+            </a>
+
+            <a class="card" id="c6" href="https://yz.chsi.com.cn/zyk/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="专业库 yz.chsi.com.cn/zyk 专业 查询 考试科目 招生单位 学科 跨考">
+              <div class="c-top">
+                <span class="ico">专</span>
+                <div class="c-title"><h3>研招网 · 专业库</h3><p class="host">yz.chsi.com.cn/zyk/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">反着查：给一个专业名，列出全国招它的学校和各自考的科目。</p>
+              <p class="note">科目代码以库里最新一年为准，别拿旧帖对照</p>
+              <div class="tags"><span>择校</span><span>跨考</span><span>考什么</span></div>
+            </a>
+
+            <a class="card" id="c7" href="https://yz.chsi.com.cn/kyzx/zt/kyfs2022.shtml" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="历年分数线 yz.chsi.com.cn/kyzx/zt 国家线 分数线 自划线 34所 A区 B区">
+              <div class="c-top">
+                <span class="ico">线</span>
+                <div class="c-title"><h3>研招网 · 历年分数线</h3><p class="host">yz.chsi.com.cn/kyzx/zt/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">国家线逐年汇总，按学科门类和 A/B 区列清楚。定目标分先看这条线。</p>
+              <p class="note">专题页可能停在旧年，最新一年从研招网首页进</p>
+              <div class="tags"><span>国家线</span><span>估分</span></div>
+            </a>
+
+            <a class="card" id="c8" href="https://yz.chsi.com.cn/yzzt/kybk" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="考研百科 yz.chsi.com.cn/yzzt/kybk 常识 概念 学硕 专硕 一区 定向 推免 扫盲">
+              <div class="c-top">
+                <span class="ico">书</span>
+                <div class="c-title"><h3>研招网 · 考研百科</h3><p class="host">yz.chsi.com.cn/yzzt/kybk</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">学硕专硕、A/B 区、定向非定向、推免与统考，一条条讲清楚。刚决定考就来看。</p>
+              <p class="note">术语看它，具体规则回当年公告</p>
+              <div class="tags"><span>扫盲</span><span>常识</span></div>
+            </a>
+
+            <a class="card" id="c9" href="https://www.cdgdc.edu.cn/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="学科评估 学位中心 cdgdc.edu.cn 第四轮 学科 排名 权威 教育部 A+">
+              <div class="c-top">
+                <span class="ico">评</span>
+                <div class="c-title"><h3>学位中心 · 学科评估</h3><p class="host">www.cdgdc.edu.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">学科评估结果的出处，各校一级学科档次（A+、A、B+…）就发布在这里。</p>
+              <p class="note">评估分轮次，看清是哪一轮的结果</p>
+              <div class="tags"><span>学科排名</span><span>权威</span></div>
+            </a>
+
+            <a class="card" id="c10" href="https://www.shanghairanking.cn/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="软科 中国大学排名 shanghairanking.cn 排行榜 专业排名 高校">
+              <div class="c-top">
+                <span class="ico">软</span>
+                <div class="c-title"><h3>软科中国</h3><p class="host">www.shanghairanking.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">国内认可度较高的高校排行榜，总榜与专业榜都能查，适合做第一轮圈定。</p>
+              <p class="note">排名只是维度之一，专业强弱回学科评估看</p>
+              <div class="tags"><span>高校排名</span><span>圈定</span></div>
+            </a>
+
+            <a class="card" id="c11" href="http://www.nseac.com/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="金平果 科教评价网 nseac.com 大学排名 研究生教育 分专业 评价">
+              <div class="c-top">
+                <span class="ico">果</span>
+                <div class="c-title"><h3>金平果 · 科教评价网</h3><p class="host">www.nseac.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">做研究生教育分学科、分专业排名的老牌站，给候选院校找第二份交叉参照。</p>
+              <p class="note">口径不同，两份都排前面的才是真强</p>
+              <div class="tags"><span>研究生排名</span><span>交叉验证</span></div>
+            </a>
+
+            <a class="card" id="c12" href="https://kaoyan.eol.cn/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="中国教育在线 掌上考研 kaoyan.eol.cn 报录数据 院校档案 择校 对比 真题 复习">
+              <div class="c-top">
+                <span class="ico">掌</span>
+                <div class="c-title"><h3>中国教育在线 · 掌上考研</h3><p class="host">kaoyan.eol.cn</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">院校档案、报录数据、分数线、指南与部分真题都在一处，横向比几所学校最快。</p>
+              <p class="note">汇总数据会滞后，科目和人数回官网核验</p>
+              <div class="tags"><span>报录数据</span><span>择校对比</span></div>
+            </a>
+
+            <a class="card" id="c13" href="https://www.chinakaoyan.com/baolubi/" target="_blank" rel="noopener" style="--acc:var(--a-blue);--glow:rgba(107,168,255,.15)"
+              data-kw="报录比 chinakaoyan.com/baolubi 报考人数 录取人数 竞争 数据 查询">
+              <div class="c-top">
+                <span class="ico">比</span>
+                <div class="c-title"><h3>报录比查询</h3><p class="host">chinakaoyan.com/baolubi/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">按学校查报考与录取的比值，一眼看出谁是真热门、谁被低估。</p>
+              <p class="note">第三方整理只能参考，数字回官网或研招网核</p>
+              <div class="tags"><span>竞争强度</span><span>数据</span></div>
+            </a>
+
+          </div>
+        </section>
+
+        <!-- ---------- 组三 ---------- -->
+        <section class="group" id="g3" style="--acc:var(--a-green)">
+          <div class="gh"><span class="bar"></span><h2>真题与资料</h2><span>04</span><span class="gsub">公共课真题在这儿凑齐</span></div>
+          <div class="cards">
+
+            <a class="card" id="c14" href="https://kaoyan.eol.cn/e_ky/zt/common/zhenti/" target="_blank" rel="noopener" style="--acc:var(--a-green);--glow:rgba(78,201,160,.15)"
+              data-kw="历年真题 中国教育在线 kaoyan.eol.cn/e_ky/zt/common/zhenti 无水印 答案 英语 政治 数学">
+              <div class="c-top">
+                <span class="ico">真</span>
+                <div class="c-title"><h3>教育在线 · 历年考研真题</h3><p class="host">kaoyan.eol.cn/e_ky/zt/common/zhenti/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">公共课真题的常青页，无水印、带答案解析，按年份科目排好，直接在线看。</p>
+              <p class="note">专业课真题不在这儿，得去院校官网找</p>
+              <div class="tags"><span>公共课</span><span>有答案</span><span>无水印</span></div>
+            </a>
+
+            <a class="card" id="c15" href="https://kaoyan.koolearn.com/zhuanti/yxk_zt/" target="_blank" rel="noopener" style="--acc:var(--a-green);--glow:rgba(78,201,160,.15)"
+              data-kw="新东方 历年真题 kaoyan.koolearn.com 水印 答案 英语 数学 政治 解析 讲解">
+              <div class="c-top">
+                <span class="ico">新</span>
+                <div class="c-title"><h3>新东方 · 历年真题专题</h3><p class="host">kaoyan.koolearn.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">第二份公共课真题汇总，带答案与讲解，卷面有水印，缺年份时来这儿补。</p>
+              <p class="note">两份答案不一致，以大纲和教材为准</p>
+              <div class="tags"><span>公共课</span><span>有讲解</span></div>
+            </a>
+
+            <a class="card" id="c16" href="https://zhenti.burningvocabulary.com/" target="_blank" rel="noopener" style="--acc:var(--a-green);--glow:rgba(78,201,160,.15)"
+              data-kw="燃词汇 真题库 zhenti.burningvocabulary.com 英语 四六级 专八 无水印 可下载 打印">
+              <div class="c-top">
+                <span class="ico">燃</span>
+                <div class="c-title"><h3>燃词汇 · 真题库</h3><p class="host">zhenti.burningvocabulary.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">考研英语、四六级、专八真题打包，无水印、可下载，想按套打印做最顺手。</p>
+              <p class="note">下载后自己核一下年份是否齐全</p>
+              <div class="tags"><span>可下载</span><span>整卷打印</span></div>
+            </a>
+
+            <a class="card" id="c17" href="https://www.yjbys.com/kaoyan/" target="_blank" rel="noopener" style="--acc:var(--a-green);--glow:rgba(78,201,160,.15)"
+              data-kw="应届毕业生网 yjbys.com 考研 模板 作文 自荐信 复试 自我介绍 复习方法">
+              <div class="c-top">
+                <span class="ico">应</span>
+                <div class="c-title"><h3>应届毕业生网 · 考研</h3><p class="host">www.yjbys.com/kaoyan/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">复习方法加现成模板：英语作文、复试自我介绍、给导师的自荐信都能直接改。</p>
+              <p class="note">模板只借结构，细节必须自己填实</p>
+              <div class="tags"><span>模板</span><span>自荐信</span></div>
+            </a>
+
+          </div>
+        </section>
+
+        <!-- ---------- 组四 ---------- -->
+        <section class="group" id="g4" style="--acc:var(--a-amber)">
+          <div class="gh"><span class="bar"></span><h2>资讯与社区</h2><span>04</span><span class="gsub">调剂那几天的信息来源</span></div>
+          <div class="cards">
+
+            <a class="card" id="c18" href="https://www.chinakaoyan.com/" target="_blank" rel="noopener" style="--acc:var(--a-amber);--glow:rgba(242,193,78,.14)"
+              data-kw="中国考研网 考研信息网 chinakaoyan.com 资讯 调剂 动态 报录 辅助">
+              <div class="c-top">
+                <span class="ico">讯</span>
+                <div class="c-title"><h3>中国考研网</h3><p class="host">www.chinakaoyan.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">老牌资讯站，报名、查分、调剂窗口期会同步整理各地动态和官方调剂消息。</p>
+              <p class="note">只当辅助源，名额回院校公告和研招网核</p>
+              <div class="tags"><span>调剂动态</span><span>资讯</span></div>
+            </a>
+
+            <a class="card" id="c19" href="http://muchong.com/bbs/" target="_blank" rel="noopener" style="--acc:var(--a-amber);--glow:rgba(242,193,78,.14)"
+              data-kw="小木虫 muchong.com/bbs 导师 课题组 调剂 理工科 学硕 论坛 社区">
+              <div class="c-top">
+                <span class="ico">虫</span>
+                <div class="c-title"><h3>小木虫 · 论坛</h3><p class="host">muchong.com/bbs/</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">界面旧但实在：导师评价、课题组真实情况、调剂经验都有，理工科和学硕最受用。</p>
+              <p class="note">至少三个不同说法对得上再采信</p>
+              <div class="tags"><span>导师</span><span>课题组</span><span>调剂</span></div>
+            </a>
+
+            <a class="card" id="c20" href="http://bbs.kaoyan.com/" target="_blank" rel="noopener" style="--acc:var(--a-amber);--glow:rgba(242,193,78,.14)"
+              data-kw="考研帮 bbs.kaoyan.com 社区 经验 复试 踩坑 学长学姐 互助">
+              <div class="c-top">
+                <span class="ico">帮</span>
+                <div class="c-title"><h3>考研帮 · 论坛</h3><p class="host">bbs.kaoyan.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">往届学长学姐的备考故事都沉淀在这儿，能提前摸清目标院校复试的真实画风。</p>
+              <p class="note">主观感受居多，别把个别经历当普遍规则</p>
+              <div class="tags"><span>复试经验</span><span>社区</span></div>
+            </a>
+
+            <a class="card" id="c21" href="http://www.freekaoyan.com/" target="_blank" rel="noopener" style="--acc:var(--a-amber);--glow:rgba(242,193,78,.14)"
+              data-kw="Free考研论坛 freekaoyan.com 资料 经验 论坛 下载 专业课 回忆版">
+              <div class="c-top">
+                <span class="ico">F</span>
+                <div class="c-title"><h3>Free 考研论坛</h3><p class="host">www.freekaoyan.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">老论坛，主打资料分享和院校板块，专业课回忆版和旧年资料更容易在这儿翻到。</p>
+              <p class="note">老帖年份久，科目改过的内容不能直接用</p>
+              <div class="tags"><span>专业课资料</span><span>老论坛</span></div>
+            </a>
+
+          </div>
+        </section>
+
+        <!-- ---------- 组五 ---------- -->
+        <section class="group" id="g5" style="--acc:var(--a-violet)">
+          <div class="gh"><span class="bar"></span><h2>科研与工具</h2><span>03</span><span class="gsub">复试前两周用得上</span></div>
+          <div class="cards">
+
+            <a class="card" id="c22" href="https://www.cnki.net/" target="_blank" rel="noopener" style="--acc:var(--a-violet);--glow:rgba(169,139,255,.15)"
+              data-kw="知网 cnki.net 论文 文献 导师 研究方向 前沿 专业课 复试 学硕">
+              <div class="c-top">
+                <span class="ico">知</span>
+                <div class="c-title"><h3>中国知网</h3><p class="host">www.cnki.net</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">读目标导师近年的论文，摸清课题组在做什么，面试时能接上话。</p>
+              <p class="note">校内 IP 或图书馆账号通常可免费下载</p>
+              <div class="tags"><span>导师论文</span><span>研究方向</span></div>
+            </a>
+
+            <a class="card" id="c23" href="http://www.ncpssd.org/" target="_blank" rel="noopener" style="--acc:var(--a-violet);--glow:rgba(169,139,255,.15)"
+              data-kw="国家哲学社会科学文献中心 ncpssd.org 免费 论文 期刊 社科 文献 下载 文科">
+              <div class="c-top">
+                <span class="ico">哲</span>
+                <div class="c-title"><h3>国家哲社文献中心</h3><p class="host">www.ncpssd.org</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">社科类期刊全文的免费入口，注册就能下。文科生读文献、写综述用它最划算。</p>
+              <p class="note">只收哲社类期刊，理工文献仍回知网</p>
+              <div class="tags"><span>免费下载</span><span>文科</span></div>
+            </a>
+
+            <a class="card" id="c24" href="https://cn.linguee.com/" target="_blank" rel="noopener" style="--acc:var(--a-violet);--glow:rgba(169,139,255,.15)"
+              data-kw="Linguee linguee 翻译 双语 例句 英语 术语 论文 摘要 写作">
+              <div class="c-top">
+                <span class="ico">L</span>
+                <div class="c-title"><h3>Linguee · 双语例句</h3><p class="host">cn.linguee.com</p></div>
+                <span class="c-arrow">↗</span>
+              </div>
+              <p class="desc">查词直接给真实双语例句，能看出一个表达在学术语境里怎么用。翻摘要很顺手。</p>
+              <p class="note">例句是语料不是标准答案，术语按领域惯用</p>
+              <div class="tags"><span>英文摘要</span><span>术语</span></div>
+            </a>
+
+          </div>
+        </section>
+
+        <div class="empty" id="empty">
+          <b>没有匹配的入口</b>
+          <p>换个关键词试试：真题、报录比、调剂、排名，或者直接看全部。</p>
+          <button type="button" id="reset">清空搜索，看全部 24 个</button>
+        </div>
+
+        <!-- ---------- 广东院校 ---------- -->
+        <section class="gd" id="gd">
+          <div class="gd-h"><b>广东院校研究生院，直接进</b><span>择校阶段最常被点开的七所</span></div>
+          <div class="gd-list">
+            <a href="http://graduate.sysu.edu.cn/" target="_blank" rel="noopener"><b>中山大学</b><span>graduate.sysu.edu.cn</span></a>
+            <a href="http://www2.scut.edu.cn/graduate/" target="_blank" rel="noopener"><b>华南理工大学</b><span>www2.scut.edu.cn</span></a>
+            <a href="https://yz.jnu.edu.cn/" target="_blank" rel="noopener"><b>暨南大学</b><span>yz.jnu.edu.cn</span></a>
+            <a href="https://yz.scnu.edu.cn/" target="_blank" rel="noopener"><b>华南师范大学</b><span>yz.scnu.edu.cn</span></a>
+            <a href="https://yjsy.scau.edu.cn/" target="_blank" rel="noopener"><b>华南农业大学</b><span>yjsy.scau.edu.cn</span></a>
+            <a href="https://yz.szu.edu.cn/" target="_blank" rel="noopener"><b>深圳大学</b><span>yz.szu.edu.cn</span></a>
+            <a href="https://yjs.gdut.edu.cn/" target="_blank" rel="noopener"><b>广东工业大学</b><span>yjs.gdut.edu.cn</span></a>
+          </div>
+          <p class="gd-note">名单外就搜「学校名 + 研究生院」，认准 edu.cn 域名那个，别点搜索结果里的广告位。</p>
+        </section>
+
+        <!-- ---------- 三条 ---------- -->
+        <section class="rules">
+          <div class="rules-h"><b>收藏不等于掌握，三条就够</b><span>比多存一百个链接管用</span></div>
+          <div class="rule-cards">
+            <div class="rc"><em>01</em><b>政策变动只认官网</b><p>研招网和院校研究生院的公告是原文，群里的截图、博主的解读都是二手，冲突时以前者为准。</p></div>
+            <div class="rc"><em>02</em><b>数据必须二次核验</b><p>报录比、分数线、招生人数，整合平台只用来快速比对，落定前一定回院校官网对一遍。</p></div>
+            <div class="rc"><em>03</em><b>社区只当视角</b><p>经验帖的价值在于让你知道有哪几种可能，不在于替你下结论。两三条说法都对得上才值得信。</p></div>
+          </div>
+        </section>
+
       </div>
-      <div class="chips" id="chips">
-        <button class="chip" type="button" data-stage="all" aria-pressed="true">全部</button>
-        <button class="chip" type="button" data-stage="signup" aria-pressed="false">报名政策</button>
-        <button class="chip" type="button" data-stage="pick" aria-pressed="false">择校查数据</button>
-        <button class="chip" type="button" data-stage="paper" aria-pressed="false">真题资料</button>
-        <button class="chip" type="button" data-stage="info" aria-pressed="false">资讯社区</button>
-        <button class="chip" type="button" data-stage="tool" aria-pressed="false">科研工具</button>
-      </div>
-      <div class="count" id="count" aria-live="polite">共 24 个入口</div>
     </div>
   </div>
 
-  <section class="list" id="list">
+  <footer>
     <div class="wrap">
-
-      <!-- ---------- 组一：报名与政策 ---------- -->
-      <div class="group" id="g1">
-        <div class="gh"><h2>一 · 报名与政策（只认这几家）</h2><span>04 个入口</span></div>
-        <div class="cards">
-
-          <article class="card" id="c1" data-stage="signup"
-            data-kw="研招网 中国研究生招生信息网 yz.chsi.com.cn 网报 网上确认 调剂系统 查分 官方 报名">
-            <div class="c-top"><span class="c-no">01</span><span class="c-tag official">官方</span></div>
-            <h3><a href="https://yz.chsi.com.cn/" target="_blank" rel="noopener">研招网 · 中国研究生招生信息网</a></h3>
-            <p class="host">yz.chsi.com.cn</p>
-            <p class="what">考研的总入口。网报、网上确认、查分、调剂系统全在这里跑，网上流传的任何说法都以它公示的为准。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>9—10 月网报与确认、12 月后查分、3—4 月调剂</dd>
-              <dt>记住一句</dt><dd class="warn">报考规则、统考政策，只认官网原文</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/" target="_blank" rel="noopener">打开研招网 →</a>
-          </article>
-
-          <article class="card" id="c2" data-stage="signup"
-            data-kw="学信网 chsi.com.cn 学籍 学历 校验 档案 报名失败 官方">
-            <div class="c-top"><span class="c-no">02</span><span class="c-tag official">官方</span></div>
-            <h3><a href="https://www.chsi.com.cn/" target="_blank" rel="noopener">学信网</a></h3>
-            <p class="host">www.chsi.com.cn</p>
-            <p class="what">网报要做学籍学历校验，信息对不上会直接导致报名失败。报名前先登进来核对姓名、身份证号、毕业院校和专业名称。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>网报前一周必做一次，别等提交当天才发现</dd>
-              <dt>记住一句</dt><dd class="warn">档案有误要提前走更正流程，报名期间来不及改</dd>
-            </dl>
-            <a class="go" href="https://www.chsi.com.cn/" target="_blank" rel="noopener">核对学籍学历 →</a>
-          </article>
-
-          <article class="card" id="c3" data-stage="signup"
-            data-kw="中国教育考试网 neea.edu.cn 统考 政策 文件 官方 考试">
-            <div class="c-top"><span class="c-no">03</span><span class="c-tag official">官方</span></div>
-            <h3><a href="https://www.neea.edu.cn/" target="_blank" rel="noopener">中国教育考试网</a></h3>
-            <p class="host">www.neea.edu.cn</p>
-            <p class="what">国家级考试的官方发布口。考研不在这儿报名，但各类统考政策文件在这里公示，听到「今年政策变了」就来查原文。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>政策说法打架、需要核对原文的时候</dd>
-              <dt>记住一句</dt><dd>看文件编号和发布日期，截图转发的版本常缺上下文</dd>
-            </dl>
-            <a class="go" href="https://www.neea.edu.cn/" target="_blank" rel="noopener">查政策原文 →</a>
-          </article>
-
-          <article class="card" id="c4" data-stage="signup pick"
-            data-kw="目标院校 研究生院 招生信息网 招生简章 专业目录 复试细则 拟录取 参考书 院校 官方">
-            <div class="c-top"><span class="c-no">04</span><span class="c-tag official">官方</span></div>
-            <h3><a href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener">目标院校研究生院 / 招生信息网</a></h3>
-            <p class="host">搜「学校名 + 研究生院」，认准 edu.cn 域名</p>
-            <p class="what">定了学校之后的头号阵地：招生简章、专业目录、复试细则、拟录取公示都在这儿首发。还能挖到官方指定参考书版本、校内期末卷、往年题型。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>择校看简章与目录；专业增减、科目调整也在这里公告</dd>
-              <dt>记住一句</dt><dd class="warn">不少院校复试结束就撤公告，看到先存本地</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener">按院校查一查 →</a>
-          </article>
-
+      <div class="f-grid">
+        <div>
+          <h2>信息差抹平了，努力才落得下去</h2>
+          <p>把这几个门认熟，择校、报名、出分、调剂四个节点定时来看一眼，比无目的囤资料省时间得多。</p>
+        </div>
+        <div class="f-links">
+          <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/" target="_blank" rel="noopener"><span>知识星球 · 全部资源</span><span class="k">→</span></a>
+          <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/" target="_blank" rel="noopener"><span>公众号：大学生情报局</span><span class="k">→</span></a>
         </div>
       </div>
-
-      <!-- ---------- 组二：择校与查数据 ---------- -->
-      <div class="group" id="g2">
-        <div class="gh"><h2>二 · 择校与查数据</h2><span>09 个入口</span></div>
-        <div class="cards">
-
-          <article class="card" id="c5" data-stage="pick"
-            data-kw="院校库 yz.chsi.com.cn/sch 院校 查询 研招网 招生单位 双一流 地区">
-            <div class="c-top"><span class="c-no">05</span><span class="c-tag data">数据库</span></div>
-            <h3><a href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener">研招网 · 院校库</a></h3>
-            <p class="host">yz.chsi.com.cn/sch/</p>
-            <p class="what">按地区、院校类型、主管部门筛学校，一页看清某所学校的招生单位性质、研究生院是否设置、都有哪些专业在招。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>圈定 5—8 所目标院校的那两周</dd>
-              <dt>记住一句</dt><dd>先按「有没有你想读的专业」筛，再看城市和层次</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/sch/" target="_blank" rel="noopener">进院校库 →</a>
-          </article>
-
-          <article class="card" id="c6" data-stage="pick paper"
-            data-kw="专业库 yz.chsi.com.cn/zyk 专业 查询 考试科目 招生单位 学科 门类">
-            <div class="c-top"><span class="c-no">06</span><span class="c-tag data">数据库</span></div>
-            <h3><a href="https://yz.chsi.com.cn/zyk/" target="_blank" rel="noopener">研招网 · 专业库</a></h3>
-            <p class="host">yz.chsi.com.cn/zyk/</p>
-            <p class="what">反着查：给一个专业名，列出全国所有招这个专业的学校，以及各自考什么科目。跨考生摸清「这个专业到底有多少家在招」全靠它。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>纠结学硕专硕、想知道某专业全国布局的时候</dd>
-              <dt>记住一句</dt><dd>科目代码以库里最新一年的为准，别拿旧帖对照</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/zyk/" target="_blank" rel="noopener">进专业库 →</a>
-          </article>
-
-          <article class="card" id="c7" data-stage="pick"
-            data-kw="历年分数线 yz.chsi.com.cn/kyzx/zt 国家线 分数线 自划线 34所 历年">
-            <div class="c-top"><span class="c-no">07</span><span class="c-tag data">数据库</span></div>
-            <h3><a href="https://yz.chsi.com.cn/kyzx/zt/kyfs2022.shtml" target="_blank" rel="noopener">研招网 · 历年分数线专题</a></h3>
-            <p class="host">yz.chsi.com.cn/kyzx/zt/</p>
-            <p class="what">国家线逐年汇总，按学科门类和 A/B 区列得清清楚楚。判断自己大概要考多少分，先看这条线，再看院校自己的院线和复试线。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>定目标分数、估分后判断能不能进复试</dd>
-              <dt>记住一句</dt><dd>专题页年份可能停在旧年，最新一年从研招网首页进</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/kyzx/zt/kyfs2022.shtml" target="_blank" rel="noopener">看历年国家线 →</a>
-          </article>
-
-          <article class="card" id="c8" data-stage="pick info"
-            data-kw="考研百科 yz.chsi.com.cn/yzzt/kybk 常识 概念 学硕 专硕 一区二区 定向 非定向 科普">
-            <div class="c-top"><span class="c-no">08</span><span class="c-tag data">科普</span></div>
-            <h3><a href="https://yz.chsi.com.cn/yzzt/kybk" target="_blank" rel="noopener">研招网 · 考研百科</a></h3>
-            <p class="host">yz.chsi.com.cn/yzzt/kybk</p>
-            <p class="what">刚决定考研那几天的扫盲页：学硕与专硕的区别、A/B 区怎么划、定向与非定向、推免和统考什么关系，一条条解释清楚。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>入学前先把术语搞懂，后面看公告才不懵</dd>
-              <dt>记住一句</dt><dd>概念类的看它，具体规则仍要回到当年公告</dd>
-            </dl>
-            <a class="go" href="https://yz.chsi.com.cn/yzzt/kybk" target="_blank" rel="noopener">补一遍常识 →</a>
-          </article>
-
-          <article class="card" id="c9" data-stage="pick"
-            data-kw="学科评估 学位中心 cdgdc.edu.cn 第四轮 学科 排名 权威 教育部">
-            <div class="c-top"><span class="c-no">09</span><span class="c-tag rank">排名</span></div>
-            <h3><a href="https://www.cdgdc.edu.cn/" target="_blank" rel="noopener">教育部学位与研究生教育发展中心</a></h3>
-            <p class="host">www.cdgdc.edu.cn</p>
-            <p class="what">学科评估结果的出处，全国各高校一级学科的档次（A+、A、B+…）就发布在这里。两个专业之间拿不定主意，用它比学科实力最稳。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>同层次学校之间比专业强弱的时候</dd>
-              <dt>记住一句</dt><dd>评估分轮次，注意看清是哪一轮的结果</dd>
-            </dl>
-            <a class="go" href="https://www.cdgdc.edu.cn/" target="_blank" rel="noopener">查学科评估 →</a>
-          </article>
-
-          <article class="card" id="c10" data-stage="pick"
-            data-kw="软科 中国大学排名 shanghairanking.cn 排行榜 专业排名 高校 世界一流">
-            <div class="c-top"><span class="c-no">10</span><span class="c-tag rank">榜单</span></div>
-            <h3><a href="https://www.shanghairanking.cn/" target="_blank" rel="noopener">软科中国</a></h3>
-            <p class="host">www.shanghairanking.cn</p>
-            <p class="what">国内认可度较高的高校排行榜，院校总榜和专业榜都能查。刚起步、连目标范围都没画出来时，用它做第一轮圈定。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>还在「考哪儿」的阶段，需要一份候选名单</dd>
-              <dt>记住一句</dt><dd>排名只是维度之一，专业实力回学科评估看</dd>
-            </dl>
-            <a class="go" href="https://www.shanghairanking.cn/" target="_blank" rel="noopener">看软科排名 →</a>
-          </article>
-
-          <article class="card" id="c11" data-stage="pick"
-            data-kw="金平果 科教评价网 nseac.com 大学排名 研究生教育 分专业 评价">
-            <div class="c-top"><span class="c-no">11</span><span class="c-tag rank">榜单</span></div>
-            <h3><a href="http://www.nseac.com/" target="_blank" rel="noopener">金平果 · 科教评价网</a></h3>
-            <p class="host">www.nseac.com</p>
-            <p class="what">做研究生教育分学科、分专业排名的老牌评价站，按学校或按专业都能查。想给候选院校再找一份交叉参照，用它和软科对照看。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>候选名单定下来，需要第二个排名维度</dd>
-              <dt>记住一句</dt><dd>不同榜单口径不同，两份都排前面的才是真强</dd>
-            </dl>
-            <a class="go" href="http://www.nseac.com/" target="_blank" rel="noopener">看金平果 →</a>
-          </article>
-
-          <article class="card" id="c12" data-stage="pick info paper"
-            data-kw="中国教育在线 掌上考研 kaoyan.eol.cn 报录数据 院校档案 择校 对比 真题 复习">
-            <div class="c-top"><span class="c-no">12</span><span class="c-tag">整合</span></div>
-            <h3><a href="https://kaoyan.eol.cn/" target="_blank" rel="noopener">中国教育在线 · 掌上考研</a></h3>
-            <p class="host">kaoyan.eol.cn</p>
-            <p class="what">院校档案、历年报录数据、分数线、报考指南、复习经验和部分真题都在一处，横向对比几所院校的难度用它最快。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>择校对比、补报录数据、找真题线索</dd>
-              <dt>记住一句</dt><dd class="warn">汇总类数据会滞后，科目和人数必须回院校官网核验</dd>
-            </dl>
-            <a class="go" href="https://kaoyan.eol.cn/" target="_blank" rel="noopener">打开掌上考研 →</a>
-          </article>
-
-          <article class="card" id="c13" data-stage="pick"
-            data-kw="报录比 chinakaoyan.com/baolubi 报考人数 录取人数 竞争 数据 查询">
-            <div class="c-top"><span class="c-no">13</span><span class="c-tag data">数据库</span></div>
-            <h3><a href="https://www.chinakaoyan.com/baolubi/" target="_blank" rel="noopener">报录比查询 · 中国考研网</a></h3>
-            <p class="host">www.chinakaoyan.com/baolubi/</p>
-            <p class="what">按学校查报考人数与录取人数的比值，一眼看出哪所学校是真热门。判断「这所我够不够格」比看分数线更直观。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>两所学校层次差不多，用竞争强度做最后一刀</dd>
-              <dt>记住一句</dt><dd class="warn">第三方整理的数字只能参考，最终回院校官网或研招网核</dd>
-            </dl>
-            <a class="go" href="https://www.chinakaoyan.com/baolubi/" target="_blank" rel="noopener">查报录比 →</a>
-          </article>
-
+      <div class="f-bottom">
+        <div class="visits" id="visits" hidden>
+          <span class="live"></span>
+          <span>累计访客</span><span class="n" id="v-total">0</span>
+          <span>｜</span>
+          <span>今日</span><span class="n" id="v-today">0</span>
         </div>
-      </div>
-
-      <!-- ---------- 组三：真题与资料 ---------- -->
-      <div class="group" id="g3">
-        <div class="gh"><h2>三 · 真题与资料</h2><span>04 个入口</span></div>
-        <div class="cards">
-
-          <article class="card" id="c14" data-stage="paper"
-            data-kw="历年真题 中国教育在线 kaoyan.eol.cn/e_ky/zt/common/zhenti 无水印 答案 英语 政治 数学">
-            <div class="c-top"><span class="c-no">14</span><span class="c-tag">真题</span></div>
-            <h3><a href="https://kaoyan.eol.cn/e_ky/zt/common/zhenti/" target="_blank" rel="noopener">中国教育在线 · 历年考研真题</a></h3>
-            <p class="host">kaoyan.eol.cn/e_ky/zt/common/zhenti/</p>
-            <p class="what">公共课历年真题的常青页，无水印、带答案解析，按年份和科目排好，直接在线看。刷第一遍真题从这里下最省事。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>进入真题阶段的第一周，先把近十年卷子备齐</dd>
-              <dt>记住一句</dt><dd>专业课真题不在这儿，得去目标院校官网或学院渠道找</dd>
-            </dl>
-            <a class="go" href="https://kaoyan.eol.cn/e_ky/zt/common/zhenti/" target="_blank" rel="noopener">下公共课真题 →</a>
-          </article>
-
-          <article class="card" id="c15" data-stage="paper"
-            data-kw="新东方 历年真题 kaoyan.koolearn.com 水印 答案 英语 数学 政治 解析">
-            <div class="c-top"><span class="c-no">15</span><span class="c-tag">真题</span></div>
-            <h3><a href="https://kaoyan.koolearn.com/zhuanti/yxk_zt/" target="_blank" rel="noopener">新东方在线 · 历年真题专题</a></h3>
-            <p class="host">kaoyan.koolearn.com</p>
-            <p class="what">另一份公共课真题汇总，带答案与讲解。卷面有水印，适合当第二来源：教育在线那份缺年份或者页面打不开时，来这里补。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>对答案、看某道题的另一种解法</dd>
-              <dt>记住一句</dt><dd>两份答案不一致时，以官方大纲和教材为准</dd>
-            </dl>
-            <a class="go" href="https://kaoyan.koolearn.com/zhuanti/yxk_zt/" target="_blank" rel="noopener">打开真题专题 →</a>
-          </article>
-
-          <article class="card" id="c16" data-stage="paper"
-            data-kw="燃词汇 真题库 zhenti.burningvocabulary.com 英语 四六级 专八 无水印 可下载">
-            <div class="c-top"><span class="c-no">16</span><span class="c-tag">真题</span></div>
-            <h3><a href="https://zhenti.burningvocabulary.com/" target="_blank" rel="noopener">燃词汇 · 真题库</a></h3>
-            <p class="host">zhenti.burningvocabulary.com</p>
-            <p class="what">考研英语、四六级、专八真题打包在一起，无水印、可下载，排版干净。想按套打印出来做，这个站最顺手。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>需要整卷打印、模拟考场计时做</dd>
-              <dt>记住一句</dt><dd>下载后自己核对一下年份是否齐全</dd>
-            </dl>
-            <a class="go" href="https://zhenti.burningvocabulary.com/" target="_blank" rel="noopener">进真题库 →</a>
-          </article>
-
-          <article class="card" id="c17" data-stage="paper info"
-            data-kw="应届毕业生网 yjbys.com 考研 模板 作文 自荐信 复试 自我介绍 复习方法">
-            <div class="c-top"><span class="c-no">17</span><span class="c-tag">资料</span></div>
-            <h3><a href="https://www.yjbys.com/kaoyan/" target="_blank" rel="noopener">应届毕业生网 · 考研板块</a></h3>
-            <p class="host">www.yjbys.com/kaoyan/</p>
-            <p class="what">复习方法和现成模板的集散地：初试的复习规划、复试的英语自我介绍、给导师的自荐信，都有能直接改的版本。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>要写自荐信、准备复试口语、找复习节奏参考</dd>
-              <dt>记住一句</dt><dd>模板只借结构，专业内容和院校细节必须自己填实</dd>
-            </dl>
-            <a class="go" href="https://www.yjbys.com/kaoyan/" target="_blank" rel="noopener">打开考研板块 →</a>
-          </article>
-
-        </div>
-      </div>
-
-      <!-- ---------- 组四：资讯与社区 ---------- -->
-      <div class="group" id="g4">
-        <div class="gh"><h2>四 · 资讯与社区</h2><span>04 个入口</span></div>
-        <div class="cards">
-
-          <article class="card" id="c18" data-stage="info"
-            data-kw="中国考研网 考研信息网 chinakaoyan.com 资讯 调剂 动态 报录 辅助">
-            <div class="c-top"><span class="c-no">18</span><span class="c-tag">资讯</span></div>
-            <h3><a href="https://www.chinakaoyan.com/" target="_blank" rel="noopener">中国考研网（考研信息网）</a></h3>
-            <p class="host">www.chinakaoyan.com</p>
-            <p class="what">老牌资讯站。报名、查分、调剂窗口期会同步整理各地动态，也会汇总来自官方渠道的调剂消息，省得自己一所所翻。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>调剂那几天刷动态，看哪几所学校放了名额</dd>
-              <dt>记住一句</dt><dd class="warn">只当辅助源，名额与条件必须回院校公告和研招网核对</dd>
-            </dl>
-            <a class="go" href="https://www.chinakaoyan.com/" target="_blank" rel="noopener">打开中国考研网 →</a>
-          </article>
-
-          <article class="card" id="c19" data-stage="info"
-            data-kw="小木虫 muchong.com/bbs 导师 课题组 调剂 理工科 学硕 论坛 社区">
-            <div class="c-top"><span class="c-no">19</span><span class="c-tag data">社区</span></div>
-            <h3><a href="http://muchong.com/bbs/" target="_blank" rel="noopener">小木虫 · 论坛</a></h3>
-            <p class="host">muchong.com/bbs/</p>
-            <p class="what">界面看着旧，但对理工科和学硕考生很实在：导师评价、课题组真实情况、调剂经验交流都在里面。纠结选哪个导师时，来这儿补视角。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>复试前了解课题组，调剂阶段找缺额线索</dd>
-              <dt>记住一句</dt><dd>帖子是个人视角，至少三个不同说法对得上再采信</dd>
-            </dl>
-            <a class="go" href="http://muchong.com/bbs/" target="_blank" rel="noopener">进小木虫论坛 →</a>
-          </article>
-
-          <article class="card" id="c20" data-stage="info"
-            data-kw="考研帮 bbs.kaoyan.com 社区 经验 复试 踩坑 学长学姐 互助">
-            <div class="c-top"><span class="c-no">20</span><span class="c-tag data">社区</span></div>
-            <h3><a href="http://bbs.kaoyan.com/" target="_blank" rel="noopener">考研帮 · 论坛</a></h3>
-            <p class="host">bbs.kaoyan.com</p>
-            <p class="what">考生互助社区。往届学长学姐的真实备考故事都沉淀在这儿，能提前摸清目标院校复试的真实画风，以及专业课复习踩过哪些坑。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>定复试策略前，先看同校同专业的人怎么走过</dd>
-              <dt>记住一句</dt><dd class="warn">主观感受居多，别把个别经历当成普遍规则</dd>
-            </dl>
-            <a class="go" href="http://bbs.kaoyan.com/" target="_blank" rel="noopener">进考研帮论坛 →</a>
-          </article>
-
-          <article class="card" id="c21" data-stage="info"
-            data-kw="Free考研论坛 freekaoyan.com 资料 经验 论坛 下载 社区">
-            <div class="c-top"><span class="c-no">21</span><span class="c-tag data">社区</span></div>
-            <h3><a href="http://www.freekaoyan.com/" target="_blank" rel="noopener">Free 考研论坛</a></h3>
-            <p class="host">www.freekaoyan.com</p>
-            <p class="what">老论坛，主打资料分享和院校板块讨论。找某些学校的专业课回忆版、旧年资料时，比新社区更容易翻到存货。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>专业课资料在官网找不到线索时的补充渠道</dd>
-              <dt>记住一句</dt><dd>老帖年份久，科目早改过的内容不能直接用</dd>
-            </dl>
-            <a class="go" href="http://www.freekaoyan.com/" target="_blank" rel="noopener">打开论坛 →</a>
-          </article>
-
-        </div>
-      </div>
-
-      <!-- ---------- 组五：科研与工具 ---------- -->
-      <div class="group" id="g5">
-        <div class="gh"><h2>五 · 科研与工具</h2><span>03 个入口</span></div>
-        <div class="cards">
-
-          <article class="card" id="c22" data-stage="tool"
-            data-kw="知网 cnki.net 论文 文献 导师 研究方向 前沿 专业课 复试 学硕">
-            <div class="c-top"><span class="c-no">22</span><span class="c-tag">学术</span></div>
-            <h3><a href="https://www.cnki.net/" target="_blank" rel="noopener">中国知网</a></h3>
-            <p class="host">www.cnki.net</p>
-            <p class="what">学硕考生的刚需工具。读目标导师近年的论文，摸清课题组在做什么，面试时能接上话；专业课里抽象的概念也能靠文献读通。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>复试前两周锁定 2—3 位导师，各读两三篇代表作</dd>
-              <dt>记住一句</dt><dd>校内 IP 或图书馆账号通常可免费下载，别急着付费</dd>
-            </dl>
-            <a class="go" href="https://www.cnki.net/" target="_blank" rel="noopener">打开知网 →</a>
-          </article>
-
-          <article class="card" id="c23" data-stage="tool"
-            data-kw="国家哲学社会科学文献中心 ncpssd.org 免费 论文 期刊 社科 文献 下载">
-            <div class="c-top"><span class="c-no">23</span><span class="c-tag">学术</span></div>
-            <h3><a href="http://www.ncpssd.org/" target="_blank" rel="noopener">国家哲学社会科学文献中心</a></h3>
-            <p class="host">www.ncpssd.org</p>
-            <p class="what">社科类论文的免费入口，注册即可下载期刊全文。文科考生读导师文章、写文献综述，用它比在知网付费下载划算得多。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>文科专业课要读文献、写综述的时候</dd>
-              <dt>记住一句</dt><dd>收的是哲社类期刊，理工科文献仍然回知网</dd>
-            </dl>
-            <a class="go" href="http://www.ncpssd.org/" target="_blank" rel="noopener">进文献中心 →</a>
-          </article>
-
-          <article class="card" id="c24" data-stage="tool paper"
-            data-kw="Linguee linguee 翻译 双语 例句 英语 术语 论文 写作">
-            <div class="c-top"><span class="c-no">24</span><span class="c-tag">工具</span></div>
-            <h3><a href="https://cn.linguee.com/" target="_blank" rel="noopener">Linguee · 双语例句词典</a></h3>
-            <p class="host">cn.linguee.com</p>
-            <p class="what">查词时直接给出真实双语例句，能看出一个表达在学术语境里到底怎么用。翻英文摘要、写复试自我介绍时，比单词词典好用。</p>
-            <dl class="dl">
-              <dt>什么时候开</dt><dd>要翻摘要、改英文表达、确认术语译法</dd>
-              <dt>记住一句</dt><dd>例句是语料不是标准答案，专业术语仍以领域惯用为准</dd>
-            </dl>
-            <a class="go" href="https://cn.linguee.com/" target="_blank" rel="noopener">打开 Linguee →</a>
-          </article>
-
-        </div>
-      </div>
-
-      <div class="empty" id="empty">
-        <b>没有匹配的入口</b>
-        <p>换个关键词试试，比如「调剂」「真题」「报录比」「排名」，或者直接看全部。</p>
-        <button type="button" id="reset">清空筛选，看全部 24 个</button>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ===== 广东院校 ===== -->
-  <section class="gd" id="gd">
-    <div class="wrap">
-      <div class="sec-h">
-        <h2>广东院校研究生院，直接进</h2>
-        <i>择校阶段最常被点开的七个</i>
-      </div>
-      <div class="gd-list">
-        <a href="http://graduate.sysu.edu.cn/" target="_blank" rel="noopener">中山大学</a>
-        <a href="http://www2.scut.edu.cn/graduate/" target="_blank" rel="noopener">华南理工大学</a>
-        <a href="https://yz.jnu.edu.cn/" target="_blank" rel="noopener">暨南大学</a>
-        <a href="https://yz.scnu.edu.cn/" target="_blank" rel="noopener">华南师范大学</a>
-        <a href="https://yjsy.scau.edu.cn/" target="_blank" rel="noopener">华南农业大学</a>
-        <a href="https://yz.szu.edu.cn/" target="_blank" rel="noopener">深圳大学</a>
-        <a href="https://yjs.gdut.edu.cn/" target="_blank" rel="noopener">广东工业大学</a>
-      </div>
-      <p class="gd-note">名单之外的学校，在浏览器里搜「学校名 + 研究生院」，认准 edu.cn 域名的那个，别点搜索结果里的广告位。</p>
-    </div>
-  </section>
-
-  <!-- ===== 三条 ===== -->
-  <section class="rules" id="rules">
-    <div class="wrap">
-      <div class="sec-h">
-        <h2>收藏不等于掌握，三条就够</h2>
-        <i>比多存一百个链接管用</i>
-      </div>
-      <div class="rule-grid">
-        <div class="rule-item">
-          <em>01</em>
-          <b>政策变动只认官网</b>
-          <p>研招网和院校研究生院的公告是原文，群里的截图、博主的解读都是二手信息，说法冲突时以前者为准。</p>
-        </div>
-        <div class="rule-item">
-          <em>02</em>
-          <b>数据必须二次核验</b>
-          <p>报录比、分数线、招生人数这类数字，整合平台只用来快速比对，落定前一定回院校官网对一遍。</p>
-        </div>
-        <div class="rule-item">
-          <em>03</em>
-          <b>社区只当视角</b>
-          <p>经验帖的价值在于让你知道有哪几种可能，不在于替你下结论。两三条不同说法都对得上，才值得采信。</p>
-        </div>
+        <div>入口均为公开官网，政策与数据以各站当日公示为准 · 2026 年 12 月整理</div>
       </div>
     </div>
-  </section>
-
+  </footer>
 </main>
 
-<footer class="end">
-  <div class="wrap">
-    <div class="end-grid">
-      <div>
-        <h2>信息差抹平了，努力才落得下去</h2>
-        <p class="lead-p">把这些门认熟，择校、报名、出分、调剂四个节点定时来看一眼，比无目的囤资料省时间得多。</p>
-      </div>
-      <div class="end-links">
-        <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/" target="_blank" rel="noopener"><span>知识星球 · 全部资源</span><span class="k">→</span></a>
-        <a href="https://xn--xhq02y0gz4eg2fdt3k.cn/" target="_blank" rel="noopener"><span>公众号：大学生情报局</span><span class="k">→</span></a>
-      </div>
-    </div>
-    <div class="colophon">
-      <div class="visits" id="visits" hidden>
-        <span class="live"></span>
-        <span>累计访客</span><span class="n" id="v-total">0</span>
-        <span>｜</span>
-        <span>今日</span><span class="n" id="v-today">0</span>
-      </div>
-      <div>入口均为公开官网，政策与数据以各站当日公示为准 · 2026 年 12 月整理</div>
-    </div>
-  </div>
-</footer>
-
-<button id="toTop" type="button">回到顶部 ↑</button>
+<button id="toTop" type="button" aria-label="回到顶部">↑</button>
 
 <script>
 (function(){
@@ -750,84 +819,89 @@
 
   var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
   var groups = Array.prototype.slice.call(document.querySelectorAll(".group"));
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var navs = Array.prototype.slice.call(document.querySelectorAll(".side-nav a"));
   var q = document.getElementById("q");
   var clr = document.getElementById("clr");
   var searchBox = document.getElementById("searchBox");
-  var countEl = document.getElementById("count");
   var empty = document.getElementById("empty");
   var reset = document.getElementById("reset");
   var toTop = document.getElementById("toTop");
   var total = cards.length;
-  var state = { stage:"all", kw:"" };
 
-  function norm(s){
-    return (s || "").toLowerCase().replace(/\s+/g, " ").trim();
-  }
+  function norm(s){ return (s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
 
-  function apply(){
-    var kw = norm(state.kw);
+  function filter(){
+    var kw = norm(q.value);
     var shown = 0;
     cards.forEach(function(card){
-      var stages = card.getAttribute("data-stage") || "";
-      var okStage = state.stage === "all" || stages.split(" ").indexOf(state.stage) > -1;
       var hay = norm(card.getAttribute("data-kw") + " " + card.textContent);
-      var okKw = !kw || kw.split(" ").every(function(t){ return hay.indexOf(t) > -1; });
-      var show = okStage && okKw;
-      card.classList.toggle("is-hidden", !show);
-      if(show) shown++;
+      var ok = !kw || kw.split(" ").every(function(t){ return hay.indexOf(t) > -1; });
+      card.classList.toggle("is-hidden", !ok);
+      if(ok) shown++;
     });
     groups.forEach(function(g){
-      var any = g.querySelector(".card:not(.is-hidden)");
-      g.classList.toggle("is-hidden", !any);
+      g.classList.toggle("is-hidden", !g.querySelector(".card:not(.is-hidden)"));
     });
-    countEl.textContent = shown === total ? ("共 " + total + " 个入口") : ("筛出 " + shown + " / " + total);
     empty.classList.toggle("on", shown === 0);
-    searchBox.classList.toggle("has-val", !!state.kw);
+    searchBox.classList.toggle("has-val", !!kw);
+    return shown;
   }
 
-  function resetAll(){
-    q.value = ""; state.kw = ""; state.stage = "all";
-    chips.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-stage") === "all" ? "true" : "false"); });
-    apply();
-  }
+  q.addEventListener("input", filter);
+  q.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ q.value = ""; filter(); }
+  });
+  clr.addEventListener("click", function(){ q.value = ""; filter(); q.focus(); });
+  reset.addEventListener("click", function(){ q.value = ""; filter(); });
 
-  chips.forEach(function(btn){
-    btn.addEventListener("click", function(){
-      state.stage = btn.getAttribute("data-stage");
-      chips.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-      apply();
-    });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "/" && document.activeElement !== q){
+      e.preventDefault(); q.focus(); q.select();
+    }
   });
 
-  q.addEventListener("input", function(){ state.kw = q.value; apply(); });
-  q.addEventListener("keydown", function(e){ if(e.key === "Escape"){ q.value = ""; state.kw = ""; apply(); } });
-  clr.addEventListener("click", function(){ q.value = ""; state.kw = ""; apply(); q.focus(); });
-  reset.addEventListener("click", resetAll);
-
-  /* 时间轴站名 → 滚到卡片并闪一下 */
+  /* 时间轴跳转 */
   document.querySelectorAll("[data-jump]").forEach(function(a){
     a.addEventListener("click", function(e){
       e.preventDefault();
-      var id = a.getAttribute("data-jump");
-      var card = document.getElementById(id);
+      var card = document.getElementById(a.getAttribute("data-jump"));
       if(!card) return;
-      if(card.classList.contains("is-hidden")) resetAll();
+      if(card.classList.contains("is-hidden")){ q.value = ""; filter(); }
       card.scrollIntoView({ behavior:"smooth", block:"center" });
       card.classList.add("flash");
-      setTimeout(function(){ card.classList.remove("flash"); }, 1400);
+      setTimeout(function(){ card.classList.remove("flash"); }, 1500);
+    });
+  });
+
+  /* 频道导航高亮 */
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id = en.target.id;
+          navs.forEach(function(n){
+            n.classList.toggle("is-active", n.getAttribute("data-g") === id);
+          });
+        }
+      });
+    }, { rootMargin:"-45% 0px -50% 0px", threshold:0 });
+    groups.forEach(function(g){ io.observe(g); });
+  }
+
+  navs.forEach(function(n){
+    n.addEventListener("click", function(){
+      navs.forEach(function(m){ m.classList.toggle("is-active", m === n); });
     });
   });
 
   window.addEventListener("scroll", function(){
-    toTop.classList.toggle("on", window.scrollY > 620);
+    toTop.classList.toggle("on", window.scrollY > 700);
   }, { passive:true });
-
   toTop.addEventListener("click", function(){
     window.scrollTo({ top:0, behavior:"smooth" });
   });
 
-  apply();
+  filter();
 })();
 </script>
 
@@ -863,26 +937,15 @@
       .then(function(j){ return (j && typeof j.value === "number") ? j.value : null; })
       .catch(function(){ return null; });
   }
-
   function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
   Promise.all([
     call(countedTotal ? "get" : "hit", "views-total"),
     call(countedDay   ? "get" : "hit", dayKey)
   ]).then(function(res){
-    var total = res[0], today = res[1];
-    if(total !== null){
-      elT.textContent = fmt(total);
-      if(!countedTotal) set(TOTAL_LS, "1");
-    } else {
-      elT.textContent = "—";
-    }
-    if(today !== null){
-      elD.textContent = fmt(today);
-      if(!countedDay) set(DAY_LS, dayKey);
-    } else {
-      elD.textContent = "—";
-    }
+    var t = res[0], d = res[1];
+    if(t !== null){ elT.textContent = fmt(t); if(!countedTotal) set(TOTAL_LS, "1"); } else { elT.textContent = "—"; }
+    if(d !== null){ elD.textContent = fmt(d); if(!countedDay) set(DAY_LS, dayKey); } else { elD.textContent = "—"; }
     box.hidden = false;
   });
 })();
