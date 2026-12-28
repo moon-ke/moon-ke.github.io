@@ -86,6 +86,7 @@
     gradeLv: '',
     edition: 'renjiao',
     edMap: null,
+    edOrder: null,
     edErr: '',
     eds: null,
     domain: '',
@@ -328,7 +329,7 @@ window.addEventListener('hashchange', route);
   }
 
   function defaultTopicId() {
-    return S.nodes.length ? S.nodes[0][0] : null;
+    return null;
   }
 
   /* ------------------------------------------------------------------ *
@@ -374,7 +375,7 @@ window.addEventListener('hashchange', route);
   }
 
   function updateSubjectUI() {
-    document.title = '知识图谱 · ' + (S.subjectMeta ? S.subjectMeta.name : '中小学');
+    document.title = '知识图谱 · ' + (S.subjectMeta ? S.subjectMeta.name : '中小学·高中知识图谱');
     Array.prototype.forEach.call($('menu-subject').children, function (b) {
       if (b.dataset && b.dataset.code) b.classList.toggle('active', b.dataset.code === S.subject);
     });
@@ -500,6 +501,13 @@ window.addEventListener('hashchange', route);
     getJSON(opt.file).then(function (data) {
       if (S.edition !== want) return;
       S.edMap = data.entries || {};
+      S.edOrder = {};
+      var oi = 0;
+      Object.keys(S.edMap).forEach(function (tid) {
+        var e = S.edMap[tid];
+        var k = e[0] + '|' + e[1] + '|' + (e[2] || '');
+        if (S.edOrder[k] == null) { S.edOrder[k] = oi++; }
+      });
       renderTree();
       renderDetail();
     }, function () {
@@ -630,7 +638,15 @@ window.addEventListener('hashchange', route);
       }
       if (!vols[key]) { vols[key] = { name: name, draft: draft, order: order, units: {}, unitOrder: [], count: 0 }; volOrder.push(key); }
       var vol = vols[key];
-      if (!vol.units[unit]) { vol.units[unit] = { name: unit, items: [] }; vol.unitOrder.push(unit); }
+      if (!vol.units[unit]) {
+        var uo = 0;
+        if (S.edMap && e && S.edOrder) {
+          var uk = e[0] + '|' + e[1] + '|' + (e[2] || '');
+          uo = S.edOrder[uk] == null ? 1e6 : S.edOrder[uk];
+        }
+        vol.units[unit] = { name: unit, items: [], order: uo };
+        vol.unitOrder.push(unit);
+      }
       vol.units[unit].items.push(n);
       vol.count++;
     });
@@ -643,7 +659,8 @@ window.addEventListener('hashchange', route);
       var vol = vols[vkey];
       var vname = vol.name;
       var volClosed = (!searching && S.collapsedVol[vname]) ? ' collapsed' : '';
-      var units = vol.unitOrder.map(function (uname) {
+      var unitNames = vol.unitOrder.slice().sort(function (a, b) { return vol.units[a].order - vol.units[b].order; });
+      var units = unitNames.map(function (uname) {
         var u = vol.units[uname];
         var key = vname + '|' + uname;
         var hasSel = S.sel && u.items.some(function (n) { return n[0] === S.sel.id; });
@@ -871,7 +888,15 @@ window.addEventListener('hashchange', route);
     if (!S.sel) {
       svg.innerHTML = '';
       empty.style.display = 'grid';
-      empty.innerHTML = '<div><strong>从左边目录选一个知识点</strong><br>中间只画它附近的先修关系，不铺开整张图。</div>';
+      empty.innerHTML = '<div class="ge">' +
+        '<p>选一个知识点后，这里只画它附近的先修 <button class="lg-i" title="先修：学这个知识点之前需要先掌握的内容">ⓘ</button>，以及后面一层会用到它的知识点。</p>' +
+        '<p class="ge-sub">不会一次铺开全部知识点。点节点可以换选中项，滚轮或拖动可以缩放、平移。长名称自动两行显示，超过两行时悬停或点按可看全名。</p>' +
+        '<button class="btn-primary ge-cta" id="ge-cta">先看看「配方法」</button></div>';
+      var gec = $('ge-cta');
+      if (gec) gec.addEventListener('click', function () {
+        var t = (S.nodes || []).filter(function (n) { return n[1] === '配方法'; })[0];
+        if (t) selectTopic(t[0], true);
+      });
       $('graph-status').textContent = '';
       return;
     }
@@ -1039,7 +1064,8 @@ window.addEventListener('hashchange', route);
   function renderDetail() {
     var body = $('right-body');
     if (!S.sel) {
-      body.innerHTML = '<p class="detail-empty">还没有选知识点。<br>左边目录里点一个，或者用顶栏搜索。</p>';
+      body.innerHTML = '<h2 class="detail-title">选择一个知识点</h2>' +
+        '<p class="detail-empty">可以搜索，也可以按年级、册、章展开。选中之后，中间只画它附近的先修，以及后面一层会用到它的知识点。</p>';
       return;
     }
     var t = S.sel;
