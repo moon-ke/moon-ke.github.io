@@ -235,7 +235,7 @@ window.addEventListener('hashchange', route);
       Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
       renderTree();
     });
-    $('grade-filter').addEventListener('change', function () { S.volume = this.value; renderTree(); });
+    $('grade-filter').addEventListener('change', function () { S.volume = this.value; S.volumeTouched = true; renderTree(); });
     $('domain-filter').addEventListener('change', function () { S.domain = this.value; renderTree(); });
 
     bindGraph();
@@ -244,7 +244,15 @@ window.addEventListener('hashchange', route);
   /* ------------------------------------------------------------------ *
    *  路由
    * ------------------------------------------------------------------ */
+  function closeSheets() {
+    ['dx-overlay', 'search-overlay'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+
   function route() {
+    closeSheets();
     var h = (location.hash || '').replace(/^#/, '');
     var parts = h.split('/').filter(Boolean);
     var page = parts[0] || '';
@@ -457,8 +465,19 @@ window.addEventListener('hashchange', route);
     var el = $('tree').querySelector('.topic-item.sel');
     if (!el) return;
     var box = $('tree');
-    var top = el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2;
-    box.scrollTop = Math.max(0, top);
+    var unit = el.parentNode ? el.closest('.unit') : null;
+    var head = unit ? unit.querySelector('.unit-head') : null;
+    var brect = box.getBoundingClientRect();
+    if (head) {
+      // 先把选中所在的「单元」标题顶到可视区顶部，保持上下文（原站就是这样）
+      var hrect = head.getBoundingClientRect();
+      box.scrollTop = Math.max(0, box.scrollTop + (hrect.top - brect.top) - 44);
+    }
+    // 如果选中项仍不在视野内，再把它带进来
+    var erect = el.getBoundingClientRect();
+    if (erect.top < brect.top + 8 || erect.bottom > brect.bottom - 8) {
+      box.scrollTop = Math.max(0, box.scrollTop + (erect.top - brect.top) - box.clientHeight / 2 + 40);
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -481,6 +500,12 @@ window.addEventListener('hashchange', route);
       updateBackBtn();
     }
     S.sel = S.byId[id];
+    // 深链进来时把年级筛选收拢到该知识点所在册（和原站默认一致）
+    if (!S.volume && !S.volumeTouched && S.sel.chapter) {
+      S.volume = volumeOf(S.sel.chapter);
+      var gf = $('grade-filter');
+      if (gf && S.volume) { gf.value = S.volume; }
+    }
     if (S.collapsedVol) {
       var v = volumeOf(S.sel.chapter);
       delete S.collapsedVol[v];
@@ -568,7 +593,7 @@ window.addEventListener('hashchange', route);
       n.name = t.name;
       n.lines = wrapName(t.name, NODE_W - 34);
       n.w = NODE_W;
-      n.h = n.lines.length === 1 ? 52 : 26 + n.lines.length * (FONT + 7);
+      n.h = 60;
       map[n.id] = n;
     });
 
@@ -606,16 +631,16 @@ window.addEventListener('hashchange', route);
     var yOf = { 0: 0 };
     var acc = 0;
     levelKeys.filter(function (lv) { return lv < 0; }).sort(function (a, b) { return b - a; }).forEach(function (lv) {
-      acc -= ((rowH[lv] || 52) / 2 + 30 + (rowH[lv + 1] != null ? rowH[lv + 1] : rowH[0]) / 2);
+      acc -= ((rowH[lv] || 60) / 2 + 92 + (rowH[lv + 1] != null ? rowH[lv + 1] : rowH[0]) / 2);
       yOf[lv] = acc;
     });
     acc = 0;
     levelKeys.filter(function (lv) { return lv > 0; }).sort(function (a, b) { return a - b; }).forEach(function (lv) {
-      acc += ((rowH[lv - 1] != null ? rowH[lv - 1] : rowH[0]) / 2 + 30 + (rowH[lv] || 52) / 2);
+      acc += ((rowH[lv - 1] != null ? rowH[lv - 1] : rowH[0]) / 2 + 92 + (rowH[lv] || 60) / 2);
       yOf[lv] = acc;
     });
 
-    var GAP = 44;
+    var GAP = 20;
     levelKeys.forEach(function (lv) {
       var row = levels[lv];
       var totalW = row.reduce(function (s, n) { return s + n.w; }, 0) + GAP * (row.length - 1);
@@ -643,7 +668,7 @@ window.addEventListener('hashchange', route);
 
     // 窄屏用更窄的节点，避免图挤成一团
     var cw = ($('center') || {}).clientWidth || 1200;
-    NODE_W = cw < 520 ? 210 : cw < 760 ? 246 : 296;
+    NODE_W = cw < 520 ? 210 : cw < 760 ? 246 : 244;
     FONT = cw < 520 ? 14 : cw < 760 ? 15.5 : 17;
 
     var g = layoutGraph(buildSubgraph(S.sel));
@@ -654,10 +679,10 @@ window.addEventListener('hashchange', route);
 
     var parts = [];
     parts.push('<defs>' +
-      '<marker id="arw" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
-      '<path d="M0 0L10 5L0 10z" fill="#b6bfd0"></path></marker>' +
-      '<marker id="arws" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
-      '<path d="M0 0L10 5L0 10z" fill="#c3cad8"></path></marker>' +
+      '<marker id="arw" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="7" markerHeight="7" orient="auto">' +
+      '<path d="M0 0L10 5L0 10z" fill="#46536b"></path></marker>' +
+      '<marker id="arws" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="7" markerHeight="7" orient="auto">' +
+      '<path d="M0 0L10 5L0 10z" fill="#8fa0b8"></path></marker>' +
       '</defs>');
     parts.push('<g id="vp">');
 
@@ -676,10 +701,10 @@ window.addEventListener('hashchange', route);
       var cur = n.id === S.sel.id ? ' cur' : '';
       parts.push('<g class="gnode' + cur + '" data-id="' + n.id + '" data-stage="' + esc(n.stage) + '">' +
         '<rect x="' + (n.x - n.w / 2).toFixed(1) + '" y="' + (n.y - n.h / 2).toFixed(1) +
-        '" width="' + n.w + '" height="' + n.h + '" rx="10" ry="10"></rect>' +
+        '" width="' + n.w + '" height="' + n.h + '" rx="12" ry="12"></rect>' +
         '<text x="' + n.x.toFixed(1) + '" text-anchor="middle">' +
         n.lines.map(function (ln, i) {
-          var dy = (i - (n.lines.length - 1) / 2) * (FONT + 7) + 5;
+          var dy = (i - (n.lines.length - 1) / 2) * 22 + 5;
           return '<tspan x="' + n.x.toFixed(1) + '" y="' + (n.y + dy).toFixed(1) + '">' + esc(ln) + '</tspan>';
         }).join('') +
         '</text><title>' + esc(n.name) + '</title></g>');
@@ -867,8 +892,12 @@ window.addEventListener('hashchange', route);
     if (ups.length) {
       html.push('<ul class="pre-link-list">' + ups.map(function (e) {
         var p = S.byId[e.p];
-        return '<li><button data-goto="' + e.p + '">' + esc(p ? p.name : e.p) + '</button>' +
-          '<span style="color:#9aa1ae;font-size:11px"> · ' + (e.soft ? '软先修' : '硬先修') + '</span></li>';
+        var vol = p && p.chapter ? volumeOf(p.chapter) : '';
+        return '<li><button class="pre-card" data-goto="' + e.p + '">' +
+          '<span class="tag' + (e.soft ? ' soft' : '') + '">' + (e.soft ? '软先修' : '硬先修') + '</span>' +
+          '<span class="nm">' + esc(p ? p.name : e.p) + '</span>' +
+          (vol ? '<span class="meta">' + esc(vol) + '</span>' : '') +
+          '</button></li>';
       }).join('') + '</ul>');
     } else {
       html.push('<p class="pre-summary">这是起点，没有登记更早的先修。</p>');
