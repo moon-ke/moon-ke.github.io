@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>论文过检指南｜五个降 AI 站，各自解决什么</title>
 <meta name="description" content="2027 毕业季：五个论文降 AI / 降重 / 检测站的用途拆解，按你卡住的那一步挑一个。">
+<meta name="theme-color" content="#0B0B0C">
+<script>
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get("theme");
+    var t = q || localStorage.getItem("lw_theme");
+    if(!t) t = (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    if(t === "light"){ var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute("content","#F5F3EC"); }
+  }catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
+})();
+</script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{
@@ -18,10 +30,43 @@
     --ink-3:#6E6C64;
     --acc:#D6FF3F;
     --seal:#FF6B57;
-    --paper:#F2F1EA;
+    --on-acc:#0B0B0C;
+    --grid:rgba(255,255,255,.028);
+    --topbar:rgba(11,11,12,.74);
+    --track:#202027;
+    --glow:rgba(214,255,63,.10);
+    --glow2:rgba(214,255,63,.18);
+    --inv-bg:#F2F1EA;
+    --inv-ink:#121214;
+    --inv-line:#D8D5C8;
+    --inv-mute:#55524A;
+    --inv-num:#C9C5B4;
     --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
     --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
     --serif:"Songti SC","Noto Serif SC",Georgia,serif;
+  }
+  html[data-theme="light"]{
+    --bg:#F5F3EC;
+    --surf:#FFFFFF;
+    --surf-2:#EFEDE4;
+    --line:#E1DDD0;
+    --line-2:#C9C4B3;
+    --ink:#17171A;
+    --ink-2:#4C4942;
+    --ink-3:#8B8779;
+    --acc:#5F7F05;
+    --seal:#C6462F;
+    --on-acc:#FFFFFF;
+    --grid:rgba(0,0,0,.042);
+    --topbar:rgba(245,243,236,.84);
+    --track:#E9E6DB;
+    --glow:rgba(95,127,5,.07);
+    --glow2:rgba(95,127,5,.14);
+    --inv-bg:#16161A;
+    --inv-ink:#F2F1EA;
+    --inv-line:#2C2C33;
+    --inv-mute:#A7A59B;
+    --inv-num:#565660;
   }
   html{scroll-behavior:smooth;scroll-padding-top:76px}
   body{
@@ -32,8 +77,8 @@
   /* 极淡网格 */
   body::before{
     content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--grid) 1px,transparent 1px);
     background-size:44px 44px;
     mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 92%);
     -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 92%);
@@ -47,7 +92,7 @@
   .top{
     position:sticky;top:0;z-index:50;
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    background:rgba(11,11,12,.74);
+    background:var(--topbar);
     border-bottom:1px solid var(--line);
   }
   .top .bar{display:flex;align-items:center;gap:22px;height:58px}
@@ -58,6 +103,16 @@
   .top nav a{padding:4px 0;border-bottom:1px solid transparent;white-space:nowrap;transition:.18s}
   .top nav a:hover{color:var(--ink);border-bottom-color:var(--acc)}
   .prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--acc);transition:width .1s linear}
+  .tgl{
+    margin-left:14px;width:32px;height:32px;flex:0 0 auto;border-radius:50%;
+    border:1px solid var(--line-2);background:transparent;color:var(--ink-2);
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;
+  }
+  .tgl:hover{border-color:var(--acc);color:var(--acc);transform:rotate(-12deg)}
+  .tgl svg{width:15px;height:15px;display:block}
+  .tgl .moon{display:none}
+  html[data-theme="light"] .tgl .sun{display:none}
+  html[data-theme="light"] .tgl .moon{display:block}
 
   /* ---------- 首屏 ---------- */
   .hero{padding:76px 0 68px;position:relative}
@@ -80,8 +135,8 @@
     padding:13px 24px;border-radius:999px;font-size:15px;font-weight:600;
     border:1px solid var(--line-2);transition:.2s;
   }
-  .btn.solid{background:var(--acc);color:#0B0B0C;border-color:var(--acc)}
-  .btn.solid:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(214,255,63,.18)}
+  .btn.solid{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+  .btn.solid:hover{transform:translateY(-1px);box-shadow:0 10px 26px var(--glow2)}
   .btn.ghost{color:var(--ink)}
   .btn.ghost:hover{border-color:var(--ink-2);background:var(--surf)}
 
@@ -92,7 +147,7 @@
   }
   .sheet::after{
     content:"";position:absolute;top:-40%;right:-30%;width:70%;height:90%;
-    background:radial-gradient(circle,rgba(214,255,63,.10),transparent 70%);
+    background:radial-gradient(circle,var(--glow),transparent 70%);
     pointer-events:none;
   }
   .sheet-h{display:flex;justify-content:space-between;align-items:baseline;
@@ -108,7 +163,7 @@
   .bars{margin-top:18px;display:grid;gap:7px}
   .bars .r{display:flex;align-items:center;gap:9px}
   .bars .r i{font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);width:32px}
-  .bars .track{flex:1;height:6px;background:#202027;border-radius:2px;overflow:hidden}
+  .bars .track{flex:1;height:6px;background:var(--track);border-radius:2px;overflow:hidden}
   .bars .fill{display:block;height:100%;border-radius:2px}
   .bars .r.x .fill{background:var(--seal)}
   .bars .r.y .fill{background:var(--acc)}
@@ -134,8 +189,8 @@
   }
   .chip span.k{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
   .chip:hover{border-color:var(--ink-3);color:var(--ink)}
-  .chip[aria-pressed="true"]{background:var(--acc);color:#0B0B0C;border-color:var(--acc);font-weight:600}
-  .chip[aria-pressed="true"] span.k{color:rgba(11,11,12,.55)}
+  .chip[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+  .chip[aria-pressed="true"] span.k{color:var(--on-acc);opacity:.6}
   .verdict{
     margin-top:26px;background:var(--surf);border:1px solid var(--line);
     border-radius:14px;padding:26px 28px;position:relative;overflow:hidden;
@@ -187,7 +242,7 @@
     padding:9px 18px;border:1px solid var(--line-2);border-radius:999px;
     font-size:13px;font-weight:600;color:var(--ink);transition:.2s;white-space:nowrap;
   }
-  .go:hover{background:var(--acc);color:#0B0B0C;border-color:var(--acc)}
+  .go:hover{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
   .go i{font-style:normal;font-family:var(--mono);font-size:13px}
 
   /* ---------- 对比表 ---------- */
@@ -208,21 +263,23 @@
   .scroll-tip{display:none;font-size:12px;color:var(--ink-3);margin-top:14px}
 
   /* ---------- 四个坑（浅色反差） ---------- */
-  .light{background:var(--paper);color:#121214;border-top:none}
-  .light .sec-no{color:#8A8676}
-  .light .sub{color:#55524A}
-  .pits{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#D8D5C8;margin-top:34px;border:1px solid #D8D5C8}
-  .pit{background:var(--paper);padding:28px 26px 26px}
-  .pit .k{font-family:var(--mono);font-size:38px;font-weight:700;line-height:1;color:#C9C5B4;letter-spacing:-.03em}
+  .light{background:var(--inv-bg);color:var(--inv-ink);border-top:none}
+  .light .sec-no{color:var(--inv-mute)}
+  .light .sub{color:var(--inv-mute)}
+  .pits{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--inv-line);margin-top:34px;border:1px solid var(--inv-line)}
+  .pit{background:var(--inv-bg);padding:28px 26px 26px}
+  .pit .k{font-family:var(--mono);font-size:38px;font-weight:700;line-height:1;color:var(--inv-num);letter-spacing:-.03em}
   .pit h3{font-size:19px;font-weight:800;margin-top:14px;letter-spacing:-.01em}
-  .pit p{font-size:14px;line-height:1.75;color:#55524A;margin-top:8px}
-  .pit p b{color:#121214;font-weight:700}
+  .pit p{font-size:14px;line-height:1.75;color:var(--inv-mute);margin-top:8px}
+  .pit p b{color:var(--inv-ink);font-weight:700}
   .endline{
-    margin-top:40px;padding-top:26px;border-top:1px solid #D8D5C8;
+    margin-top:40px;padding-top:26px;border-top:1px solid var(--inv-line);
     display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;
   }
+  .btn.inv{border-color:var(--inv-line);color:var(--inv-ink)}
+  .btn.inv:hover{border-color:var(--inv-mute);background:transparent}
   .endline .e{font-size:clamp(21px,3.4vw,30px);font-weight:800;letter-spacing:-.02em}
-  .endline .e em{font-style:normal;background:var(--acc);color:#0B0B0C;padding:0 6px}
+  .endline .e em{font-style:normal;background:var(--acc);color:var(--on-acc);padding:0 6px}
 
   /* ---------- 页脚 ---------- */
   .foot{border-top:1px solid var(--line);padding:26px 0 32px}
@@ -277,6 +334,14 @@
       <a href="#compare">横向对比</a>
       <a href="#pitfalls">四个坑</a>
     </nav>
+    <button class="tgl" id="theme" type="button" aria-label="切换亮暗" title="切换亮暗">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M20.5 14.8A8.6 8.6 0 0 1 9.2 3.5 8.7 8.7 0 1 0 20.5 14.8Z"/>
+      </svg>
+    </button>
     <div class="prog" id="prog"></div>
   </div>
 </header>
@@ -486,7 +551,7 @@
 
       <div class="endline">
         <div class="e">先测，<em>再改</em>，交前复检。</div>
-        <a class="btn ghost" href="#tools" style="border-color:#BDB9A6;color:#121214">回到五个站</a>
+        <a class="btn ghost inv" href="#tools">回到五个站</a>
       </div>
     </div>
   </section>
@@ -587,6 +652,19 @@
   }
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
+
+  /* 亮暗切换 */
+  var root = document.documentElement;
+  var tgl = document.getElementById("theme");
+  if(tgl){
+    tgl.addEventListener("click", function(){
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try{ localStorage.setItem("lw_theme", next); }catch(e){}
+      var m = document.querySelector('meta[name=theme-color]');
+      if(m) m.setAttribute("content", next === "light" ? "#F5F3EC" : "#0B0B0C");
+    });
+  }
 })();
 </script>
 
