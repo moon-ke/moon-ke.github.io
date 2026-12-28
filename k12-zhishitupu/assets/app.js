@@ -1077,8 +1077,15 @@ window.addEventListener('hashchange', route);
     var e = edEntry(t);
     var volTxt = e ? volLabelOf(e[0], e[1]) + ' · 册次依据为草稿' : volumeOf(t.chapter);
     var chapTxt = e ? (e[2] + (e[3] ? ' · ' + e[3] : '')) : t.chapter;
-    var ups = S.up[t.id] || [];
-    var downs = S.down[t.id] || [];
+    var ups = (S.up[t.id] || []).slice();
+    var downs = (S.down[t.id] || []).slice();
+    function curOrder(id) {
+      var n = S.byId[id];
+      if (!n) return 1e9;
+      return n.grade * 100 + (n.semester === '下' ? 50 : 0) + (S.order[id] || 0) / 1e6;
+    }
+    ups.sort(function (a, b) { return curOrder(a.p) - curOrder(b.p); });
+    downs.sort(function (a, b) { return curOrder(a.t) - curOrder(b.t); });
 
     if (stdPairs.length && !S.standards) {
       getJSON('standards.json').then(function (d) {
@@ -1116,14 +1123,14 @@ window.addEventListener('hashchange', route);
 
     if (desc) html.push('<p class="desc">' + esc(desc) + '</p>');
 
-    html.push('<div class="dbox open">' +
+    html.push('<div class="dbox">' +
       '<button class="dbox-head"><span class="tri">▸</span>掌握标准</button>' +
       '<div class="dbox-body">' +
       (mastery.length ? '<ul class="dot-list">' + mastery.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
         : '<span class="muted">这个知识点没写掌握标准。</span>') +
       '</div></div>');
 
-    html.push('<div class="dbox open">' +
+    html.push('<div class="dbox">' +
       '<button class="dbox-head"><span class="tri">▸</span>课标条目</button>' +
       '<div class="dbox-body">' +
       (stdPairs.length ? stdPairs.map(function (pair) {
@@ -1137,7 +1144,7 @@ window.addEventListener('hashchange', route);
       '</div></div>');
 
     if (diag && diag.question) {
-      html.push('<div class="dbox open">' +
+      html.push('<div class="dbox">' +
         '<button class="dbox-head"><span class="tri">▸</span>样题</button>' +
         '<div class="dbox-body">' +
         '<p class="qtext">' + esc(diag.question) + '</p>' +
