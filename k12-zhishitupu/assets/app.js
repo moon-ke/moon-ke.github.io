@@ -21,10 +21,16 @@
 
   /* ===================== 工具 ===================== */
 
-  function getJSON(p) {
+  function getJSON(p, tries) {
+    tries = (tries == null) ? 3 : tries;
     return fetch(DATA + p).then(function (r) {
       if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
       return r.json();
+    }).catch(function (e) {
+      // 静态托管/CDN 偶发 5xx 或超时：退避重试，别直接把错误抛给用户
+      if (tries <= 1) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 500); })
+        .then(function () { return getJSON(p, tries - 1); });
     });
   }
 
