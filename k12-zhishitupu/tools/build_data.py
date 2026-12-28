@@ -192,6 +192,8 @@ def main():
                 t.get("mastery_criteria") or [],
                 t.get("diagnostic_question") or {},
                 [s.get("id") for s in (t.get("standards") or []) if isinstance(s, dict) and s.get("id")],
+                [[s.get("id"), s.get("confidence") or ""]
+                 for s in (t.get("standards") or []) if isinstance(s, dict) and s.get("id")],
             ]
         write(os.path.join(OUT, "text", code + ".json"), text)
 

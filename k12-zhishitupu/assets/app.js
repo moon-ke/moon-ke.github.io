@@ -84,6 +84,10 @@
     stage: '全部',
     volume: '',
     gradeLv: '',
+    edition: 'renjiao',
+    edMap: null,
+    edErr: '',
+    eds: null,
     domain: '',
     q: '',
     standards: null,
@@ -139,7 +143,7 @@
     return '';
   }
   var TYPE_LABEL = {
-    procedural: '程序性', conceptual: '概念理解', reasoning: '推理',
+    procedural: '程序性技能', conceptual: '概念理解', reasoning: '推理证明',
     application: '应用', modeling: '建模'
   };
 
@@ -147,16 +151,26 @@
    *  启动
    * ------------------------------------------------------------------ */
   function boot() {
-    getJSON('app.json').then(function (app) {
+    Promise.all([getJSON('app.json'), getJSON('editions.json').catch(function () { return null; })])
+      .then(function (res) { startApp(res[0], res[1]); })
+      .catch(function () {
+        $('right-body').innerHTML = '<p class="detail-empty">数据加载失败。刷新重试；若持续失败，可能是网络受限。</p>';
+        $('graph-status').textContent = '数据加载失败';
+      });
+  }
+
+  function startApp(app, eds) {
       S.app = app;
+      S.eds = eds || null;
+      try {
+        var saved = localStorage.getItem('kg_edition_v1');
+        if (saved) S.edition = saved;
+      } catch (e) {}
       renderSubjectMenu();
+      renderVersionMenu();
       renderWrongBadge();
       bindGlobal();
       route();
-    }).catch(function () {
-      $('right-body').innerHTML = '<p class="detail-empty">数据加载失败。刷新重试；若持续失败，可能是网络受限。</p>';
-      $('graph-status').textContent = '数据加载失败';
-    });
   }
 
   function bindGlobal() {
@@ -186,7 +200,11 @@ window.addEventListener('hashchange', route);
       e.stopPropagation();
       $('dd-subject').classList.toggle('open');
     });
-    document.addEventListener('click', function () { $('dd-subject').classList.remove('open'); });
+    document.addEventListener('click', function () {
+      ['dd-subject', 'dd-version', 'dd-member', 'dd-more'].forEach(function (id) {
+        var el = $(id); if (el) el.classList.remove('open');
+      });
+    });
 
     $('btn-search').addEventListener('click', openSearch);
     $('search-close').addEventListener('click', closeSearch);
@@ -242,6 +260,13 @@ window.addEventListener('hashchange', route);
       renderTree();
     });
     $('grade-filter').addEventListener('change', function () { S.gradeLv = this.value; S.gradeTouched = true; renderTree(); });
+    $('edition-filter').addEventListener('change', function () { setEdition(this.value); });
+    $('btn-version').addEventListener('click', function (e) {
+      e.stopPropagation();
+      $('dd-version').classList.toggle('open');
+    });
+    $('btn-member').addEventListener('click', function (e) { e.stopPropagation(); $('dd-member').classList.toggle('open'); });
+    $('btn-more').addEventListener('click', function (e) { e.stopPropagation(); $('dd-more').classList.toggle('open'); });
     $('domain-filter').addEventListener('change', function () { S.domain = this.value; renderTree(); });
 
     bindGraph();
@@ -276,12 +301,12 @@ window.addEventListener('hashchange', route);
       if (S.subject !== code) {
         loadSubject(code).then(function () {
           buildFilters();
-          renderTree();
+          applyEdition();
           selectTopic(tid || defaultTopicId(), false, true);
         });
       } else {
         buildFilters();
-        renderTree();
+        applyEdition();
         selectTopic(tid || defaultTopicId(), false, true);
       }
       return;
@@ -373,16 +398,131 @@ window.addEventListener('hashchange', route);
   /* ------------------------------------------------------------------ *
    *  左栏筛选与目录
    * ------------------------------------------------------------------ */
+  /* 教材版本 / 年级口径 -------------------------------------------------- */
+  var GRADE_NUM_NAME = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级',
+    7: '七年级', 8: '八年级', 9: '九年级' };
+
+  function edMetaFor(code) { return (S.eds && S.eds.editions && S.eds.editions[code]) || null; }
+  function gradeOptsFor(code) { return (S.eds && S.eds.grades && S.eds.grades[code]) || null; }
+  function gradeOptLabel(g) {
+    var opts = gradeOptsFor(S.subject) || [];
+    for (var i = 0; i < opts.length; i++) { if (String(opts[i].v) === String(g)) return opts[i].t; }
+    return '';
+  }
+  function volLabelOf(g, term) {
+    if (g == null) return '未分册';
+    if (g <= 9) {
+      var n = GRADE_NUM_NAME[g];
+      if (!n) return '未分册';
+      return n + (Number(term) === 2 ? '下册' : '上册');
+    }
+    var key = g + '-' + term;
+    if (S.eds && S.eds.seniorVol && S.eds.seniorVol[key]) return S.eds.seniorVol[key];
+    var lbl = gradeOptLabel(g);
+    if (lbl && lbl.indexOf('（') < 0 && lbl.indexOf('(') < 0) return lbl;
+    return '高中';
+  }
+  function edEntry(t) {
+    if (!S.edMap || !t) return null;
+    var id = Array.isArray(t) ? t[0] : t.id;
+    return S.edMap[id] || null;
+  }
+  function edVolOf(t) {
+    var e = edEntry(t);
+    return e ? volLabelOf(e[0], e[1]) : volumeOf(t.chapter);
+  }
+
+  var ALL_VERSIONS = [
+    ['renjiao', '人教版'], ['beishida', '北师大版'], ['hujiao', '沪教版'], ['hukeji', '沪科技版'],
+    ['jijiao', '冀教版'], ['lujiao', '鲁教版'], ['sujiao', '苏教版'], ['suke', '苏科版'],
+    ['zhejiao', '浙教版'], ['waiyan', '外研版（新版）'], ['waiyan-old', '外研版（旧版）'],
+    ['yilin', '译林版'], ['jiaoke', '教科版'], ['beijing', '北京版'], ['qingdao', '青岛版'],
+    ['xiangjiao', '湘教版']
+  ];
+  function versionLabelOf(code) {
+    for (var i = 0; i < ALL_VERSIONS.length; i++) { if (ALL_VERSIONS[i][0] === code) return ALL_VERSIONS[i][1]; }
+    return '自定义';
+  }
+  function updateVersionLabel() {
+    var el = $('version-label');
+    if (el) el.textContent = S.edition === 'renjiao' ? '人教版' : versionLabelOf(S.edition);
+    var sel = $('edition-filter');
+    if (sel && sel.options.length) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === S.edition) { sel.value = S.edition; break; }
+      }
+    }
+    var m = $('menu-version');
+    if (m) {
+      Array.prototype.forEach.call(m.children, function (b) {
+        b.classList.toggle('on', b.dataset && b.dataset.code === S.edition);
+      });
+    }
+  }
+  function renderVersionMenu() {
+    var menu = $('menu-version');
+    if (!menu) return;
+    menu.innerHTML = ALL_VERSIONS.map(function (v) {
+      return '<button data-code="' + v[0] + '">' + esc(v[1]) + '</button>';
+    }).join('');
+    menu.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      $('dd-version').classList.remove('open');
+      setEdition(b.dataset.code);
+    });
+  }
+  function setEdition(code, force) {
+    if (!code) return;
+    if (code === S.edition && !force) { updateVersionLabel(); return; }
+    S.edition = code;
+    try { localStorage.setItem('kg_edition_v1', code); } catch (e) {}
+    updateVersionLabel();
+    if (code === 'renjiao') {
+      S.edMap = null;
+      S.edErr = '';
+      renderTree();
+      renderDetail();
+      return;
+    }
+    var em = edMetaFor(S.subject);
+    var opt = null;
+    (em && em.options || []).forEach(function (o) { if (o.code === code) opt = o; });
+    if (!opt || !opt.file) {
+      S.edMap = null;
+      S.edErr = versionLabelOf(code) + '册次文件加载失败，请刷新后重试（不会退回人教版册次）。';
+      renderTree();
+      renderDetail();
+      return;
+    }
+    S.edErr = '';
+    var want = code;
+    getJSON(opt.file).then(function (data) {
+      if (S.edition !== want) return;
+      S.edMap = data.entries || {};
+      renderTree();
+      renderDetail();
+    }, function () {
+      if (S.edition !== want) return;
+      S.edMap = null;
+      S.edErr = versionLabelOf(code) + '册次文件加载失败，请刷新后重试（不会退回人教版册次）。';
+      renderTree();
+      renderDetail();
+    });
+  }
+
+  function applyEdition() {
+    if (S.edition && S.edition !== 'renjiao') { setEdition(S.edition, true); }
+    else { S.edMap = null; S.edErr = ''; renderTree(); }
+  }
+
   function buildFilters() {
     var stages = {};
-    var grades = [];
     var domains = [];
     S.nodes.forEach(function (n) {
       stages[n[2]] = 1;
-      if (grades.indexOf(n[3]) < 0) grades.push(n[3]);
       if (n[6] && domains.indexOf(n[6]) < 0) domains.push(n[6]);
     });
-    grades.sort(function (a, b) { return a - b; });
     var present = ['小学', '初中', '高中'].filter(function (s) { return stages[s]; });
     if (stages['全']) present.push('全');
 
@@ -390,22 +530,54 @@ window.addEventListener('hashchange', route);
       return '<button data-stage="' + s + '"' + (s === S.stage ? ' class="on"' : '') + '>' + s + '</button>';
     }).join('');
 
-    $('grade-filter').innerHTML = '<option value="">全部年级</option>' + grades.map(function (g) {
-      return '<option value="' + g + '">' + esc(gradeName(g)) + '</option>';
-    }).join('');
+    var gopts = gradeOptsFor(S.subject);
+    if (gopts) {
+      $('grade-filter').innerHTML = gopts.map(function (o) {
+        return '<option value="' + esc(o.v) + '">' + esc(o.t) + '</option>';
+      }).join('');
+    } else {
+      var grades = [];
+      S.nodes.forEach(function (n) { if (grades.indexOf(n[3]) < 0) grades.push(n[3]); });
+      grades.sort(function (a, b) { return a - b; });
+      $('grade-filter').innerHTML = '<option value="">全部年级</option>' + grades.map(function (g) {
+        return '<option value="' + g + '">' + esc(gradeName(g)) + '</option>';
+      }).join('');
+    }
     $('grade-filter').value = S.gradeLv;
 
     $('domain-filter').innerHTML = '<option value="">全部领域</option>' + domains.map(function (d) {
       return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
     }).join('');
     $('domain-filter').value = S.domain;
+
+    // 教材版本行：原站只有存在册次映射的学科才显示这一行
+    var em = edMetaFor(S.subject);
+    var row = document.querySelector('.edition-row');
+    if (em && em.options && em.options.length) {
+      row.style.display = '';
+      var lab = row.querySelector('.ed-label');
+      if (lab) lab.textContent = em.row || '';
+      $('edition-filter').innerHTML = em.options.map(function (o) {
+        return '<option value="' + o.code + '">' + esc(o.label) + '</option>';
+      }).join('');
+      var has = em.options.some(function (o) { return o.code === S.edition; });
+      $('edition-filter').value = has ? S.edition : em.options[0].code;
+    } else {
+      row.style.display = 'none';
+    }
+    updateVersionLabel();
   }
 
   function filteredNodes() {
     var q = S.q.toLowerCase();
     return S.nodes.filter(function (n) {
       if (S.stage !== '全部' && n[2] !== S.stage) return false;
-      if (S.gradeLv && String(n[3]) !== S.gradeLv) return false;
+      if (S.gradeLv) {
+        var e = edEntry(n);
+        if (e) { if (String(e[0]) !== S.gradeLv) return false; }
+        else if (S.edMap) return false;
+        else if (String(n[3]) !== S.gradeLv) return false;
+      }
       if (S.domain && n[6] !== S.domain) return false;
       if (q) {
         var hay = (n[1] + ' ' + n[5] + ' ' + n[0] + ' ' + (n[6] || '')).toLowerCase();
@@ -420,6 +592,13 @@ window.addEventListener('hashchange', route);
     var list = filteredNodes();
     $('count-line').textContent = '显示 ' + list.length + ' / ' + S.nodes.length;
 
+    if (S.edErr) {
+      $('tree').innerHTML = '<div class="ed-err">' + esc(S.edErr) +
+        '<br><button class="mini-btn" id="ed-retry">重试</button></div>';
+      var rb = $('ed-retry');
+      if (rb) rb.addEventListener('click', function () { setEdition(S.edition, true); });
+      return;
+    }
     if (!list.length) {
       $('tree').innerHTML = '<div class="empty-hint">没有符合条件的知识点。清空搜索词，或把学段/年级切回「全部」。</div>';
       return;
@@ -428,20 +607,41 @@ window.addEventListener('hashchange', route);
     var volOrder = [];
     var vols = {};
     list.forEach(function (n) {
-      var v = volumeOf(n[5]);
-      var u = unitOf(n[5]);
-      if (!vols[v]) { vols[v] = { name: v, units: {}, unitOrder: [], count: 0 }; volOrder.push(v); }
-      var vol = vols[v];
-      if (!vol.units[u]) { vol.units[u] = { name: u, items: [] }; vol.unitOrder.push(u); }
-      vol.units[u].items.push(n);
+      var e = edEntry(n);
+      var key, name, unit, draft = false, order = 0;
+      if (S.edMap) {
+        if (e) {
+          key = 'v' + e[0] + '-' + e[1];
+          name = volLabelOf(e[0], e[1]);
+          unit = e[2] || '未分单元';
+          draft = true;
+          order = Number(e[0]) * 10 + (Number(e[1]) || 0);
+        } else {
+          key = 'zzz';
+          name = '该版本暂未覆盖';
+          unit = unitOf(n[5]) || '未分单元';
+          order = 9999;
+        }
+      } else {
+        key = 'v-' + volumeOf(n[5]);
+        name = volumeOf(n[5]);
+        unit = unitOf(n[5]);
+        order = 0;
+      }
+      if (!vols[key]) { vols[key] = { name: name, draft: draft, order: order, units: {}, unitOrder: [], count: 0 }; volOrder.push(key); }
+      var vol = vols[key];
+      if (!vol.units[unit]) { vol.units[unit] = { name: unit, items: [] }; vol.unitOrder.push(unit); }
+      vol.units[unit].items.push(n);
       vol.count++;
     });
 
-    // 搜索时全部展开，方便直接看到命中项
+    volOrder.sort(function (a, b) { return vols[a].order - vols[b].order; });
+
     var searching = !!S.q;
 
-    var html = volOrder.map(function (vname) {
-      var vol = vols[vname];
+    var html = volOrder.map(function (vkey) {
+      var vol = vols[vkey];
+      var vname = vol.name;
       var volClosed = (!searching && S.collapsedVol[vname]) ? ' collapsed' : '';
       var units = vol.unitOrder.map(function (uname) {
         var u = vol.units[uname];
@@ -459,7 +659,8 @@ window.addEventListener('hashchange', route);
       }).join('');
       return '<div class="vol' + volClosed + '" data-vol="' + esc(vname) + '">' +
         '<button class="vol-head"><span class="tri">▾</span><span class="t">' + esc(vname) + '</span>' +
-        '<span class="n">' + vol.count + '</span></button>' +
+        '<span class="n">' + vol.count + '</span>' +
+        (vol.draft ? '<span class="dra">· 册次依据为草稿</span>' : '') + '</button>' +
         '<div class="vol-body">' + units + '</div></div>';
     }).join('');
 
@@ -507,10 +708,14 @@ window.addEventListener('hashchange', route);
     }
     S.sel = S.byId[id];
     // 深链进来时把年级筛选收拢到该知识点所在年级（和原站默认一致）
-    if (!S.gradeLv && !S.gradeTouched && S.sel.grade != null) {
-      S.gradeLv = String(S.sel.grade);
-      var gf = $('grade-filter');
-      if (gf) gf.value = S.gradeLv;
+    if (!S.gradeLv && !S.gradeTouched) {
+      var ent = edEntry(S.sel);
+      var g0 = ent ? ent[0] : S.sel.grade;
+      if (g0 != null) {
+        S.gradeLv = String(g0);
+        var gf = $('grade-filter');
+        if (gf) gf.value = S.gradeLv;
+      }
     }
     if (S.collapsedVol) {
       var v = volumeOf(S.sel.chapter);
@@ -723,9 +928,8 @@ window.addEventListener('hashchange', route);
     var downs = g.nodes.filter(function (n) { return n.level > 0; }).length;
     var upTxt = S.upDepth === 0 ? '全部' : S.upDepth + ' 层';
     $('graph-status').textContent = '局部图 ' + g.nodes.length + ' 个知识点、' + g.edges.length +
-      ' 条先修。向上 ' + upTxt + '（' + ups + ' 个），向下 1 层（' + downs + ' 个）。' +
-      (g.truncated ? '上游太多，图上只画最近的 ' + MAX_UP_NODES + ' 个，再往上的请在目录里点。' : '') +
-      '滚轮缩放、拖动平移。';
+      ' 条先修。向上 ' + upTxt + '，向下 1 层。长名称自动两行显示，超过两行时悬停或点按可看全名。' +
+      (g.truncated ? '上游太多，图上只画最近的 ' + MAX_UP_NODES + ' 个，再往上的请在目录里点。' : '');
 
     fitView();
     bindNodeClick();
@@ -839,101 +1043,126 @@ window.addEventListener('hashchange', route);
       return;
     }
     var t = S.sel;
-    var txt = (S.text || {})[t.id] || ['', [], {}, []];
+    var txt = (S.text || {})[t.id] || ['', [], {}, [], []];
     var desc = txt[0] || '';
     var mastery = txt[1] || [];
     var diag = txt[2] || {};
-    var stdIds = txt[3] || [];
-    var vol = volumeOf(t.chapter);
-    var unit = unitOf(t.chapter);
+    var stdPairs = txt[4] || (txt[3] || []).map(function (id) { return [id, '']; });
+    var e = edEntry(t);
+    var volTxt = e ? volLabelOf(e[0], e[1]) + ' · 册次依据为草稿' : volumeOf(t.chapter);
+    var chapTxt = e ? (e[2] + (e[3] ? ' · ' + e[3] : '')) : t.chapter;
     var ups = S.up[t.id] || [];
-    var upsHard = ups.filter(function (e) { return !e.soft; });
+    var downs = S.down[t.id] || [];
+
+    if (stdPairs.length && !S.standards) {
+      getJSON('standards.json').then(function (d) {
+        S.standards = d;
+        if (S.sel && S.sel.id === t.id) renderDetail();
+      }, function () {});
+    }
+
+    function preCard(entry, id, reason) {
+      var p = S.byId[id];
+      var pv = p ? edVolOf(p) : '';
+      return '<button class="pre-card" data-goto="' + id + '">' +
+        '<span class="tag' + (entry.soft ? ' soft' : '') + '">' + (entry.soft ? '软先修' : '硬先修') + '</span>' +
+        '<span class="nm">' + esc(p ? p.name : id) + '</span>' +
+        '<span class="meta">' + esc(pv) + '</span>' +
+        (reason ? '<span class="why">' + esc(reason) + '</span>' : '') +
+        '</button>';
+    }
 
     var html = [];
     html.push('<h2 class="detail-title">' + esc(t.name) + '</h2>');
     html.push('<div class="badges">' +
       '<span class="chip ' + stageClass(t.stage) + '">' + esc(t.stage) + '</span>' +
       '<span class="chip code">' + esc(t.id) + '</span>' +
-      (t.domain ? '<span class="chip">' + esc(t.domain) + '</span>' : '') +
       '</div>');
 
-    html.push('<div class="btn-row">' +
-      '<button class="btn-primary" id="btn-diagnose">诊断这个知识点</button>' +
-      '<button class="btn-ghost" id="btn-chain" style="width:auto;padding:0 12px">先修链</button>' +
-      '</div>');
+    html.push('<div class="btn-row"><button class="btn-primary" id="btn-diagnose">诊断这个知识点</button></div>');
 
-    html.push('<div class="meta-grid">' +
-      '<div class="meta-card"><div class="k">年级册次</div><div class="v">' + esc(vol) + '</div></div>' +
-      '<div class="meta-card"><div class="k">领域</div><div class="v">' + esc(t.domain || '—') + '</div></div>' +
-      '<div class="meta-card"><div class="k">类型</div><div class="v">' + esc(TYPE_LABEL[t.type] || t.type || '—') + '</div></div>' +
-      '<div class="meta-card wide"><div class="k">章节</div><div class="v">' + esc(unit || '—') + '</div></div>' +
-      '</div>');
+    html.push('<ul class="meta-list">' +
+      '<li><span class="k">年级册次</span><span class="v">' + esc(volTxt) + '</span></li>' +
+      '<li><span class="k">领域</span><span class="v">' + esc(t.domain || '—') + '</span></li>' +
+      '<li><span class="k">类型</span><span class="v">' + esc(TYPE_LABEL[t.type] || t.type || '—') + '</span></li>' +
+      '<li><span class="k">章节</span><span class="v">' + esc(chapTxt) + '</span></li>' +
+      '</ul>');
 
     if (desc) html.push('<p class="desc">' + esc(desc) + '</p>');
 
-    html.push('<div class="acc" data-acc="mastery">' +
-      '<button class="acc-head"><span class="tri">▸</span>掌握标准<span class="n">' + mastery.length + ' 条</span></button>' +
-      '<div class="acc-body">' +
-      (mastery.length ? '<ul>' + mastery.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
-        : '<span style="color:#9aa1ae">这个知识点没写掌握标准。</span>') +
+    html.push('<div class="dbox open">' +
+      '<button class="dbox-head"><span class="tri">▸</span>掌握标准</button>' +
+      '<div class="dbox-body">' +
+      (mastery.length ? '<ul class="dot-list">' + mastery.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
+        : '<span class="muted">这个知识点没写掌握标准。</span>') +
       '</div></div>');
 
-    html.push('<div class="acc" data-acc="std">' +
-      '<button class="acc-head"><span class="tri">▸</span>课标条目<span class="n">' + stdIds.length + ' 条</span></button>' +
-      '<div class="acc-body" id="std-body">' +
-      (stdIds.length ? '<ul>' + stdIds.map(function (id) {
-        return '<li><code style="font-size:11px">' + esc(id) + '</code> <button class="mini-btn" data-std="' + esc(id) + '">看条文</button></li>';
-      }).join('') + '</ul>' : '<span style="color:#9aa1ae">这个知识点没挂课标条目。</span>') +
+    html.push('<div class="dbox open">' +
+      '<button class="dbox-head"><span class="tri">▸</span>课标条目</button>' +
+      '<div class="dbox-body">' +
+      (stdPairs.length ? stdPairs.map(function (pair) {
+        var id = pair[0], conf = pair[1];
+        var std = S.standards ? S.standards[id] : null;
+        var rel = conf === 'exact' ? '直接对应' : (conf === 'partial' ? '部分对应' : '对应');
+        return '<div class="std-item"><code>' + esc(id) + '</code>' +
+          '<span class="rel">· ' + rel + '</span>' +
+          (std && std.text ? '<p>' + esc(std.text) + '</p>' : '') + '</div>';
+      }).join('') : '<span class="muted">这个知识点没挂课标条目。</span>') +
       '</div></div>');
-
-    html.push('<div class="acc" data-acc="q">' +
-      '<button class="acc-head"><span class="tri">▸</span>样题<span class="n" id="q-count">按需加载</span></button>' +
-      '<div class="acc-body" id="q-body"><span style="color:#9aa1ae">展开后加载本学科题库…</span></div></div>');
-
-    html.push('<p class="pre-summary">先修：直接 ' + ups.length + ' 个' +
-      (upsHard.length ? '（硬 ' + upsHard.length + ' 个）' : '') +
-      '，全部上游 ' + countUpstream(t.id) + ' 个。图上按「向上 ' +
-      (S.upDepth === 0 ? '全部' : S.upDepth + ' 层') + '」显示。</p>');
-
-    if (ups.length) {
-      html.push('<ul class="pre-link-list">' + ups.map(function (e) {
-        var p = S.byId[e.p];
-        var vol = p && p.chapter ? volumeOf(p.chapter) : '';
-        return '<li><button class="pre-card" data-goto="' + e.p + '">' +
-          '<span class="tag' + (e.soft ? ' soft' : '') + '">' + (e.soft ? '软先修' : '硬先修') + '</span>' +
-          '<span class="nm">' + esc(p ? p.name : e.p) + '</span>' +
-          (vol ? '<span class="meta">' + esc(vol) + '</span>' : '') +
-          '</button></li>';
-      }).join('') + '</ul>');
-    } else {
-      html.push('<p class="pre-summary">这是起点，没有登记更早的先修。</p>');
-    }
 
     if (diag && diag.question) {
-      html.push('<p class="pre-summary" style="margin-top:12px">诊断提问：' + esc(diag.question) +
-        (diag.answer ? '<br><span style="color:#9aa1ae">参考答：' + esc(diag.answer) + '</span>' : '') + '</p>');
+      html.push('<div class="dbox open">' +
+        '<button class="dbox-head"><span class="tri">▸</span>样题</button>' +
+        '<div class="dbox-body">' +
+        '<p class="qtext">' + esc(diag.question) + '</p>' +
+        (diag.answer ? '<button class="mini-btn" id="btn-answer">查看答案</button>' +
+          '<p class="qans" id="q-ans" style="display:none">' + esc(diag.answer) + '</p>' : '') +
+        '</div></div>');
     }
+
+    html.push('<section class="dsec"><h3>先修</h3>' +
+      '<p class="sec-sum">直接 ' + ups.length + ' 个，全部上游 ' + countUpstream(t.id) + ' 个。' +
+      '图上默认只画向上 ' + (S.upDepth === 0 ? '全部' : S.upDepth + ' 层') + '；选「全部」且超过 40 个时先按年级收起。</p>' +
+      (ups.length ? ups.map(function (x) { return preCard(x, x.p, x.reason); }).join('')
+        : '<p class="sec-sum">这是起点，没有登记更早的先修。</p>') +
+      '</section>');
+
+    html.push('<section class="dsec"><h3>被哪些知识点依赖</h3>' +
+      '<p class="sec-sum">直接 ' + downs.length + ' 个，全部下游 ' + countDownstream(t.id) + ' 个。图上只画向下 1 层。</p>' +
+      (downs.length ? downs.map(function (x) { return preCard(x, x.t, x.reason); }).join('')
+        : '<p class="sec-sum">暂时没有依赖它的知识点。</p>') +
+      '</section>');
 
     body.innerHTML = html.join('');
     body.scrollTop = 0;
 
-    body.querySelectorAll('.acc-head').forEach(function (h) {
-      h.addEventListener('click', function () {
-        var acc = h.parentNode;
-        var open = acc.classList.toggle('open');
-        if (open && acc.dataset.acc === 'q') loadSamples();
-      });
-    });
-    body.querySelectorAll('[data-std]').forEach(function (b) {
-      b.addEventListener('click', function () { showStandard(b.dataset.std, b); });
+    body.querySelectorAll('.dbox-head').forEach(function (h) {
+      h.addEventListener('click', function () { h.parentNode.classList.toggle('open'); });
     });
     body.querySelectorAll('[data-goto]').forEach(function (b) {
       b.addEventListener('click', function () { selectTopic(b.dataset.goto, true); });
     });
     var db = $('btn-diagnose');
     if (db) db.addEventListener('click', function () { openDiagnosis(t); });
-    var cb = $('btn-chain');
-    if (cb) cb.addEventListener('click', function () { showChainPanel(t); });
+    var ab = $('btn-answer');
+    if (ab) ab.addEventListener('click', function () {
+      var ans = $('q-ans');
+      var open = ans.style.display === 'none';
+      ans.style.display = open ? '' : 'none';
+      ab.textContent = open ? '收起答案' : '查看答案';
+    });
+  }
+
+  function countDownstream(id) {
+    var seen = {};
+    var stack = [id];
+    while (stack.length) {
+      var cur = stack.pop();
+      (S.down[cur] || []).forEach(function (e) {
+        if (!seen[e.t]) { seen[e.t] = 1; stack.push(e.t); }
+      });
+    }
+    return Object.keys(seen).length;
   }
 
   function countUpstream(id) {
