@@ -83,6 +83,7 @@
     upDepth: 2,
     stage: '全部',
     volume: '',
+    gradeLv: '',
     domain: '',
     q: '',
     standards: null,
@@ -108,6 +109,11 @@
     '九上': '九年级上册', '九下': '九年级下册'
   };
   function normVol(v) { return VOL_ALIAS[v] || v; }
+
+  var GRADE_NAME = { 1: '一年级', 2: '二年级', 3: '三年级', 4: '四年级', 5: '五年级', 6: '六年级',
+    7: '七年级', 8: '八年级', 9: '九年级', 10: '高一（必修一）', 11: '高二（必修二）',
+    12: '选必一', 13: '选必二', 14: '选必三' };
+  function gradeName(g) { return GRADE_NAME[g] || (g >= 10 ? '高中' : g + ' 年级'); }
 
   function splitChapter(chapter) {
     var s = String(chapter || '').trim();
@@ -235,7 +241,7 @@ window.addEventListener('hashchange', route);
       Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
       renderTree();
     });
-    $('grade-filter').addEventListener('change', function () { S.volume = this.value; S.volumeTouched = true; renderTree(); });
+    $('grade-filter').addEventListener('change', function () { S.gradeLv = this.value; S.gradeTouched = true; renderTree(); });
     $('domain-filter').addEventListener('change', function () { S.domain = this.value; renderTree(); });
 
     bindGraph();
@@ -369,14 +375,14 @@ window.addEventListener('hashchange', route);
    * ------------------------------------------------------------------ */
   function buildFilters() {
     var stages = {};
-    var volumes = [];
+    var grades = [];
     var domains = [];
     S.nodes.forEach(function (n) {
       stages[n[2]] = 1;
-      var v = volumeOf(n[5]);
-      if (volumes.indexOf(v) < 0) volumes.push(v);
+      if (grades.indexOf(n[3]) < 0) grades.push(n[3]);
       if (n[6] && domains.indexOf(n[6]) < 0) domains.push(n[6]);
     });
+    grades.sort(function (a, b) { return a - b; });
     var present = ['小学', '初中', '高中'].filter(function (s) { return stages[s]; });
     if (stages['全']) present.push('全');
 
@@ -384,10 +390,10 @@ window.addEventListener('hashchange', route);
       return '<button data-stage="' + s + '"' + (s === S.stage ? ' class="on"' : '') + '>' + s + '</button>';
     }).join('');
 
-    $('grade-filter').innerHTML = '<option value="">全部年级</option>' + volumes.map(function (v) {
-      return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    $('grade-filter').innerHTML = '<option value="">全部年级</option>' + grades.map(function (g) {
+      return '<option value="' + g + '">' + esc(gradeName(g)) + '</option>';
     }).join('');
-    $('grade-filter').value = S.volume;
+    $('grade-filter').value = S.gradeLv;
 
     $('domain-filter').innerHTML = '<option value="">全部领域</option>' + domains.map(function (d) {
       return '<option value="' + esc(d) + '">' + esc(d) + '</option>';
@@ -399,7 +405,7 @@ window.addEventListener('hashchange', route);
     var q = S.q.toLowerCase();
     return S.nodes.filter(function (n) {
       if (S.stage !== '全部' && n[2] !== S.stage) return false;
-      if (S.volume && volumeOf(n[5]) !== S.volume) return false;
+      if (S.gradeLv && String(n[3]) !== S.gradeLv) return false;
       if (S.domain && n[6] !== S.domain) return false;
       if (q) {
         var hay = (n[1] + ' ' + n[5] + ' ' + n[0] + ' ' + (n[6] || '')).toLowerCase();
@@ -500,11 +506,11 @@ window.addEventListener('hashchange', route);
       updateBackBtn();
     }
     S.sel = S.byId[id];
-    // 深链进来时把年级筛选收拢到该知识点所在册（和原站默认一致）
-    if (!S.volume && !S.volumeTouched && S.sel.chapter) {
-      S.volume = volumeOf(S.sel.chapter);
+    // 深链进来时把年级筛选收拢到该知识点所在年级（和原站默认一致）
+    if (!S.gradeLv && !S.gradeTouched && S.sel.grade != null) {
+      S.gradeLv = String(S.sel.grade);
       var gf = $('grade-filter');
-      if (gf && S.volume) { gf.value = S.volume; }
+      if (gf) gf.value = S.gradeLv;
     }
     if (S.collapsedVol) {
       var v = volumeOf(S.sel.chapter);
