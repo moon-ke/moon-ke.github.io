@@ -279,6 +279,16 @@
   }
 
   /* ===== 页脚 ===== */
+  .foot-stat{
+    display:none;align-items:center;gap:8px;font-size:12px;color:#94a3b8;
+    letter-spacing:.03em;margin-bottom:9px;
+  }
+  .foot-stat.on{display:flex}
+  .foot-stat i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#22c55e}
+  .foot-stat .n{
+    font-size:13px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums;letter-spacing:0;
+  }
+  .foot-stat .sep{color:#cbd5e1}
   footer{margin:30px 0 0;font-size:11.5px;color:#9aa8bd;line-height:1.8;padding-bottom:10px}
   footer b{color:#7b8aa3;font-weight:600}
 
@@ -534,6 +544,10 @@
   </section>
 
   <footer>
+    <div class="foot-stat" id="visits">
+      <i></i><span>累计浏览</span><span class="n" id="v-total">—</span>
+      <span class="sep">|</span><span>今日</span><span class="n" id="v-today">—</span>
+    </div>
     本页为论文推广合伙人招募说明，佣金比例、结算与提现规则以平台公示为准。<br>
     <b>REDUCE AIGC</b> · 论文降重 / 降 AIGC 工具推广中心
   </footer>
@@ -551,6 +565,51 @@
     <a class="btn" href="https://new.reduceaigc.com/fx/init.html" target="_blank" rel="noopener">立即加入</a>
   </div>
 </div>
+
+<script>
+/* 访客统计：累计 + 当日，同一浏览器当天只计一次（刷新不重复） */
+(function(){
+  "use strict";
+  var API = "https://abacus.jasoncameron.dev";
+  var NS  = "tuiguang-2027";
+  var box = document.getElementById("visits");
+  var elT = document.getElementById("v-total");
+  var elD = document.getElementById("v-today");
+  if(!box || !elT || !elD) return;
+
+  function get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
+
+  var now = new Date();
+  var dayKey = "d" + now.getFullYear()
+    + ("0" + (now.getMonth()+1)).slice(-2)
+    + ("0" + now.getDate()).slice(-2);
+
+  var DAY_LS = "tg_day";
+  var countedDay = get(DAY_LS) === dayKey;
+  var kind = countedDay ? "get" : "hit";
+
+  function call(kind, key){
+    return fetch(API + "/" + kind + "/" + NS + "/" + key, { cache:"no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ return (j && typeof j.value === "number") ? j.value : null; })
+      .catch(function(){ return null; });
+  }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  Promise.all([
+    call(kind, "views-total"),
+    call(kind, dayKey)
+  ]).then(function(res){
+    var total = res[0], today = res[1];
+    if(total === null && today === null) return;   // 接口不可用时整块不显示，不留 "—"
+    elT.textContent = (total === null) ? "—" : fmt(total);
+    elD.textContent = (today === null) ? "—" : fmt(today);
+    if(!countedDay && total !== null && today !== null) set(DAY_LS, dayKey);
+    box.classList.add("on");
+  });
+})();
+</script>
 
 <script>
   // 复制按钮
