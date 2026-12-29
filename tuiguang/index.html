@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>论文降重 / 降AIGC 推广员招募｜分享成一单，佣金 25%</title>
+<meta name="description" content="论文降重、降AIGC 工具推广员招募。绑定手机号即可开通，拿到专属推广链接和海报，分享成一单升级专属推广员，按成交额拿 25% 佣金。">
+<!--
+  ============================================================
+  替换说明（只改这一处）
+  全文搜索  fx/init.html  把所有出现的地方替换成你的专属推广链接
+  （分销中心 → 复制专属推广链接，形如 https://new.reduceaigc.com/fx/init.html?xxxx）
+  ============================================================
+-->
+<style>
+  :root{
+    --blue:#2563eb;
+    --blue-deep:#1d4ed8;
+    --violet:#7c3aed;
+    --ink:#0f172a;
+    --text:#334155;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#f2f7ff;
+    --radius:20px;
+    --shadow:0 10px 30px -12px rgba(37,99,235,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 460px at 50% -8%, #dbeafe 0%, rgba(219,234,254,0) 70%),
+      linear-gradient(180deg,#f7fbff 0%, var(--bg) 46%, #eef4ff 100%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    font-size:16px;line-height:1.68;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:96px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px}
+  section{margin-top:34px}
+  h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-.01em}
+  p{margin:0}
+
+  /* ===== 顶部 ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 0 0;font-size:12px;color:var(--muted);letter-spacing:.04em;
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);letter-spacing:0}
+  .brand i{
+    width:22px;height:22px;border-radius:7px;display:inline-block;
+    background:linear-gradient(135deg,var(--blue),var(--violet));
+    box-shadow:0 4px 12px -4px rgba(37,99,235,.6);
+  }
+  .live{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+    padding:4px 10px;border-radius:999px;font-size:11px;color:#475569}
+  .live s{width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;text-decoration:none;
+    box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+
+  /* ===== 首屏 ===== */
+  .hero{
+    margin-top:14px;background:#fff;border:1px solid #e8eefb;border-radius:26px;
+    padding:30px 24px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .hero:before{
+    content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,58,237,.13),rgba(124,58,237,0) 68%);
+  }
+  .kicker{
+    display:inline-block;font-size:12px;font-weight:600;color:var(--blue-deep);
+    background:#eaf1ff;border-radius:999px;padding:5px 12px;letter-spacing:.02em;
+  }
+  .hero h1{
+    font-size:34px;line-height:1.24;font-weight:800;margin:16px 0 0;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,var(--blue) 0%,var(--violet) 92%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .lead{margin-top:12px;font-size:15px;color:#475569}
+  .hero .lead b{color:var(--ink)}
+
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:20px;height:54px;border-radius:16px;text-decoration:none;
+    font-size:17px;font-weight:700;color:#fff;letter-spacing:.02em;
+    background:linear-gradient(100deg,var(--blue) 0%,#4f46e5 55%,var(--violet) 100%);
+    box-shadow:0 14px 26px -12px rgba(79,70,229,.75);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995);box-shadow:0 8px 18px -12px rgba(79,70,229,.7)}
+  .btn span{font-size:13px;font-weight:600;opacity:.85}
+
+  .hero-meta{
+    display:flex;gap:14px;justify-content:center;margin-top:14px;font-size:12.5px;color:var(--muted);
+    flex-wrap:wrap;
+  }
+  .hero-meta i{font-style:normal;color:#22c55e;margin-right:4px}
+
+  /* ===== 通用小标题 ===== */
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .sec-head h2{font-size:19px;font-weight:700}
+  .sec-head span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+  /* ===== 三个理由 ===== */
+  .reasons{display:grid;gap:10px}
+  .reason{
+    background:#fff;border:1px solid #e8eefb;border-radius:16px;padding:15px 16px;
+    display:flex;gap:13px;align-items:flex-start;
+  }
+  .reason .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:10px;margin-top:1px;
+    background:#eef3ff;color:var(--blue-deep);font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .reason h3{font-size:15px;font-weight:700;margin-bottom:2px}
+  .reason p{font-size:13.5px;color:var(--muted);line-height:1.6}
+  .reason p b{color:var(--blue-deep);font-weight:700}
+
+  /* ===== 产品预览 ===== */
+  .product{background:#fff;border:1px solid #e8eefb;border-radius:var(--radius);padding:14px;box-shadow:0 8px 24px -18px rgba(15,23,42,.28)}
+  .browser{border-radius:12px;overflow:hidden;border:1px solid #e2e8f2;background:#fff}
+  .browser .bar{
+    display:flex;align-items:center;gap:5px;padding:8px 11px;background:#f4f7fc;border-bottom:1px solid #e8eef8;
+  }
+  .browser .bar i{width:7px;height:7px;border-radius:50%;background:#dbe3ef;display:block}
+  .browser .bar i:first-child{background:#ffb3b3}
+  .browser .bar i:nth-child(2){background:#ffd79a}
+  .browser .bar i:nth-child(3){background:#a9e6c3}
+  .browser .url{
+    margin-left:8px;flex:1;min-width:0;font-size:10.5px;color:#8fa0b8;background:#fff;
+    border-radius:6px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .browser img{display:block;width:100%;height:auto}
+  .p-points{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .p-points li{position:relative;padding-left:22px;font-size:13.5px;color:#475569;line-height:1.62}
+  .p-points li:before{
+    content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:2px;
+    background:linear-gradient(135deg,var(--blue),var(--violet));
+  }
+  .p-points b{color:var(--ink);font-weight:700}
+  .p-link{margin-top:14px;padding-top:12px;border-top:1px dashed #e6eefa;font-size:12.5px;color:var(--muted);line-height:1.7}
+  .p-link a{color:var(--blue-deep);font-weight:600;text-decoration:none;border-bottom:1px solid #c9d8ff}
+  .p-link span{display:block;color:#9aa8bd;font-size:11.5px}
+
+  /* ===== 步骤 ===== */
+  .steps{position:relative;padding-left:6px}
+  .step{display:flex;gap:14px;padding:0 0 20px}
+  .step:last-child{padding-bottom:0}
+  .step .dot{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    border:1.5px solid #c7d8ff;background:#fff;color:var(--blue-deep);
+    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    position:relative;z-index:1;
+  }
+  .step:not(:last-child) .dot:after{
+    content:"";position:absolute;left:50%;top:34px;width:1.5px;height:34px;
+    background:linear-gradient(180deg,#c7d8ff,rgba(199,216,255,.2));transform:translateX(-50%);
+  }
+  .step .body{padding-top:4px}
+  .step h3{font-size:15.5px;font-weight:700;margin-bottom:3px}
+  .step p{font-size:13.5px;color:var(--muted)}
+
+  /* ===== 算账表 ===== */
+  .calc{background:#fff;border:1px solid #e8eefb;border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 24px -18px rgba(15,23,42,.28)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{
+    background:#f6f9ff;color:#475569;font-weight:600;font-size:12px;letter-spacing:.03em;
+    padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:12px;border-bottom:1px solid #f1f5fb;color:#475569}
+  tbody tr:last-child td{border-bottom:0}
+  td.amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.get{font-weight:800;color:var(--blue-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.get s{text-decoration:none;font-size:11px;font-weight:600;color:#94a3b8;margin-left:2px}
+  .calc-note{font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.6}
+
+  /* ===== 素材包 ===== */
+  .kit{background:#fff;border:1px solid #e8eefb;border-radius:var(--radius);padding:16px;display:grid;gap:14px}
+  .kit .poster{
+    border-radius:14px;overflow:hidden;border:1px solid #eef2fa;background:#f8fbff;
+    display:flex;justify-content:center;
+  }
+  .kit .poster img{display:block;width:100%;max-width:300px;height:auto}
+  .kit .cap{font-size:12px;color:var(--muted);text-align:center;margin-top:-4px}
+  .copybox{
+    border:1px dashed #c9d8ff;background:#f7faff;border-radius:14px;padding:13px 14px;
+  }
+  .copybox p{font-size:13.5px;color:#3b4a63;line-height:1.7}
+  .copy-tools{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
+  .mini{
+    border:1px solid #c9d8ff;background:#fff;color:var(--blue-deep);border-radius:10px;
+    font-size:12.5px;font-weight:600;padding:7px 14px;cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .mini:hover{background:#eef3ff}
+  .mini.done{background:#e8fff3;border-color:#a7ebc6;color:#0f8a4d}
+  .hintline{font-size:11.5px;color:#94a3b8}
+
+  /* ===== FAQ ===== */
+  .faq{display:grid;gap:9px}
+  details{background:#fff;border:1px solid #e8eefb;border-radius:14px;padding:0 15px}
+  details summary{
+    list-style:none;cursor:pointer;padding:14px 0;font-size:14.5px;font-weight:600;color:#1f2a3d;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary:after{
+    content:"+";flex:0 0 auto;color:var(--blue);font-size:18px;font-weight:500;line-height:1;
+    transition:transform .18s ease;
+  }
+  details[open] summary:after{transform:rotate(45deg)}
+  details .ans{font-size:13.5px;color:var(--muted);padding:0 0 15px;line-height:1.72}
+
+  /* ===== 加我 ===== */
+  .contact{
+    background:linear-gradient(160deg,#eff5ff 0%,#fff 60%);border:1px solid #e2ebfb;
+    border-radius:var(--radius);padding:22px;text-align:center;
+  }
+  .contact h2{font-size:18px;font-weight:700}
+  .contact p.sub{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .qr-wrap{
+    margin:16px auto 0;width:190px;background:#fff;border-radius:16px;padding:9px;
+    border:1px solid #e6edfa;box-shadow:0 10px 24px -16px rgba(15,23,42,.5);
+  }
+  .qr-wrap img{display:block;width:100%;height:auto;border-radius:9px}
+  .wxid{
+    margin-top:12px;display:inline-flex;align-items:center;gap:8px;font-size:14px;
+    background:#fff;border:1px solid #e6edfa;border-radius:12px;padding:8px 14px;
+  }
+  .wxid b{font-weight:700;color:var(--ink);letter-spacing:.02em}
+  .wxid button{
+    border:0;background:#eef3ff;color:var(--blue-deep);border-radius:8px;font-size:11.5px;
+    font-weight:600;padding:4px 9px;cursor:pointer;font-family:inherit;
+  }
+
+  /* ===== 页脚 ===== */
+  footer{margin:30px 0 0;font-size:11.5px;color:#9aa8bd;line-height:1.8;padding-bottom:10px}
+  footer b{color:#7b8aa3;font-weight:600}
+
+  /* ===== 底部常驻 ===== */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(247,251,255,.86);backdrop-filter:saturate(180%) blur(14px);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-top:1px solid rgba(226,232,240,.9);
+  }
+  .dock .inner{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .dock .price{flex:1;min-width:0;font-size:12px;color:var(--muted);line-height:1.35}
+  .dock .price b{display:block;font-size:14.5px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+  .dock .btn{margin:0;flex:0 0 auto;width:auto;padding:0 26px;height:46px;font-size:15.5px;border-radius:13px}
+
+  @media (min-width:600px){
+    .hero h1{font-size:38px}
+    body{padding-bottom:104px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="brand"><i></i>REDUCE AIGC · 推广中心</span>
+    <span class="live"><s></s>招募中</span>
+  </div>
+
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <span class="kicker">论文降重 / 降 AIGC 工具 · 推广员招募</span>
+    <h1>分享成一单<br>佣金 <em>25%</em></h1>
+    <p class="lead">
+      绑定手机号即可加入，拿到<b>你自己的专属推广链接</b>和海报，发到朋友圈、班级群。<br>
+      有人通过你的链接下单，你升级为专属推广员，按<b>成交额</b>拿 25%。
+    </p>
+    <a class="btn" href="https://new.reduceaigc.com/fx/init.html" target="_blank" rel="noopener">立即加入 <span>免费开通</span></a>
+    <div class="hero-meta">
+      <span><i>✓</i>不收任何费用</span>
+      <span><i>✓</i>无需自己先买</span>
+      <span><i>✓</i>平台审核打款</span>
+    </div>
+  </section>
+
+  <!-- ===== 为什么好推 ===== -->
+  <section>
+    <div class="sec-head"><h2>为什么这个好推</h2><span>WHY</span></div>
+    <div class="reasons">
+      <div class="reason">
+        <div class="num">01</div>
+        <div>
+          <h3>客单价不低，一单就是几十块</h3>
+          <p>双降 <b>18 元/千字</b>，一篇 1 万字的毕业论文就是 <b>180 元</b>，你拿 45 元。硕士论文动辄 3 万字。</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">02</div>
+        <div>
+          <h3>毕业季刚需，不用教育市场</h3>
+          <p>查重率、AIGC 疑似率是每个毕业生绕不过的一关，支持知网、维普、万方、Turnitin 等系统适配。</p>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="num">03</div>
+        <div>
+          <h3>不用囤货，也不用垫钱</h3>
+          <p>没有押金、没有库存、不需要你先付费。客户自己上传论文、自己付钱，你只负责发链接。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 产品预览 ===== -->
+  <section>
+    <div class="sec-head"><h2>产品长什么样</h2><span>PRODUCT</span></div>
+    <div class="product">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">new.reduceaigc.com</span></div>
+        <img src="product-ui.png" alt="产品界面：选择降重方式、上传论文、按千字计费">
+      </div>
+      <ul class="p-points">
+        <li><b>三种模式</b>只降 AIGC、只降重、降 AI + 降重，按千字计费</li>
+        <li><b>系统适配</b>知网、万方、维普、Turnitin、格子达等主流检测系统</li>
+        <li><b>自助完成</b>上传文档 → 付款 → 下载报告，1 万字约 30–50 分钟出结果</li>
+      </ul>
+      <p class="p-link">想在电脑上看完整页面？<a href="https://new.reduceaigc.com/" target="_blank" rel="noopener">打开产品页看看</a><span>提醒：先加入再去看，直接从产品页下单不计推广佣金。</span></p>
+    </div>
+  </section>
+
+  <!-- ===== 怎么加入 ===== -->
+  <section>
+    <div class="sec-head"><h2>怎么加入</h2><span>4 STEPS</span></div>
+    <div class="steps">
+      <div class="step">
+        <div class="dot">01</div>
+        <div class="body">
+          <h3>点“立即加入”，绑手机号</h3>
+          <p>手机号 + 验证码登录即可，不需要审核，不填资料。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="dot">02</div>
+        <div class="body">
+          <h3>复制你的专属推广链接</h3>
+          <p>分销中心里一键复制链接、下载推广海报，链接带着你的标识，谁下单都算你的。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="dot">03</div>
+        <div class="body">
+          <h3>发到朋友圈、班级群、社群</h3>
+          <p>现成的文案和海报我都备好了，复制就能发，不用自己想话术。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="dot">04</div>
+        <div class="body">
+          <h3>有人下单，你升级拿钱</h3>
+          <p>成功分享一单即升级为“专属推广员”，之后每一单都按成交额 25% 计佣。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 算账 ===== -->
+  <section>
+    <div class="sec-head"><h2>一单能拿多少</h2><span>CALC</span></div>
+    <div class="calc">
+      <table>
+        <thead>
+          <tr><th>论文规格</th><th>成交额</th><th>你拿 25%</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 万字 · 双降</td><td class="amt">180 元</td><td class="get">45<s>元</s></td></tr>
+          <tr><td>3 万字 · 双降</td><td class="amt">540 元</td><td class="get">135<s>元</s></td></tr>
+          <tr><td>1 万字 · 只降 AIGC</td><td class="amt">150 元</td><td class="get">37.5<s>元</s></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">按双降 18 元/千字、降 AIGC 15 元/千字估算，佣金按成交额 25% 计算。单价与结算规则以平台页面公示为准。</p>
+  </section>
+
+  <!-- ===== 素材包 ===== -->
+  <section>
+    <div class="sec-head"><h2>报名后你会拿到</h2><span>KIT</span></div>
+    <div class="kit">
+      <div>
+        <div class="poster">
+          <img src="haibao.png" alt="论文降重与降AIGC推广海报">
+        </div>
+        <p class="cap">可直接转发的推广海报</p>
+      </div>
+      <div class="copybox">
+        <p id="sampleCopy">论文查重又卡住了？降重复率 + 降 AIGC 率，1 万字半小时左右出结果，支持知网 / 维普 / 万方 / Turnitin 适配。要的话私我，入口发你。</p>
+        <div class="copy-tools">
+          <button class="mini" data-copy="#sampleCopy">复制这段文案</button>
+          <span class="hintline">换成你自己语气更好</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section>
+    <div class="sec-head"><h2>常见问题</h2><span>FAQ</span></div>
+    <div class="faq">
+      <details open>
+        <summary>要交钱、交押金吗？</summary>
+        <div class="ans">不用。加入免费，不收会员费、不要求囤货，也不需要你垫付任何费用。</div>
+      </details>
+      <details>
+        <summary>要不要自己先买一篇才能开始？</summary>
+        <div class="ans">不用自己买。你只需要把专属链接发出去，有 1 个人通过你的链接完成购买，你就升级为专属推广员。</div>
+      </details>
+      <details>
+        <summary>佣金怎么算，钱怎么拿到？</summary>
+        <div class="ans">按成交额 25% 计佣，不是按利润、也不是按人头。结算走分销中心：申请提现 → 平台审核 → 打款，随时可以申请。</div>
+      </details>
+      <details>
+        <summary>别人点开链接但没下单，算我的吗？</summary>
+        <div class="ans">链接只负责归属，只有真实成交才产生佣金。所以重点是找到有论文要交的人，而不是单纯刷点击。</div>
+      </details>
+      <details>
+        <summary>客户退款会扣我的佣金吗？</summary>
+        <div class="ans">平台规则是确认支付后不退款（机器处理有误差，提交前会明确提示）。所以成交一单就是一单，佣金不会被退回。</div>
+      </details>
+      <details>
+        <summary>适合哪些人做？</summary>
+        <div class="ans">在校生、班干部、社团负责人、做校园社群和考研考公号的都合适——手上有人群，就有单。</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===== 加我 ===== -->
+  <section class="contact">
+    <h2>加入卡住了？直接找我</h2>
+    <p class="sub">链接复制、海报下载、第一单怎么发，都可以问我</p>
+    <div class="qr-wrap"><img src="wechat-qr-clean.png" alt="微信二维码"></div>
+    <div class="wxid"><span>微信</span><b id="wxidText">moonke123</b><button data-copy="#wxidText">复制</button></div>
+  </section>
+
+  <footer>
+    本页为推广员招募说明，佣金比例、结算与提现规则以平台公示为准。<br>
+    <b>REDUCE AIGC</b> · 论文降重 / 降 AIGC 工具推广中心
+  </footer>
+
+</div>
+
+<!-- ===== 底部常驻按钮 ===== -->
+<div class="dock">
+  <div class="inner">
+    <div class="price">
+      <b>成交额 25% 归你</b>
+      免费加入 · 平台审核打款
+    </div>
+    <a class="btn" href="https://new.reduceaigc.com/fx/init.html" target="_blank" rel="noopener">立即加入</a>
+  </div>
+</div>
+
+<script>
+  // 复制按钮
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.querySelector(btn.getAttribute('data-copy'));
+      if(!el) return;
+      var text = (el.innerText || el.textContent || '').trim();
+      var done = function(){
+        var old = btn.innerText;
+        btn.innerText = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.innerText = old; btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // 平滑滚动（页内锚点）
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var t = document.querySelector(a.getAttribute('href'));
+      if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+</script>
+</body>
+</html>
