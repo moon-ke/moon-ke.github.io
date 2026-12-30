@@ -222,6 +222,15 @@
   .visits .sep{color:var(--line)}
   .visits .lt{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
   .fine{font-size:11.5px;color:var(--txt3);line-height:1.7}
+  .backhome{
+    flex:0 0 100%;display:inline-flex;align-items:center;gap:8px;width:max-content;
+    padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+    color:var(--txt);font-size:13px;font-weight:600;text-decoration:none;
+    transition:border-color .18s,transform .18s,box-shadow .18s;
+  }
+  .backhome:hover{border-color:var(--ok);transform:translateY(-1px);box-shadow:var(--shadow)}
+  .backhome .ar{color:var(--ok);font-weight:700}
+  .backhome small{font-weight:400;font-size:11.5px;color:var(--txt3);letter-spacing:.02em}
 
   /* ---------- 响应式 ---------- */
   @media (max-width:900px){
@@ -367,6 +376,7 @@
 
 <footer class="foot">
   <div class="foot-in">
+    <a class="backhome" href="https://xn--xhq02y0gz4eg2fdt3k.cn/xuexi-ganhuo/"><span class="ar">←</span>回到总站<small>学习干货导航</small></a>
     <div class="visits" id="visits">
       <span class="lt"></span>
       <span>累计浏览</span><span class="n" id="v-total">0</span>
